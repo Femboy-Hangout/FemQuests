@@ -39,7 +39,8 @@ quests:
       birch: { type: break, blocks: [BIRCH_LOG], amount: 20, label: "Birch Logs" }
       spruce: { type: break, blocks: [SPRUCE_LOG], amount: 20, label: "Spruce Logs" }
     rewards:
-      items: ["EMERALD 4", "BREAD 8", "TORCH 32"]
+      items: ["BREAD 8", "TORCH 16", "EMERALD 2"]
+      xp-levels: 3
 
   timber2:
     name: "<dark_green>♣ Experienced Woodcutter"
@@ -59,9 +60,10 @@ quests:
       jungle: { type: break, blocks: [JUNGLE_LOG], amount: 10, label: "Jungle Logs" }
     rewards:
       items:
-        - { material: IRON_AXE, enchantments: { efficiency: 2, unbreaking: 1 } }
-        - "EMERALD 6"
+        - { material: IRON_AXE, enchantments: { efficiency: 1 } }
         - "COOKED_BEEF 8"
+        - "EMERALD 3"
+      xp-levels: 5
 
   timber3:
     name: "<dark_green><bold>♣ Master of Timber</bold>"
@@ -85,4 +87,5 @@ quests:
     rewards:
       display: ["<light_purple>Timber enchanted book"]
       commands: ["femenchants give <player> femenchants:timber 1"]
-      items: ["EMERALD 8", "GOLDEN_APPLE 2"]
+      items: ["GOLDEN_APPLE 2", "EMERALD 4"]
+      xp-levels: 8

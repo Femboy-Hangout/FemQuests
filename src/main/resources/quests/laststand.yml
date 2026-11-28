@@ -37,7 +37,8 @@ quests:
       creepers: { type: kill, entities: [CREEPER], amount: 2, label: "Creepers" }
       rotten: { type: deliver, items: [ROTTEN_FLESH], amount: 16, label: "Rotten Flesh (bring)" }
     rewards:
-      items: ["SHIELD 1", "COOKED_BEEF 12", "EMERALD 4"]
+      items: ["SHIELD 1", "COOKED_BEEF 12", "EMERALD 2"]
+      xp-levels: 3
 
   ls2:
     name: "<red>⚔ Rising Danger"
@@ -58,9 +59,10 @@ quests:
       gunpowder: { type: deliver, items: [GUNPOWDER], amount: 8, label: "Gunpowder (bring)" }
     rewards:
       items:
-        - { material: IRON_SWORD, enchantments: { sharpness: 2, unbreaking: 1 } }
-        - "GOLDEN_APPLE 4"
-        - "EMERALD 6"
+        - { material: IRON_SWORD, enchantments: { sharpness: 1 } }
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 3"
+      xp-levels: 5
 
   ls3:
     name: "<red><bold>⚔ The Last Stand</bold>"
@@ -81,4 +83,5 @@ quests:
     rewards:
       display: ["<light_purple>Last Stand enchanted book"]
       commands: ["femenchants give <player> femenchants:last_stand 1"]
-      items: ["TOTEM_OF_UNDYING 1", "GOLDEN_APPLE 4"]
+      items: ["TOTEM_OF_UNDYING 1", "EMERALD 5"]
+      xp-levels: 10

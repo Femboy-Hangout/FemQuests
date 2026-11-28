@@ -35,7 +35,8 @@ quests:
       copper: { type: break, blocks: [COPPER_ORE, DEEPSLATE_COPPER_ORE], amount: 16, label: "Copper Ore" }
       iron: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 16, label: "Iron Ore" }
     rewards:
-      items: ["IRON_PICKAXE 1", "EMERALD 4", "TORCH 32"]
+      items: ["IRON_PICKAXE 1", "TORCH 32", "EMERALD 2"]
+      xp-levels: 3
 
   mining_q2:
     name: "<gold>⚒ Delving Deeper"
@@ -55,9 +56,10 @@ quests:
       lapis: { type: break, blocks: [LAPIS_ORE, DEEPSLATE_LAPIS_ORE], amount: 8, label: "Lapis Lazuli Ore" }
     rewards:
       items:
-        - { material: DIAMOND_PICKAXE, enchantments: { efficiency: 2, unbreaking: 1 } }
-        - "EMERALD 8"
-        - "DIAMOND 3"
+        - { material: DIAMOND_PICKAXE, enchantments: { efficiency: 1 } }
+        - "COOKED_BEEF 8"
+        - "EMERALD 3"
+      xp-levels: 5
 
   mining_q3:
     name: "<gold><bold>⚒ The Master Of The Mines</bold>"
@@ -79,4 +81,5 @@ quests:
     rewards:
       display: ["<light_purple>Autosmelt enchanted book"]
       commands: ["femenchants give <player> femenchants:auto_smelt 1"]
-      items: ["DIAMOND 6", "ENCHANTED_GOLDEN_APPLE 1"]
+      items: ["GOLDEN_APPLE 2", "EMERALD 5"]
+      xp-levels: 10

@@ -30,16 +30,13 @@ quests:
       accepted: "Wonderful! Salmon like rivers and cold water; pufferfish live in warm oceans."
       declined: "No worries! The sea isn't going anywhere."
       progress: "How's the fishing going? Here's what I still need."
-      complete: "Well I'll be! That's exactly what I needed. Take this rod, it's served me well."
+      complete: "Well I'll be! That's exactly what I needed. Take my spare rod and a boat, you've earned them."
     objectives:
       cod: { type: fish, items: [COD], amount: 32, label: "Cod" }
       salmon: { type: fish, items: [SALMON], amount: 16, label: "Salmon" }
       pufferfish: { type: fish, items: [PUFFERFISH], amount: 4, label: "Pufferfish" }
     rewards:
-      items:
-        - { material: FISHING_ROD, enchantments: { lure: 1, unbreaking: 2 } }
-        - "EMERALD 4"
-        - "OAK_BOAT 1"
+      items: ["FISHING_ROD 1", "OAK_BOAT 1", "COOKED_SALMON 8", "EMERALD 2"]
       xp-levels: 3
 
   fishing2:
@@ -52,15 +49,16 @@ quests:
       accepted: "Tropical fish only bite in warm oceans. Pack food, it's a long trip."
       declined: "Suit yourself. The warm seas will wait."
       progress: "Any luck in the warm seas?"
-      complete: "Beautiful catch! Here's a better rod. Lure and Unbreaking, the best I've got."
+      complete: "Beautiful catch! Here's a better rod, with Lure on it, and something to help you breathe down there."
     objectives:
       tropical: { type: fish, items: [TROPICAL_FISH], amount: 8, label: "Tropical Fish" }
       pufferfish: { type: fish, items: [PUFFERFISH], amount: 6, label: "Pufferfish" }
       salmon: { type: fish, items: [SALMON], amount: 24, label: "Salmon" }
     rewards:
       items:
-        - { material: FISHING_ROD, enchantments: { lure: 2, unbreaking: 3 } }
-        - "EMERALD 6"
+        - { material: FISHING_ROD, enchantments: { lure: 2, unbreaking: 1 } }
+        - { material: POTION, potion: water_breathing, amount: 2 }
+        - "EMERALD 3"
       xp-levels: 5
 
   fishing3:
@@ -83,6 +81,7 @@ quests:
       cod: { type: fish, items: [COD], amount: 48, label: "Cod" }
     rewards:
       items:
-        - { material: FISHING_ROD, name: "<aqua>Old Finn's Rod", enchantments: { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 } }
-        - "EMERALD 10"
+        - { material: FISHING_ROD, name: "<aqua>Old Finn's Rod", lore: ["<gray>Served Old Finn for forty years."], enchantments: { luck_of_the_sea: 3, lure: 3, unbreaking: 3 } }
+        - "NAME_TAG 1"
+        - "EMERALD 4"
       xp-levels: 8

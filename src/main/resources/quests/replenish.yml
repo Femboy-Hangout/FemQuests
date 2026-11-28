@@ -34,7 +34,8 @@ quests:
       potatoes: { type: break, blocks: [POTATOES], fully-grown: true, amount: 32, label: "Potatoes" }
       carrots: { type: break, blocks: [CARROTS], fully-grown: true, amount: 32, label: "Carrots" }
     rewards:
-      items: ["EMERALD 3", "BONE_MEAL 16", "BREAD 8"]
+      items: ["BONE_MEAL 16", "BREAD 8", "EMERALD 2"]
+      xp-levels: 3
 
   replenish2:
     name: "<green>❀ A Bountiful Harvest"
@@ -56,9 +57,10 @@ quests:
       pumpkins: { type: break, blocks: [PUMPKIN], amount: 8, label: "Pumpkins" }
     rewards:
       items:
-        - { material: IRON_HOE, enchantments: { efficiency: 2, unbreaking: 1 } }
-        - "EMERALD 6"
+        - { material: IRON_HOE, enchantments: { efficiency: 1 } }
         - "GOLDEN_CARROT 8"
+        - "EMERALD 3"
+      xp-levels: 5
 
   replenish3:
     name: "<green><bold>❀ Master of the Harvest</bold>"
@@ -80,4 +82,5 @@ quests:
     rewards:
       display: ["<light_purple>Replenish enchanted book"]
       commands: ["femenchants give <player> femenchants:replenish 1"]
-      items: ["EMERALD 8", "GOLDEN_APPLE 2"]
+      items: ["GOLDEN_APPLE 2", "EMERALD 4"]
+      xp-levels: 8

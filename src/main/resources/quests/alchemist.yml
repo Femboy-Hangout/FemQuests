@@ -36,8 +36,8 @@ quests:
       swiftness: { type: brew, potions: [swiftness], amount: 6, label: "Swiftness" }
       poison: { type: brew, potions: [poison], amount: 6, label: "Poison" }
     rewards:
-      items: ["NETHER_WART 16", "BLAZE_ROD 4", "EMERALD 4"]
-      xp-levels: 5
+      items: ["NETHER_WART 16", "BLAZE_ROD 2", "EMERALD 2"]
+      xp-levels: 3
 
   alchemist2:
     name: "<light_purple>✧ Advanced Mixtures"
@@ -55,8 +55,8 @@ quests:
       fire_resistance: { type: brew, potions: [fire_resistance], amount: 9, label: "Fire Resistance" }
       water_breathing: { type: brew, potions: [water_breathing], amount: 9, label: "Water Breathing" }
     rewards:
-      items: ["GHAST_TEAR 3", "GLOWSTONE_DUST 16", "REDSTONE 16", "EMERALD 6"]
-      xp-levels: 7
+      items: ["GHAST_TEAR 2", "GLOWSTONE_DUST 16", "REDSTONE 16", "EMERALD 3"]
+      xp-levels: 5
 
   alchemist3:
     name: "<light_purple><bold>✧ Masterful Brewing</bold>"
@@ -69,11 +69,15 @@ quests:
       accepted: "Brew the potion first, then add gunpowder to make it splash. Don't waste the ingredients!"
       declined: "Very well. The final experiments can wait."
       progress: "The final experiments are almost complete!"
-      complete: "Incredible! Those are some of the finest mixtures I've ever seen. You've earned your final reward!"
+      complete: "Incredible! Those are some of the finest mixtures I've ever seen. Take a few of my best brews, and some dragon's breath for your own."
     objectives:
       regeneration: { type: brew, potions: [regeneration], items: [SPLASH_POTION], amount: 9, label: "Splash Regeneration" }
       slow_falling: { type: brew, potions: [slow_falling], items: [SPLASH_POTION], amount: 9, label: "Splash Slow Falling" }
       invisibility: { type: brew, potions: [invisibility], items: [SPLASH_POTION], amount: 9, label: "Splash Invisibility" }
     rewards:
-      items: ["DRAGON_BREATH 4", "EMERALD 10", "ENCHANTED_GOLDEN_APPLE 1"]
-      xp-levels: 12
+      items:
+        - { material: POTION, potion: strong_healing, amount: 3 }
+        - { material: POTION, potion: long_fire_resistance, amount: 2 }
+        - "DRAGON_BREATH 4"
+        - "EMERALD 5"
+      xp-levels: 10

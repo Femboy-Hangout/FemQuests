@@ -29,14 +29,14 @@ quests:
       accept: "I'll enchant them."
       accepted: "Use an enchanting table. Any enchantment counts. Bookshelves around it make them stronger."
       progress: "Keep enchanting!"
-      complete: "A fine start! Here's some lapis and a little something extra."
+      complete: "A fine start! Here are some bookshelves for your own table, and lapis to go with them."
     objectives:
       chestplates: { type: enchant, items: [IRON_CHESTPLATE], amount: 2, label: "Iron Chestplates" }
       axes: { type: enchant, items: [IRON_AXE], amount: 2, label: "Iron Axes" }
       swords: { type: enchant, items: [IRON_SWORD], amount: 1, label: "Iron Swords" }
       pickaxes: { type: enchant, items: [IRON_PICKAXE], amount: 1, label: "Iron Pickaxes" }
     rewards:
-      items: ["LAPIS_LAZULI 16", "EMERALD 5", "AMETHYST_SHARD 4"]
+      items: ["BOOKSHELF 6", "LAPIS_LAZULI 16", "EMERALD 2"]
       xp-levels: 5
 
   siphon2:
@@ -56,11 +56,10 @@ quests:
       swords: { type: enchant, items: [IRON_SWORD], amount: 2, label: "Iron Swords" }
     rewards:
       items:
-        - { material: IRON_PICKAXE, enchantments: { efficiency: 2, unbreaking: 1 } }
+        - { material: IRON_PICKAXE, enchantments: { efficiency: 2 } }
         - "LAPIS_LAZULI 24"
-        - "EMERALD 8"
-        - "DIAMOND 4"
-      xp-levels: 5
+        - "EMERALD 3"
+      xp-levels: 8
 
   siphon3:
     name: "<light_purple><bold>✧ Master of Enchantments</bold>"
@@ -80,5 +79,5 @@ quests:
     rewards:
       display: ["<light_purple>Experience Siphon enchanted book"]
       commands: ["femenchants give <player> femenchants:experience_siphon 1"]
-      items: ["EMERALD 12", "ENCHANTED_GOLDEN_APPLE 1"]
-      xp-levels: 10
+      items: ["GOLDEN_APPLE 2", "EMERALD 5"]
+      xp-levels: 12

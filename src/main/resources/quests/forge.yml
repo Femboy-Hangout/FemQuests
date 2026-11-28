@@ -32,15 +32,14 @@ quests:
       accept: "I'll fire up the furnace."
       accepted: "Raw iron and raw copper go in, ingots come out. A blast furnace is twice as fast."
       progress: "How's the smelting going?"
-      complete: "Not bad for a beginner! Here, a chestplate from my own anvil."
+      complete: "Not bad for a beginner! Here, a helmet from my own anvil."
     objectives:
       iron: { type: smelt, items: [IRON_INGOT], amount: 32, label: "Iron Ingots smelted" }
       copper: { type: smelt, items: [COPPER_INGOT], amount: 16, label: "Copper Ingots smelted" }
       anvil: { type: craft, items: [ANVIL], amount: 1, label: "Anvil crafted" }
     rewards:
-      items:
-        - { material: IRON_CHESTPLATE, enchantments: { protection: 2 } }
-        - "EMERALD 4"
+      items: ["IRON_HELMET 1", "BREAD 8", "EMERALD 2"]
+      xp-levels: 3
 
   forge2:
     name: "<gray>⚒ Journeyman"
@@ -51,7 +50,7 @@ quests:
       accept: "I'll get to work."
       accepted: "Gold ore is deeper than iron. Lanterns need iron nuggets and a torch."
       progress: "Still hammering away?"
-      complete: "That's proper work! Take this shield and a set of armor that won't break on you."
+      complete: "That's proper work! Take this chestplate, I put a little protection into it myself."
     objectives:
       gold: { type: smelt, items: [GOLD_INGOT], amount: 16, label: "Gold Ingots smelted" }
       helmet: { type: craft, items: [IRON_HELMET], amount: 1, label: "Iron Helmet crafted" }
@@ -61,23 +60,22 @@ quests:
       lanterns: { type: craft, items: [LANTERN], amount: 4, label: "Lanterns crafted" }
     rewards:
       items:
-        - { material: SHIELD, enchantments: { unbreaking: 3 } }
-        - { material: IRON_HELMET, enchantments: { unbreaking: 2 } }
-        - { material: IRON_LEGGINGS, enchantments: { unbreaking: 2 } }
-        - { material: IRON_BOOTS, enchantments: { unbreaking: 2 } }
-        - "EMERALD 6"
+        - { material: IRON_CHESTPLATE, enchantments: { protection: 1 } }
+        - "LANTERN 4"
+        - "EMERALD 3"
+      xp-levels: 5
 
   forge3:
     name: "<gray><bold>⚒ Master of the Forge</bold>"
-    description: ["A full diamond set and netherite scrap, for a netherite upgrade."]
+    description: ["A full diamond set and netherite scrap, for Brom's armor designs."]
     icon: NETHERITE_INGOT
     requires: [mining_q2]
     dialogue:
-      offer: "One last test, the hardest there is. A full set of diamond armor, and netherite scrap from the depths of the Nether. Do it, and I'll teach you to work netherite."
+      offer: "One last test, the hardest there is. A full set of diamond armor, and netherite scrap from the depths of the Nether. Do it, and I'll share my secret armor designs."
       accept: "Let's finish this."
       accepted: "Ancient debris hides at the bottom of the Nether. Smelt it into scrap. Bring a fire resistance potion."
       progress: "The final work is the hardest. Keep going!"
-      complete: "Magnificent! You've earned the title of Master Smith. Take this template and an ingot, and make something legendary."
+      complete: "Magnificent! You've earned the title of Master Smith. Take my secret designs, and make your armor your own."
     objectives:
       helmet: { type: craft, items: [DIAMOND_HELMET], amount: 1, label: "Diamond Helmet crafted" }
       chestplate: { type: craft, items: [DIAMOND_CHESTPLATE], amount: 1, label: "Diamond Chestplate crafted" }
@@ -85,4 +83,5 @@ quests:
       boots: { type: craft, items: [DIAMOND_BOOTS], amount: 1, label: "Diamond Boots crafted" }
       scrap: { type: smelt, items: [NETHERITE_SCRAP], amount: 4, label: "Netherite Scrap smelted" }
     rewards:
-      items: ["NETHERITE_UPGRADE_SMITHING_TEMPLATE 1", "NETHERITE_INGOT 1", "EMERALD 10"]
+      items: ["RIB_ARMOR_TRIM_SMITHING_TEMPLATE 1", "SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE 1", "EMERALD 5"]
+      xp-levels: 10
