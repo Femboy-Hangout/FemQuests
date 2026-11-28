@@ -14,16 +14,20 @@ conversation:
 progress:
   # Creative-mode players don't progress block, item and mob objectives.
   ignore-creative: true
-  # Show "<quest> · Oak Logs 12/40" in the action bar after each bit of progress.
-  action-bar: true
-  # Show the quest's boss bar for this many seconds after progress (0 = only for the tracked quest).
+  # When an objective moves (one more ore mined, one more zombie killed), a boss bar shows it for this many
+  # seconds: "⚒ A Miner's Beginning · Iron Ore 9/48", filled to match. Each update restarts the timer.
+  # 0 = no boss bar.
   boss-bar-seconds: 5
+  # Also show that line in the action bar.
+  action-bar: false
   # Picking up items a player dropped never counts for pickup objectives, so items can't be dropped and
   # picked up again (or passed between players). Set true to count them anyway.
   count-player-drops: false
 
 tracking:
-  # Start tracking a quest in the boss bar when it's accepted.
+  # Track a quest when it's accepted. The tracked quest is what %femquests_tracked...% placeholders show, glows
+  # in the quest book, and gets a boss bar saying "complete, return to <npc>" once its objectives are done.
+  # false: only quests players pick in /quests are tracked.
   auto-track: true
 
 deliver:

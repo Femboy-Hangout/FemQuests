@@ -253,7 +253,7 @@ class QuestService(private val plugin: FemQuestsPlugin) {
                 player.sendMessage(messages.get("notify.ready", "quest" to quest, "npc" to Text.parsed(line.npc.name), "location" to location))
                 play(player, "ready")
             }
-            showBar(player, data, hit.quest, flash = true)
+            showBar(player, data, hit.quest, hit.objective, hit.after)
         }
     }
 
@@ -280,49 +280,75 @@ class QuestService(private val plugin: FemQuestsPlugin) {
 
     private val bars = ConcurrentHashMap<UUID, Bar>()
 
+    /** Sets the tracked quest (placeholders, the quest book, and the "return to the NPC" bar). */
     fun track(player: Player, quest: Quest?) {
         val data = store.get(player.uniqueId)
         synchronized(data) { data.tracked = quest?.id; data.dirty = true }
         refreshBar(player)
     }
 
-    /** Shows the tracked quest's bar, or hides the bar if nothing is tracked. Player thread. */
-    fun refreshBar(player: Player) {
-        val data = store.cached(player.uniqueId) ?: return
-        val tracked = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] }
-        val bar = bars[player.uniqueId]
-        if (tracked != null) showBar(player, data, tracked, flash = false)
-        else if (bar != null && System.currentTimeMillis() >= bar.hideAt) hide(player, bar)
+    /**
+     * The tracked quest if every objective is done and it waits to be turned in, else null. Quests that are only
+     * hand-ins are left out: they'd count as done the moment they start.
+     */
+    private fun trackedReady(data: PlayerQuests): Quest? {
+        val quest = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] } ?: return null
+        return quest.takeIf { q -> q.turnIn && q.objectives.any { it.type != ObjectiveType.DELIVER } && objectivesDone(data, q) }
     }
 
-    private fun showBar(player: Player, data: PlayerQuests, quest: Quest, flash: Boolean) {
-        val tracked = synchronized(data) { data.tracked }
-        if (flash && settings.bossBarSeconds <= 0 && tracked != quest.id) return
-        if (!data.isActive(quest.id)) { refreshBar(player); return }
-        val bar = bars.computeIfAbsent(player.uniqueId) {
-            Bar(BossBar.bossBar(Component.empty(), 0f, BossBar.Color.PINK, BossBar.Overlay.PROGRESS))
-        }
-        val counted = quest.objectives.filter { it.type != ObjectiveType.DELIVER }.ifEmpty { quest.objectives }
-        val total = counted.sumOf { it.amount }.coerceAtLeast(1)
-        val done = counted.sumOf { shownProgress(player, data, quest, it) }
-        val finished = counted.count { shownProgress(player, data, quest, it) >= it.amount }
-        val name = Text.parsed(quest.name)
-        val ready = objectivesDone(data, quest)
-        bar.bar.name(
-            if (ready) messages.get("progress.boss-bar-ready", "quest" to name, "npc" to Text.parsed(registry.questline(quest).npc.name))
-            else messages.get("progress.boss-bar", "quest" to name, "done" to finished, "total" to counted.size)
-        )
-        bar.bar.progress((done.toFloat() / total).coerceIn(0f, 1f))
-        bar.bar.color(if (ready) BossBar.Color.GREEN else BossBar.Color.PINK)
+    /**
+     * Puts the bar in its resting state: the tracked quest's "complete, return to <npc>" bar if it's ready to
+     * turn in, otherwise nothing. A progress flash that's still running is left alone (it calls this when it
+     * ends). Called on join, track, start, abandon, finish and reset. Player thread.
+     */
+    fun refreshBar(player: Player) {
+        val data = store.cached(player.uniqueId) ?: return
+        val bar = bars[player.uniqueId]
+        val flashing = bar != null && bar.shown && System.currentTimeMillis() < bar.hideAt &&
+            bar.quest?.let { data.isActive(it) } == true
+        if (flashing) return
+        val ready = trackedReady(data)
+        if (ready != null) showReady(player, ready) else if (bar != null) hide(player, bar)
+    }
+
+    private fun bar(player: Player) = bars.computeIfAbsent(player.uniqueId) {
+        Bar(BossBar.bossBar(Component.empty(), 0f, BossBar.Color.PINK, BossBar.Overlay.PROGRESS))
+    }
+
+    /** The tracked quest is done: green, full, and stays until it's turned in or no longer tracked. */
+    private fun showReady(player: Player, quest: Quest) {
+        val bar = bar(player)
+        val npc = registry.questline(quest).npc
+        val location = npc.location?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
+        bar.bar.name(messages.get("progress.boss-bar-ready", "quest" to Text.parsed(quest.name), "npc" to Text.parsed(npc.name), "location" to location))
+        bar.bar.progress(1f)
+        bar.bar.color(BossBar.Color.GREEN)
+        bar.quest = quest.id
+        bar.hideAt = 0
+        if (!bar.shown) { player.showBossBar(bar.bar); bar.shown = true }
+    }
+
+    /**
+     * Shows the boss bar for a moment after [objective] moved: the objective's new count, filled to match. Every
+     * update restarts the timer; when it ends the bar goes back to its resting state ([refreshBar]). If this
+     * finished the tracked quest, the "return to <npc>" bar shows right away instead. Player thread.
+     */
+    private fun showBar(player: Player, data: PlayerQuests, quest: Quest, objective: Objective, amount: Int) {
+        if (!data.isActive(quest.id)) return
+        if (trackedReady(data) == quest) { showReady(player, quest); return }
+        if (settings.bossBarSeconds <= 0) return
+        val bar = bar(player)
+        bar.bar.name(messages.get("progress.boss-bar", "quest" to Text.parsed(quest.name), "objective" to Text.parsed(objective.label),
+            "progress" to amount, "amount" to objective.amount))
+        bar.bar.progress((amount.toFloat() / objective.amount).coerceIn(0f, 1f))
+        bar.bar.color(BossBar.Color.PINK)
         bar.quest = quest.id
         if (!bar.shown) { player.showBossBar(bar.bar); bar.shown = true }
-        if (flash && tracked != quest.id) {
-            val hideAt = System.currentTimeMillis() + settings.bossBarSeconds * 1000L
-            bar.hideAt = hideAt
-            player.scheduler.runDelayed(plugin, {
-                if (bar.hideAt == hideAt) { bar.hideAt = 0; refreshBar(player) }
-            }, null, settings.bossBarSeconds * 20L + 1)
-        } else if (!flash) bar.hideAt = 0
+        val hideAt = System.currentTimeMillis() + settings.bossBarSeconds * 1000L
+        bar.hideAt = hideAt
+        player.scheduler.runDelayed(plugin, {
+            if (bar.hideAt == hideAt) { bar.hideAt = 0; refreshBar(player) }
+        }, null, settings.bossBarSeconds * 20L)
     }
 
     private fun hide(player: Player, bar: Bar) {

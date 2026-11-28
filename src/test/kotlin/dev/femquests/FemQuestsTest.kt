@@ -113,3 +113,50 @@ class PlayerDataTest {
         assertEquals(456, loaded.records.getValue("timber2").started)
     }
 }
+
+class PlayerStoreTest {
+    private val logger = java.util.logging.Logger.getAnonymousLogger()
+
+    @Test
+    fun `progress survives closing and reopening the database`() {
+        val dir = kotlin.io.path.createTempDirectory("femquests").toFile()
+        val uuid = UUID.randomUUID()
+        PlayerStore(dir, logger).use { store ->
+            val data = store.get(uuid)
+            synchronized(data) {
+                data.tracked = "timber2"
+                data.records["timber1"] = QuestRecord(completions = 2, lastCompleted = 99)
+                data.records["timber2"] = QuestRecord(active = true, progress = hashMapOf("oak" to 12), started = 5)
+                data.records["abandoned"] = QuestRecord()   // neither active nor done: not stored
+            }
+            store.unload(uuid)
+        }
+        PlayerStore(dir, logger).use { store ->
+            val data = store.peek(uuid)
+            assertEquals("timber2", data.tracked)
+            assertEquals(2, data.records.getValue("timber1").completions)
+            assertEquals(99, data.records.getValue("timber1").lastCompleted)
+            assertTrue(data.isActive("timber2"))
+            assertEquals(12, data.progress("timber2", "oak"))
+            assertFalse("abandoned" in data.records)
+            // An offline edit replaces the rows.
+            store.edit(uuid) { it.records.remove("timber2"); it.tracked = null }
+            assertFalse(store.peek(uuid).isActive("timber2"))
+            assertEquals(null, store.peek(uuid).tracked)
+        }
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `old yaml player files move into the database`() {
+        val dir = kotlin.io.path.createTempDirectory("femquests").toFile()
+        val uuid = UUID.randomUUID()
+        val old = java.io.File(dir, "playerdata").apply { mkdirs() }
+        val yaml = PlayerQuests(uuid).apply { records["fishing"] = QuestRecord(completions = 1) }.save()
+        java.io.File(old, "$uuid.yml").writeText(yaml.saveToString())
+        PlayerStore(dir, logger).use { store -> assertTrue(store.peek(uuid).isDone("fishing")) }
+        assertFalse(old.exists())
+        assertTrue(java.io.File(dir, "playerdata-old/$uuid.yml").exists())
+        dir.deleteRecursively()
+    }
+}

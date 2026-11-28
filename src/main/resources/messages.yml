@@ -68,11 +68,14 @@ notify:
 
 # ------------------------------------------------------------------ progress
 progress:
-  # Action bar after each bit of progress. <quest>, <objective>, <progress>, <amount>.
+  # Boss bar shown for a few seconds when an objective moves, filled to match that objective.
+  # <quest>, <objective>, <progress>, <amount>.
+  boss-bar: "<quest> <dark_gray>·</dark_gray> <gray><objective></gray> <white><progress>/<amount></white>"
+  # Stays up while the quest you track has every objective done, until you turn it in or stop tracking it.
+  # Only for the tracked quest. <quest>, <npc>, <location> (notify.ready-location below, or nothing).
+  boss-bar-ready: "<green>✔ <quest> <green>complete!</green> <dark_gray>·</dark_gray> <gray>Return to <white><npc></white><location></gray>"
+  # Action bar after each bit of progress (off by default, see progress.action-bar in config.yml).
   action-bar: "<quest> <dark_gray>·</dark_gray> <gray><objective></gray> <white><progress>/<amount></white>"
-  # Boss bar for the tracked quest (and briefly after progress). <quest>, <done>, <total> (objectives).
-  boss-bar: "<quest> <dark_gray>·</dark_gray> <white><done>/<total></white> <gray>objectives</gray>"
-  boss-bar-ready: "<quest> <dark_gray>·</dark_gray> <green>Return to <npc></green>"
 
 # Words in front of objectives that don't set a label, e.g. "Break Oak Log".
 objective-verbs:
@@ -111,7 +114,7 @@ book:
   objectives: "<gray>Objectives:"
   rewards: "<gray>Rewards:"
   reward-line: "<dark_gray> - </dark_gray><white><reward></white>"
-  click-track: "<yellow>Click to track in your boss bar"
+  click-track: "<yellow>Click to track this quest"
   click-untrack: "<yellow>Click to stop tracking"
   # The book has nothing to show.
   empty: "No quests yet. Look for NPCs to talk to!"
