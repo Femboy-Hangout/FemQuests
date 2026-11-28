@@ -1,0 +1,89 @@
+# Brom the blacksmith: smelting and crafting gear, from iron to netherite.
+# Tier 2: unlocks after Jade's first quest (A Miner's Beginning); the last stage also needs her second.
+# Smelting counts items taken out of a furnace or blast furnace.
+
+name: "<gray>⚒ The Forge"
+icon: ANVIL
+order: 22
+description:
+  - "Smelt and smith gear for Brom."
+
+npc:
+  name: "Brom"
+  # A FancyNpcs NPC named "brom" (create it with /npc create brom), or /femquests npc spawn forge.
+  fancynpcs: brom
+
+dialogue:
+  finished: "The forge has never burned hotter. You're a true smith now. Come by any time."
+  decline: "Not right now."
+  declined: "The forge isn't going anywhere."
+  keep-going: "I'll keep at it."
+  keep-going-reply: "Good. Keep that furnace fed."
+  locked: "A smith needs ore before anything else. Help Jade in the mines first. (Finish <requirement>.)"
+
+quests:
+  forge1:
+    name: "<gray>⚒ Apprentice Smith"
+    description: ["Smelt iron and copper, and build an anvil."]
+    icon: IRON_INGOT
+    requires: [mining_q1]
+    dialogue:
+      offer: "Jade tells me you can swing a pickaxe. Now let's see what you can do with a furnace. Smelt some metal and build yourself an anvil."
+      accept: "I'll fire up the furnace."
+      accepted: "Raw iron and raw copper go in, ingots come out. A blast furnace is twice as fast."
+      progress: "How's the smelting going?"
+      complete: "Not bad for a beginner! Here, a chestplate from my own anvil."
+    objectives:
+      iron: { type: smelt, items: [IRON_INGOT], amount: 32, label: "Iron Ingots smelted" }
+      copper: { type: smelt, items: [COPPER_INGOT], amount: 16, label: "Copper Ingots smelted" }
+      anvil: { type: craft, items: [ANVIL], amount: 1, label: "Anvil crafted" }
+    rewards:
+      items:
+        - { material: IRON_CHESTPLATE, enchantments: { protection: 2 } }
+        - "EMERALD 4"
+
+  forge2:
+    name: "<gray>⚒ Journeyman"
+    description: ["Gold, a full iron armor set, and lanterns."]
+    icon: IRON_CHESTPLATE
+    dialogue:
+      offer: "Time for real smithing. Smelt some gold and craft a full set of iron armor. And lanterns, my workshop is too dark."
+      accept: "I'll get to work."
+      accepted: "Gold ore is deeper than iron. Lanterns need iron nuggets and a torch."
+      progress: "Still hammering away?"
+      complete: "That's proper work! Take this shield and a set of armor that won't break on you."
+    objectives:
+      gold: { type: smelt, items: [GOLD_INGOT], amount: 16, label: "Gold Ingots smelted" }
+      helmet: { type: craft, items: [IRON_HELMET], amount: 1, label: "Iron Helmet crafted" }
+      chestplate: { type: craft, items: [IRON_CHESTPLATE], amount: 1, label: "Iron Chestplate crafted" }
+      leggings: { type: craft, items: [IRON_LEGGINGS], amount: 1, label: "Iron Leggings crafted" }
+      boots: { type: craft, items: [IRON_BOOTS], amount: 1, label: "Iron Boots crafted" }
+      lanterns: { type: craft, items: [LANTERN], amount: 4, label: "Lanterns crafted" }
+    rewards:
+      items:
+        - { material: SHIELD, enchantments: { unbreaking: 3 } }
+        - { material: IRON_HELMET, enchantments: { unbreaking: 2 } }
+        - { material: IRON_LEGGINGS, enchantments: { unbreaking: 2 } }
+        - { material: IRON_BOOTS, enchantments: { unbreaking: 2 } }
+        - "EMERALD 6"
+
+  forge3:
+    name: "<gray><bold>⚒ Master of the Forge</bold>"
+    description: ["A full diamond set and netherite scrap, for a netherite upgrade."]
+    icon: NETHERITE_INGOT
+    requires: [mining_q2]
+    broadcast: true
+    dialogue:
+      offer: "One last test, the hardest there is. A full set of diamond armor, and netherite scrap from the depths of the Nether. Do it, and I'll teach you to work netherite."
+      accept: "Let's finish this."
+      accepted: "Ancient debris hides at the bottom of the Nether. Smelt it into scrap. Bring a fire resistance potion."
+      progress: "The final work is the hardest. Keep going!"
+      complete: "Magnificent! You've earned the title of Master Smith. Take this template and an ingot, and make something legendary."
+    objectives:
+      helmet: { type: craft, items: [DIAMOND_HELMET], amount: 1, label: "Diamond Helmet crafted" }
+      chestplate: { type: craft, items: [DIAMOND_CHESTPLATE], amount: 1, label: "Diamond Chestplate crafted" }
+      leggings: { type: craft, items: [DIAMOND_LEGGINGS], amount: 1, label: "Diamond Leggings crafted" }
+      boots: { type: craft, items: [DIAMOND_BOOTS], amount: 1, label: "Diamond Boots crafted" }
+      scrap: { type: smelt, items: [NETHERITE_SCRAP], amount: 4, label: "Netherite Scrap smelted" }
+    rewards:
+      items: ["NETHERITE_UPGRADE_SMITHING_TEMPLATE 1", "NETHERITE_INGOT 1", "EMERALD 10"]
