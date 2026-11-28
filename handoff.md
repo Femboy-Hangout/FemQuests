@@ -26,6 +26,30 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.0.0 | `main` | `4d47dd1` | Questlines, conversations, quest book, objectives, FancyNpcs hook, BetonQuest import, YAML player files. |
 | 1.1.0 | `main` (live) | `fa433dc` | H2 database instead of YAML files (old files migrate automatically), PlaceholderAPI placeholders, reworked boss bar (see Usage). Released as `v1.1.0`. |
 | 1.2.0 | `test-server` | `7243038` | Quest rework and unlock tiers (see "Quest design"), NPC locations taken from the real NPC, `npc spawn all` / `npc list`, objectives listed under offers, locked quests naming what to finish, Glacius removed. |
+| 1.3.0 | `test-server` | `980464f` | "Quest unlocked" notification, one message style for everything. |
+
+### Test-server changelog (everything not on `main` yet)
+
+**1.3.0**
+- Finishing a quest that another NPC's quest `requires` sends *🔓 Quest unlocked » ✧ Apprentice Enchanter · talk to Experius (46, 67, 1)* plus a chime (`sounds.unlock`). Only for quests that just became available; the same NPC's next quest isn't announced (that NPC offers it on the spot).
+- Every player-facing message in `messages.yml` follows one style (see "Message style"). Wording: objectives done is now **Quest complete** (return to the NPC), turning in is **Rewards claimed**; before, both said "complete".
+- Sounds missing from an older `config.yml` use their defaults instead of being silent.
+
+**1.2.0**
+- Unlock tiers: Jack, Farmer Joe, Old Finn open; Jade after `timber1`; Hilda after `replenish1`; Experius after `mining_q1`; Alchemist after `ls2`; Kyle unchanged. Locked NPCs and the book say what to finish ("Finish ♣ Apprentice Lumberjack for Jack"). Questlines sorted by `order:`.
+- Offers list each objective (*▪ Oak Logs ×40*) and the rewards under the NPC's line.
+- Rewards rebalanced and quest content reworked (see "Quest design"). Glacius removed.
+- "Return to <npc>" messages, boss bar, book and `%femquests_tracked_npc_location%` use the NPC's real position (FancyNpcs NPC, else the entity from `npc spawn`/`npc bind`, else the file's `npc.location`). Entity NPC spots are saved in `plugins/FemQuests/npcs.yml`.
+- New `/femquests npc spawn all` (every questline's NPC in a circle around you; spawning again moves them) and `/femquests npc list`.
+
+### Message style
+
+All messages share the FemItems/FemMobs palette, so they read as one plugin:
+- Icon by meaning: pink ✦ (neutral: started, tracking), green ✔ (good: objective done, quest complete), red ✖ (bad: abandoned, inventory full), gold ★ (rewards claimed, broadcasts), aqua 🔓 (unlocked).
+- Then a lavender (`#c084fc`) label, `»`, the quest name, and `·` details in gray (`#a1a1aa`), with names, numbers and places in white.
+- Sub-lines: `  ↳` for rewards, `  ▪` for objectives. NPC names in pink (`#ff7eb6`), answer buttons in lavender (red for "abandon").
+- Quest files' own story lines (e.g. Lifesteal's slide messages) keep their own colours.
+- Boss bars from other plugins (FemMobs events, etc.) don't clash: the client stacks every bar as its own row at the top of the screen.
 
 ## Usage
 
@@ -74,6 +98,7 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 ## Testing done
 
 - Unit tests pass (`gradlew build`).
+- 1.3.0 on Paper 26.3-230: the full 19-step fake-player suite passes with the new wording; finishing a quest that another questline requires gets "Quest unlocked » … · talk to <npc> (<real NPC position>)".
 - 1.2.0 on Paper 26.3-230: the eight questlines (22 quests) load in tier order with no problems; import dry run still 37/196 players. A fake-player scenario passed `npc spawn all` + `npc list`, Jade and Hilda locked with the right requirement named, Jack's offer listing objectives and rewards, the "return to" message using the spawned NPC's real position, and Jade unlocking after `timber1`. The full 19-step suite still passes.
 - 1.0.0 boot on Paper 26.3 (build 264): all nine questlines (23 quests) load without problems; the import against the real `database.db` gives 37/196 players, 20 finished quests, 62 active; a second run skips them; reload works. Spot-checked imported files against the database rows.
 - Live fake-player test (MCProtocolLib client adapted from FemItems' `FakePlayerClient`, kept outside this repo) on **Paper 26.3-264 and Folia 26.3-28, 19/19 each** (1.1.0, with PlaceholderAPI 2.12.3): `papi parse` of the tracked quest, next objective, quest statuses and questline counts; progress read back from H2 while offline and after a full restart; the boss bar appearing half full at "TestLogs 1/2" and disappearing ~5 s later; the tracked quest's lasting "complete! · Return to Tester (1, 2, 3)" bar staying past 6 s and disappearing on turn-in; an untracked quest (untracked by clicking it in `/quests`) getting only the short bar; chat-style offer and clickable answers; dialog-style accept; a placed-and-rebroken log not counting; world logs counting and the "return to" message; missing hand-in items listed; turn-in taking exactly 3 of 5 dirt, item, command and XP rewards, chained offer; decline and stale buttons ignored; accept then abandon with confirmation; zombie kill credited; `/quests` and a questline page; admin commands hidden from players; reset; data saved on quit; clean shutdown with no FemQuests errors or thread violations.
