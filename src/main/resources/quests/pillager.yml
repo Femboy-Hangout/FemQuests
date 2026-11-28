@@ -1,0 +1,85 @@
+# Captain Thorne: pillager outposts, raids, and an evoker.
+# Tier 3: unlocks after Hilda's second quest (Rising Danger). "pickup" objectives only count items dropped by
+# mobs, so a crafted crossbow or Hilda's totem doesn't count.
+
+name: "<dark_aqua>⚔ The Pillager Threat"
+icon: CROSSBOW
+order: 33
+description:
+  - "Help Captain Thorne push back the illagers."
+
+npc:
+  name: "Captain Thorne"
+  # A FancyNpcs NPC named "thorne" (/npc create thorne), or /femquests npc spawn pillager.
+  fancynpcs: thorne
+
+dialogue:
+  finished: "The illagers think twice before coming near this town now. That's your doing, soldier."
+  decline: "Not right now."
+  declined: "Then stay sharp. They won't wait for you."
+  keep-going: "I'll keep fighting."
+  keep-going-reply: "Watch for crossbows from the trees."
+  locked: "I need fighters who've held a line before. Prove yourself to Hilda first. (Finish <requirement>.)"
+
+quests:
+  pillager1:
+    name: "<dark_aqua>⚔ Scouting the Outpost"
+    description: ["Thin out a pillager outpost."]
+    icon: CROSSBOW
+    requires: [ls2]
+    dialogue:
+      offer: "Pillagers have built outposts in the wilds and they're getting bolder. Hit one of their towers, and bring back their crossbows so I know you were there."
+      accept: "I'll take the outpost."
+      accepted: "Outposts are tall dark towers. Not every pillager drops its crossbow, so keep at it."
+      progress: "How's the scouting going?"
+      complete: "Good work. Keep one of those crossbows, and these arrows. You'll need them."
+    objectives:
+      pillagers: { type: kill, entities: [PILLAGER], amount: 12, label: "Pillagers" }
+      crossbows: { type: pickup, items: [CROSSBOW], amount: 2, label: "Pillager Crossbows (pick up)" }
+    rewards:
+      items: ["CROSSBOW 1", "ARROW 32", "EMERALD 2"]
+      xp-levels: 5
+
+  pillager2:
+    name: "<dark_aqua>⚔ The Raid"
+    description: ["Fight off a raid: ravagers, vindicators and witches."]
+    icon: RAVAGER_SPAWN_EGG
+    dialogue:
+      offer: "Raids are hitting the villages. Ravagers, vindicators, witches throwing potions. Stand with the villagers and break the next raid."
+      accept: "I'll defend the village."
+      accepted: "Kill an outpost captain, the one wearing the banner, and drink the ominous bottle it drops. Walk into a village and the raid comes to you."
+      progress: "Still holding the line?"
+      complete: "You broke the raid! Take this shield. It's stopped more axes than I can count."
+    objectives:
+      ravagers: { type: kill, entities: [RAVAGER], amount: 2, label: "Ravagers" }
+      vindicators: { type: kill, entities: [VINDICATOR], amount: 4, label: "Vindicators" }
+      witches: { type: kill, entities: [WITCH], amount: 2, label: "Witches" }
+      pillagers: { type: kill, entities: [PILLAGER], amount: 8, label: "Pillagers" }
+    rewards:
+      items:
+        - { material: SHIELD, enchantments: { unbreaking: 1 } }
+        - "GOLDEN_CARROT 8"
+        - "EMERALD 3"
+      xp-levels: 8
+
+  pillager3:
+    name: "<dark_aqua><bold>⚔ The Evoker</bold>"
+    description: ["Defeat an evoker and claim its totem."]
+    icon: TOTEM_OF_UNDYING
+    dialogue:
+      offer: "One last mission. The evokers lead them: they summon fangs from the ground and vexes from the air. Find one, in a raid or a woodland mansion, and claim its totem."
+      accept: "I'll hunt the evoker."
+      accepted: "Kill the vexes first, they're small and fast. And keep the totem you take from it."
+      progress: "The evoker still lives?"
+      complete: "You did it! Carry my banner, soldier. And take this design from the mansions, few have seen it."
+    objectives:
+      evoker: { type: kill, entities: [EVOKER], amount: 1, label: "Evoker" }
+      vexes: { type: kill, entities: [VEX], amount: 3, label: "Vexes" }
+      totem: { type: pickup, items: [TOTEM_OF_UNDYING], amount: 1, label: "The Evoker's Totem (pick up)" }
+    rewards:
+      items:
+        - { material: BLUE_BANNER, name: "<dark_aqua>Thorne's Banner", lore: ["<gray>Carried against the illagers."] }
+        - "VEX_ARMOR_TRIM_SMITHING_TEMPLATE 1"
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 5"
+      xp-levels: 10
