@@ -63,7 +63,6 @@ quests:
     name: "<gold><bold>⚒ The Master Of The Mines</bold>"
     description: ["Rare ores, for the Autosmelt enchantment."]
     icon: ANCIENT_DEBRIS
-    broadcast: true
     dialogue:
       offer: "I've saved my biggest request for last! Rare ores: diamonds, emeralds, even ancient debris from the Nether. I'll reward you with Autosmelt!"
       accept: "I'm ready."

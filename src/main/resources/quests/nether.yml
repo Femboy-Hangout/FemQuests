@@ -23,21 +23,18 @@ dialogue:
 quests:
   nether1:
     name: "<gold>🔥 Into the Nether"
-    description: ["See every corner of the Nether."]
+    description: ["Find the Nether's glowing forests."]
     icon: CRIMSON_NYLIUM
     requires: [mining_q2]
     dialogue:
-      offer: "I trade in things from the Nether, but my scouts keep getting lost. Walk every part of it for me, and bring back some of its strange wood."
+      offer: "I trade in things from the Nether, but my scouts keep getting lost. Find the crimson and warped forests for me, and bring back some of their strange wood."
       accept: "I'll explore it."
-      accepted: "Crimson and warped forests, the soul sand valleys, the basalt deltas. Wear gold so the piglins leave you alone."
+      accepted: "The forests glow red and blue, you can't miss them. Wear gold so the piglins leave you alone."
       progress: "Still exploring? Here's what's left."
       complete: "You came back in one piece! Take this gold armor. The piglins won't touch you in it."
     objectives:
-      wastes: { type: biome, biomes: [nether_wastes], label: "Visit the Nether Wastes" }
       crimson: { type: biome, biomes: [crimson_forest], label: "Visit a Crimson Forest" }
       warped: { type: biome, biomes: [warped_forest], label: "Visit a Warped Forest" }
-      soul: { type: biome, biomes: [soul_sand_valley], label: "Visit a Soul Sand Valley" }
-      basalt: { type: biome, biomes: [basalt_deltas], label: "Visit the Basalt Deltas" }
       crimson_stems: { type: break, blocks: [CRIMSON_STEM], amount: 16, label: "Crimson Stems" }
       warped_stems: { type: break, blocks: [WARPED_STEM], amount: 16, label: "Warped Stems" }
     rewards:
@@ -71,7 +68,6 @@ quests:
     name: "<gold><bold>🔥 Bastion Raid</bold>"
     description: ["Raid a bastion for its treasure."]
     icon: PIGLIN_HEAD
-    broadcast: true
     dialogue:
       offer: "One last job, the most profitable one. The piglins keep their treasure in their bastions. Beat their brutes and bring me what you find."
       accept: "To the bastions."

@@ -67,7 +67,6 @@ quests:
     name: "<dark_green><bold>♣ Master of Timber</bold>"
     description: ["Wood from every corner of the world, for the Timber enchantment."]
     icon: CHERRY_LOG
-    broadcast: true
     dialogue:
       offer: "One last job: I want wood from every corner of the world. Dark forests, cherry groves, the savanna. Do it and the Timber enchantment is yours."
       accept: "Let's finish this."

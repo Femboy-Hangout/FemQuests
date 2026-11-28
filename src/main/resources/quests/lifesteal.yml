@@ -19,7 +19,6 @@ quests:
     name: "<dark_red>✦ The Blood Slide Collection"
     description: ["Five blood slides are hidden around the world.", "Kyle mentioned the bus."]
     icon: RED_STAINED_GLASS_PANE
-    broadcast: true
     dialogue:
       offer: "I've lost five blood slides from my collection. They're very important to me. Find them all and I'll make it worth your while. One might be on the bus."
       accept: "I'll find them."

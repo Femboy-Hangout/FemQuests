@@ -67,7 +67,6 @@ quests:
     name: "<aqua><bold>⚓ Treasures of the Deep</bold>"
     description: ["Fish up real treasure: name tags, saddles, enchanted books, shells."]
     icon: NAUTILUS_SHELL
-    broadcast: true
     dialogue:
       offer: "Every fisherman dreams of it: treasure on the line. Name tags, saddles, enchanted books, shells. Bring up a few and you're a master."
       accept: "I'll find treasure."

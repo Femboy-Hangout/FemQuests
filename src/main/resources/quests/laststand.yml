@@ -66,7 +66,6 @@ quests:
     name: "<red><bold>⚔ The Last Stand</bold>"
     description: ["Nether monsters, for the Last Stand enchantment."]
     icon: BLAZE_ROD
-    broadcast: true
     dialogue:
       offer: "This is your final test. Travel into the Nether, defeat its creatures, and bring me blaze rods. Complete this, and I'll give you my greatest reward."
       accept: "To the Nether."

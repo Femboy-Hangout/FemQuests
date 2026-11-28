@@ -58,7 +58,7 @@ quests:
         - { material: DIAMOND_SHOVEL, name: "<aqua>Icebreaker", lore: ["<gray>From the Ice King"], enchantments: { efficiency: 3 } }
       xp-levels: 5
       xp: 0            # experience points, on top of levels
-    broadcast: true    # tell the whole server when someone finishes it
+    broadcast: false   # true: tell the whole server when someone finishes it
 
   # Everything the player does out in the world.
   every_type:
