@@ -1,0 +1,86 @@
+# Jack the lumberjack: three quests in a row; the last one gives the Timber enchanted book.
+# Ported from the BetonQuest package "timber". See examples.yml for every option.
+
+name: "<dark_green>♣ Timber"
+icon: OAK_LOG
+description:
+  - "Help Jack gather wood for the village."
+
+npc:
+  name: "Jack"
+  # FancyNpcs NPC id (or its name). Without FancyNpcs, bind any entity with /femquests npc bind timber.
+  fancynpcs: 73dac582-0f14-4c28-89a6-7dc1e2011fe4
+  location: "-77, 64, 86"
+
+# Lines used by every quest below unless the quest sets its own.
+dialogue:
+  finished: "Thanks for your help! You've already earned your Timber reward."
+  decline: "Not right now."
+  declined: "No worries. Maybe another time!"
+  keep-going: "I'll keep working on it."
+  keep-going-reply: "All right. Keep working on the logs!"
+
+quests:
+  timber1:
+    name: "<dark_green>♣ Apprentice Lumberjack"
+    description: ["Jack needs oak, birch and spruce logs."]
+    icon: OAK_LOG
+    dialogue:
+      offer: "I need help gathering wood. Interested?"
+      accept: "I'll get the logs."
+      accepted: "Collect 40 oak, 20 birch and 20 spruce logs. Good luck!"
+      progress: "Keep chopping! Here's what's left."
+      complete: "Nice work! Here's your reward. Ready for another?"
+      abandoned: "Your first timber task has been abandoned."
+    objectives:
+      oak: { type: break, blocks: [OAK_LOG], amount: 40, label: "Oak Logs" }
+      birch: { type: break, blocks: [BIRCH_LOG], amount: 20, label: "Birch Logs" }
+      spruce: { type: break, blocks: [SPRUCE_LOG], amount: 20, label: "Spruce Logs" }
+    rewards:
+      items: ["EMERALD 3", "BREAD 6", "OAK_SAPLING 8", "STICK 16"]
+
+  timber2:
+    name: "<dark_green>♣ Experienced Woodcutter"
+    description: ["More logs, and some jungle wood too."]
+    icon: JUNGLE_LOG
+    dialogue:
+      offer: "Could you help me collect some jungle logs too?"
+      accept: "Sure, I can do that."
+      accepted: "Collect 48 oak, 28 birch, 28 spruce and 10 jungle logs."
+      progress: "Still chopping? Here's what's left."
+      complete: "Well done! Here's your reward. I've got one more task."
+      abandoned: "Your second timber task has been abandoned."
+    objectives:
+      oak: { type: break, blocks: [OAK_LOG], amount: 48, label: "Oak Logs" }
+      birch: { type: break, blocks: [BIRCH_LOG], amount: 28, label: "Birch Logs" }
+      spruce: { type: break, blocks: [SPRUCE_LOG], amount: 28, label: "Spruce Logs" }
+      jungle: { type: break, blocks: [JUNGLE_LOG], amount: 10, label: "Jungle Logs" }
+    rewards:
+      items:
+        - "EMERALD 5"
+        - { material: IRON_AXE, enchantments: { efficiency: 2, unbreaking: 1 } }
+        - "OAK_SAPLING 12"
+        - "CHARCOAL 16"
+
+  timber3:
+    name: "<dark_green><bold>♣ Master of Timber</bold>"
+    description: ["Every kind of log, for the Timber enchantment."]
+    icon: ACACIA_LOG
+    broadcast: true
+    dialogue:
+      offer: "One last job: gather a few more kinds of logs. I'll give you the Timber enchantment for it."
+      accept: "Let's finish this."
+      accepted: "Collect 56 oak, 32 birch, 32 spruce, 10 jungle and 10 acacia logs."
+      progress: "Keep going! Here's what's left."
+      complete: "Excellent work! Here's your Timber III reward."
+      abandoned: "Your final timber task has been abandoned."
+    objectives:
+      oak: { type: break, blocks: [OAK_LOG], amount: 56, label: "Oak Logs" }
+      birch: { type: break, blocks: [BIRCH_LOG], amount: 32, label: "Birch Logs" }
+      spruce: { type: break, blocks: [SPRUCE_LOG], amount: 32, label: "Spruce Logs" }
+      jungle: { type: break, blocks: [JUNGLE_LOG], amount: 10, label: "Jungle Logs" }
+      acacia: { type: break, blocks: [ACACIA_LOG], amount: 10, label: "Acacia Logs" }
+    rewards:
+      display: ["<light_purple>Timber enchanted book"]
+      commands: ["femenchants give <player> femenchants:timber 1"]
+      items: ["EMERALD 7", "GOLDEN_APPLE 2", "OAK_SAPLING 16", "OAK_LOG 32"]

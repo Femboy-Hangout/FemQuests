@@ -1,0 +1,78 @@
+# Jade the miner: three mining quests; the last one gives the Autosmelt enchanted book.
+# Ported from the BetonQuest package "autosmelt". The old Quest 1 reminder listed Iron 48 / Coal 8, but the
+# objectives (and journal) were Iron 8 / Coal 48; this file uses the objective numbers.
+
+name: "<gold>⚒ Autosmelt"
+icon: IRON_PICKAXE
+description:
+  - "Mine ores for Jade."
+
+npc:
+  name: "Jade"
+  fancynpcs: c8ffaa8b-f55b-4382-9074-827c76f2eec1
+  location: "-19, 68, -6"
+
+dialogue:
+  finished: "You've done amazing work! Enjoy your Autosmelt enchantment!"
+  decline: "Not right now."
+
+quests:
+  mining_q1:
+    name: "<gold>⚒ A Miner's Beginning"
+    description: ["Coal, copper and iron for Jade."]
+    icon: COAL_ORE
+    dialogue:
+      offer: "Could you help me gather some coal, copper and iron? I'll reward you!"
+      accept: "I'll mine them."
+      accepted: "Sounds good! Mine 48 coal, 16 copper and 8 iron ore. I'll be waiting."
+      declined: "No worries. Maybe another time!"
+      progress: "Still gathering materials?"
+      complete: "Great work! You've gathered everything I needed. Here's your reward!"
+    objectives:
+      coal: { type: break, blocks: [COAL_ORE, DEEPSLATE_COAL_ORE], amount: 48, label: "Coal Ore" }
+      copper: { type: break, blocks: [COPPER_ORE, DEEPSLATE_COPPER_ORE], amount: 16, label: "Copper Ore" }
+      iron: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 8, label: "Iron Ore" }
+    rewards:
+      items: ["IRON_INGOT 24", "COAL 32", "TORCH 64", "COOKED_BEEF 16"]
+
+  mining_q2:
+    name: "<gold>⚒ Delving Deeper"
+    description: ["Iron, gold, redstone and lapis."]
+    icon: GOLD_ORE
+    dialogue:
+      offer: "You're becoming quite the miner! Next, get some iron, gold, redstone and lapis."
+      accept: "I'll dig deeper."
+      accepted: "Wonderful! I knew I could count on you."
+      declined: "Maybe another time!"
+      progress: "Keep going!"
+      complete: "Well done! You've brought everything I needed. Here's your reward!"
+    objectives:
+      iron: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 64, label: "Iron Ore" }
+      gold: { type: break, blocks: [GOLD_ORE, DEEPSLATE_GOLD_ORE], amount: 24, label: "Gold Ore" }
+      redstone: { type: break, blocks: [REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE], amount: 16, label: "Redstone Ore" }
+      lapis: { type: break, blocks: [LAPIS_ORE, DEEPSLATE_LAPIS_ORE], amount: 8, label: "Lapis Lazuli Ore" }
+    rewards:
+      items: ["GOLD_INGOT 24", "DIAMOND 10", "LAPIS_LAZULI 32", "REDSTONE 48"]
+
+  mining_q3:
+    name: "<gold><bold>⚒ The Master Of The Mines</bold>"
+    description: ["Rare ores, for the Autosmelt enchantment."]
+    icon: ANCIENT_DEBRIS
+    broadcast: true
+    dialogue:
+      offer: "I've saved my biggest request for last! Bring me some rare ores, including diamonds and ancient debris. I'll reward you with Autosmelt!"
+      accept: "I'm ready."
+      accepted: "Excellent! Good luck out there!"
+      declined: "No worries. Come back when you're ready."
+      progress: "Almost there!"
+      complete: "Incredible! You've collected everything. Here's your reward!"
+    objectives:
+      iron: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 128, label: "Iron Ore" }
+      gold: { type: break, blocks: [GOLD_ORE, DEEPSLATE_GOLD_ORE], amount: 48, label: "Gold Ore" }
+      diamond: { type: break, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], amount: 16, label: "Diamond Ore" }
+      emerald: { type: break, blocks: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE], amount: 2, label: "Emerald Ore" }
+      debris: { type: break, blocks: [ANCIENT_DEBRIS], amount: 2, label: "Ancient Debris" }
+    rewards:
+      display: ["<light_purple>Autosmelt enchanted book"]
+      commands: ["femenchants give <player> femenchants:auto_smelt 1"]
+      items: ["DIAMOND 20", "EMERALD 16", "NETHERITE_INGOT 1", "ENCHANTED_GOLDEN_APPLE 2"]

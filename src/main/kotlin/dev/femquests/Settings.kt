@@ -1,0 +1,75 @@
+package dev.femquests
+
+import net.kyori.adventure.key.Key
+import net.kyori.adventure.sound.Sound
+import net.kyori.adventure.text.Component
+import org.bukkit.configuration.file.FileConfiguration
+import org.bukkit.configuration.file.YamlConfiguration
+import java.io.File
+
+enum class ConversationStyle { CHAT, DIALOG }
+
+/** config.yml, read once per (re)load into an immutable snapshot. */
+class Settings(
+    val style: ConversationStyle,
+    val interactCooldownMs: Long,
+    val answerTimeoutSeconds: Long,
+    val ignoreCreative: Boolean,
+    val actionBar: Boolean,
+    val bossBarSeconds: Int,
+    val countPlayerDrops: Boolean,
+    val autoTrack: Boolean,
+    val plainDeliveries: Boolean,
+    val bookAliases: List<String>,
+    val autosaveSeconds: Long,
+    private val sounds: Map<String, Sound?>,
+) {
+    fun sound(name: String): Sound? = sounds[name]
+
+    companion object {
+        fun load(config: FileConfiguration): Settings {
+            val style = when (config.getString("conversation.style", "chat")!!.lowercase()) {
+                "dialog", "dialogue", "menu" -> ConversationStyle.DIALOG
+                else -> ConversationStyle.CHAT
+            }
+            val sounds = config.getConfigurationSection("sounds")?.let { s ->
+                s.getKeys(false).associateWith { key ->
+                    s.getString(key)?.takeIf { it.isNotBlank() }?.let { name ->
+                        runCatching { Sound.sound(Key.key(name.lowercase()), Sound.Source.MASTER, 1f, 1f) }.getOrNull()
+                    }
+                }
+            }.orEmpty()
+            return Settings(
+                style = style,
+                interactCooldownMs = config.getLong("conversation.interact-cooldown-ms", 500).coerceAtLeast(0),
+                answerTimeoutSeconds = config.getLong("conversation.answer-timeout-seconds", 300).coerceIn(10, 3600),
+                ignoreCreative = config.getBoolean("progress.ignore-creative", true),
+                actionBar = config.getBoolean("progress.action-bar", true),
+                bossBarSeconds = config.getInt("progress.boss-bar-seconds", 5).coerceIn(0, 600),
+                countPlayerDrops = config.getBoolean("progress.count-player-drops", false),
+                autoTrack = config.getBoolean("tracking.auto-track", true),
+                plainDeliveries = config.getBoolean("deliver.plain-items-only", true),
+                bookAliases = config.getStringList("quest-book.aliases").map { it.lowercase().trim() }.filter { it.isNotEmpty() },
+                autosaveSeconds = config.getLong("autosave-seconds", 120).coerceIn(10, 3600),
+                sounds = sounds,
+            )
+        }
+    }
+}
+
+/**
+ * messages.yml. Every lookup falls back to the bundled file, so a message deleted from the server's copy (or added
+ * in a newer version) still has text.
+ */
+class Messages(private val yaml: YamlConfiguration, private val bundled: YamlConfiguration) {
+    fun raw(path: String): String = yaml.getString(path) ?: bundled.getString(path) ?: path
+
+    /** A message with placeholders; see [Text.render] for how values are inserted. */
+    fun get(path: String, vararg placeholders: Pair<String, Any?>): Component = Text.render(raw(path), *placeholders)
+
+    val verbs: Map<String, String> get() = ObjectiveType.entries.associate { it.key to raw("objective-verbs.${it.key}") }
+
+    companion object {
+        fun load(file: File, bundled: YamlConfiguration) = Messages(YamlConfiguration.loadConfiguration(file), bundled)
+    }
+}
