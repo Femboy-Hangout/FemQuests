@@ -1,0 +1,78 @@
+# Seraph the wanderer: endermen, the outer End islands, and an End City.
+# Tier 4: unlocks after Zuri's last quest (Bastion Raid). No dragon fight: players can get to the outer
+# islands after someone has beaten the dragon once (the gateway portals).
+
+name: "<dark_purple>🌌 The Void"
+icon: ENDER_EYE
+order: 34
+description:
+  - "Follow Seraph into the End."
+
+npc:
+  name: "Seraph"
+  # A FancyNpcs NPC named "seraph" (/npc create seraph), or /femquests npc spawn theend.
+  fancynpcs: seraph
+
+dialogue:
+  finished: "You've walked the Void and come back. Few can say that. Safe travels, friend."
+  decline: "Not right now."
+  declined: "The Void is patient. So am I."
+  keep-going: "I'll keep going."
+  keep-going-reply: "Don't look them in the eye."
+  locked: "The End is no place for someone who hasn't survived the Nether. Help Zuri first. (Finish <requirement>.)"
+
+quests:
+  end1:
+    name: "<dark_purple>🌌 Eyes of Ender"
+    description: ["Endermen, ender pearls and eyes of ender."]
+    icon: ENDER_PEARL
+    requires: [nether3]
+    dialogue:
+      offer: "I've spent my life looking for the way into the Void. To find it, we need eyes. Eyes of ender, and the pearls to make them."
+      accept: "I'll find the way."
+      accepted: "Endermen roam everywhere at night, but they're thickest in the warped forests of the Nether. Throw the eyes and follow them."
+      progress: "Have the endermen been kind to you?"
+      complete: "You have the eyes! Take these boots. The fall into the Void is a long one."
+    objectives:
+      endermen: { type: kill, entities: [ENDERMAN], amount: 16, label: "Endermen" }
+      eyes: { type: craft, items: [ENDER_EYE], amount: 12, label: "Eyes of Ender crafted" }
+      pearls: { type: deliver, items: [ENDER_PEARL], amount: 8, label: "Ender Pearls (bring)" }
+    rewards:
+      items:
+        - { material: DIAMOND_BOOTS, enchantments: { feather_falling: 4, unbreaking: 2 } }
+        - "ENDER_PEARL 16"
+        - "EMERALD 6"
+
+  end2:
+    name: "<dark_purple>🌌 The Outer Islands"
+    description: ["Reach the outer islands of the End."]
+    icon: CHORUS_FLOWER
+    dialogue:
+      offer: "Past the dragon's island, through the gateway, lie the outer islands. Walk them for me, and bring back their strange fruit."
+      accept: "I'll go to the outer islands."
+      accepted: "Throw an ender pearl into the gateway portal to pass through. Chorus plants grow all over the islands."
+      progress: "The Void stretches on. Here's what's left."
+      complete: "You stood on the outer islands! Here, an ender chest: your things are safe in it wherever you go."
+    objectives:
+      highlands: { type: biome, biomes: [end_highlands], label: "Visit the End Highlands" }
+      chorus: { type: break, blocks: [CHORUS_PLANT], amount: 32, label: "Chorus Plants" }
+      popped: { type: smelt, items: [POPPED_CHORUS_FRUIT], amount: 8, label: "Popped Chorus Fruit smelted" }
+    rewards:
+      items: ["ENDER_CHEST 1", "EMERALD 10"]
+
+  end3:
+    name: "<dark_purple><bold>🌌 The End City</bold></dark_purple>"
+    description: ["Find an End City and take a little of its treasure."]
+    icon: SHULKER_SHELL
+    dialogue:
+      offer: "The last thing I want to see: the End Cities, the purple towers on the outer islands. Bring me a piece of one, and a couple of shulker shells."
+      accept: "To the End City."
+      accepted: "Shulkers make you float when they hit you. Bring milk to clear it, or slow falling."
+      progress: "The towers are tall. Keep climbing!"
+      complete: "You found an End City! That's everything I ever dreamed of seeing. Take this shulker box, and my thanks."
+    objectives:
+      shulkers: { type: kill, entities: [SHULKER], amount: 4, label: "Shulkers" }
+      shells: { type: deliver, items: [SHULKER_SHELL], amount: 2, label: "Shulker Shells (bring)" }
+      purpur: { type: break, blocks: [PURPUR_BLOCK, PURPUR_PILLAR], amount: 16, label: "End City Purpur" }
+    rewards:
+      items: ["SHULKER_BOX 1", "ENCHANTED_GOLDEN_APPLE 1", "EMERALD 12"]

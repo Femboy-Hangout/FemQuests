@@ -64,7 +64,6 @@ quests:
     name: "<green><bold>❀ Master of the Harvest</bold>"
     description: ["The biggest harvest yet, for the Replenish enchantment."]
     icon: GOLDEN_CARROT
-    broadcast: true
     dialogue:
       offer: "One last challenge: the biggest harvest this farm has ever seen, sugar cane included. I'll reward you with a special enchanted book."
       accept: "Let's do it."

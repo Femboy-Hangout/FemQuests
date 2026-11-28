@@ -62,7 +62,6 @@ quests:
     name: "<light_purple><bold>✧ Masterful Brewing</bold>"
     description: ["Splash potions of Regeneration, Slow Falling and Invisibility."]
     icon: SPLASH_POTION
-    broadcast: true
     dialogue:
       offer: "You've mastered the advanced mixtures. For the final experiments I need splash potions: Regeneration, Slow Falling and Invisibility. Show me what you can do!"
       accept: "I'll take on the final experiments."

@@ -72,7 +72,6 @@ quests:
     description: ["A full diamond set and netherite scrap, for a netherite upgrade."]
     icon: NETHERITE_INGOT
     requires: [mining_q2]
-    broadcast: true
     dialogue:
       offer: "One last test, the hardest there is. A full set of diamond armor, and netherite scrap from the depths of the Nether. Do it, and I'll teach you to work netherite."
       accept: "Let's finish this."
