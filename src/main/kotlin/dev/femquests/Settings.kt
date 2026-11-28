@@ -27,18 +27,26 @@ class Settings(
     fun sound(name: String): Sound? = sounds[name]
 
     companion object {
+        private val DEFAULT_SOUNDS = mapOf(
+            "accept" to "entity.experience_orb.pickup",
+            "objective-done" to "block.note_block.pling",
+            "ready" to "entity.player.levelup",
+            "complete" to "ui.toast.challenge_complete",
+            "abandon" to "block.note_block.bass",
+            "unlock" to "block.amethyst_block.chime",
+        )
+
         fun load(config: FileConfiguration): Settings {
             val style = when (config.getString("conversation.style", "chat")!!.lowercase()) {
                 "dialog", "dialogue", "menu" -> ConversationStyle.DIALOG
                 else -> ConversationStyle.CHAT
             }
-            val sounds = config.getConfigurationSection("sounds")?.let { s ->
-                s.getKeys(false).associateWith { key ->
-                    s.getString(key)?.takeIf { it.isNotBlank() }?.let { name ->
-                        runCatching { Sound.sound(Key.key(name.lowercase()), Sound.Source.MASTER, 1f, 1f) }.getOrNull()
-                    }
+            // A sound missing from an older config.yml uses its default; "" turns it off.
+            val sounds = DEFAULT_SOUNDS.mapValues { (key, default) ->
+                config.getString("sounds.$key", default)?.takeIf { it.isNotBlank() }?.let { name ->
+                    runCatching { Sound.sound(Key.key(name.lowercase()), Sound.Source.MASTER, 1f, 1f) }.getOrNull()
                 }
-            }.orEmpty()
+            }
             return Settings(
                 style = style,
                 interactCooldownMs = config.getLong("conversation.interact-cooldown-ms", 500).coerceAtLeast(0),

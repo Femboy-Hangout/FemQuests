@@ -135,6 +135,8 @@ class QuestService(private val plugin: FemQuestsPlugin) {
     fun complete(player: Player, quest: Quest): Boolean {
         val data = store.get(player.uniqueId)
         if (!canFinish(player, data, quest)) return false
+        // Quests of other NPCs that are waiting on this one, to announce the ones it unlocks.
+        val waiting = registry.quests.values.filter { quest.id in it.requires && it.questlineId != quest.questlineId && state(player, data, it) is QuestState.Locked }
         for (objective in quest.objectives.filter { it.type == ObjectiveType.DELIVER }) take(player, objective)
         synchronized(data) {
             val record = data.record(quest.id)
@@ -155,8 +157,23 @@ class QuestService(private val plugin: FemQuestsPlugin) {
             val line = messages.get("notify.broadcast", "player" to player.name, "quest" to Text.parsed(quest.name))
             Bukkit.getServer().sendMessage(line)
         }
+        announceUnlocks(player, data, waiting)
         refreshBar(player)
         return true
+    }
+
+    /** Tells the player about each of [waiting] that is now available, with who to talk to and where. */
+    private fun announceUnlocks(player: Player, data: PlayerQuests, waiting: List<Quest>) {
+        val unlocked = waiting.filter { state(player, data, it) == QuestState.Available }
+        if (unlocked.isEmpty()) return
+        for (next in unlocked) {
+            val line = registry.questline(next)
+            val location = plugin.npcs.locationText(line)?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
+            player.sendMessage(messages.get("notify.unlocked", "quest" to Text.parsed(next.name), "questline" to Text.parsed(line.name),
+                "npc" to Text.parsed(line.npc.name), "location" to location))
+        }
+        // After the completion sound, so both are heard.
+        player.scheduler.runDelayed(plugin, { play(player, "unlock") }, null, 20L)
     }
 
     private fun take(player: Player, objective: Objective) {
