@@ -4,7 +4,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 ## Install
 
-1. Copy `build/libs/FemQuests-1.3.1.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
+1. Copy `build/libs/FemQuests-1.4.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
 2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the eight questlines plus a disabled `examples.yml` reference.
 3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
 4. NPCs: with FancyNpcs installed, each quest file's `npc.fancynpcs` (the NPC's id or name) links it, and the ported files already carry your NPC ids. Without FancyNpcs, use `/femquests npc bind <questline>` while looking at any entity, or `/femquests npc spawn <questline>`.
@@ -29,7 +29,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 | `/femquests reset <player> <quest\|questline\|all>` | Forgets progress, so the quest(s) can be done again. |
 | `/femquests talk <player> <questline>` | Opens that NPC's conversation for a player, for command blocks, other NPC plugins, or FancyNpcs `console_command` actions. |
 | `/femquests npc bind <questline>` / `unbind` | Makes the entity you look at (within 8 blocks) a quest NPC, or stops it being one. |
-| `/femquests npc spawn <questline> [entity]` | Spawns a standing, silent, unhurtable NPC (villager by default) 2 blocks in front of you. Spawning it again moves it. `npc spawn all` puts every questline's NPC in a circle around you (handy on a test server). |
+| `/femquests npc spawn <questline|all> [entity]` | Spawns a standing, silent, unhurtable NPC (villager by default) 2 blocks in front of you. Spawning it again moves it. `npc spawn all` puts every questline's NPC in a circle around you (handy on a test server). |
 | `/femquests npc list` | Where each questline's NPC is: the FancyNpcs NPC, a spawned/bound entity, or not placed. |
 | `/femquests import betonquest [dry-run\|overwrite]` | Copies progress from BetonQuest; see above. |
 | `/femquests reload` | Reloads `config.yml`, `messages.yml` and every quest file. Player progress is kept. |
@@ -99,6 +99,8 @@ Dialogue keys (quest, then questline, then `messages.yml`): `offer`, `accept`, `
 | `interact` | Clicking a block at a spot | `location: { world, x, y, z }`, `radius` (1.5), `click` (right/left/any), `blocks` |
 | `visit` | Walking to a spot | `location`, `radius` (5) |
 | `talk` | Talking to an NPC | `npc` (questline id, or FancyNpcs id/name) |
+| `biome` | Walking into a biome | `biomes` (e.g. `[cherry_grove]`; any of them counts) |
+| `trade` | Trades with villagers or wandering traders (each trade counts) | `professions` (e.g. `[librarian]`), `entities` (`[WANDERING_TRADER]`), `items` (the result) |
 
 Every objective has `amount` (default 1), `label` (default e.g. "Break Oak Log"), and `message` (sent when it's done).
 

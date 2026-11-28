@@ -1,0 +1,78 @@
+# Silas the merchant: trading with villagers and wandering traders, and travelling to villages in other biomes.
+# Tier 2: unlocks after Farmer Joe's first quest (The First Harvest). A trade counts each time you take a result
+# from a villager or wandering trader (shift-clicking counts every trade it makes).
+
+name: "<green>⚖ The Merchant"
+icon: EMERALD
+order: 23
+description:
+  - "Learn the trade from Silas."
+
+npc:
+  name: "Silas"
+  # A FancyNpcs NPC named "silas" (/npc create silas), or /femquests npc spawn merchant.
+  fancynpcs: silas
+
+dialogue:
+  finished: "A deal's a deal, and you've made the best of them. Pleasure doing business!"
+  decline: "Not right now."
+  declined: "No deal? Fair enough. I'll be here."
+  keep-going: "I'll keep trading."
+  keep-going-reply: "Buy low, sell high, and never trust a wandering trader's llamas."
+  locked: "Trading takes something to trade. Help Farmer Joe with his harvest first. (Finish <requirement>.)"
+
+quests:
+  merchant1:
+    name: "<green>⚖ Making Deals"
+    description: ["Your first trades with the villagers."]
+    icon: WHEAT
+    requires: [replenish1]
+    dialogue:
+      offer: "Joe says you've got a good harvest. Crops are worth emeralds to the right villager! Let's see you strike a few deals."
+      accept: "Let's make some deals."
+      accepted: "Farmers buy crops for emeralds. Find a village and get trading."
+      progress: "How's business?"
+      complete: "Not bad, not bad at all! Here's a little something to grow your fortune."
+    objectives:
+      farmer: { type: trade, professions: [farmer], amount: 3, label: "Trades with a Farmer" }
+      any: { type: trade, amount: 5, label: "Trades with any villager" }
+    rewards:
+      items: ["EMERALD 6", "GOLDEN_CARROT 8"]
+
+  merchant2:
+    name: "<green>⚖ Trade Routes"
+    description: ["Villages in four biomes, and the librarian and cleric."]
+    icon: COMPASS
+    dialogue:
+      offer: "Every biome's villages trade differently. Travel the trade routes: desert, savanna, snowy plains and taiga. And while you're out, deal with a librarian and a cleric."
+      accept: "I'll travel the routes."
+      accepted: "Pack light and bring emeralds. Librarians sell enchanted books, if you're lucky."
+      progress: "Still on the road?"
+      complete: "A real traveller! Take this spyglass and compass, every merchant needs them."
+    objectives:
+      desert: { type: biome, biomes: [desert], label: "Visit a Desert" }
+      savanna: { type: biome, biomes: [savanna], label: "Visit a Savanna" }
+      snowy: { type: biome, biomes: [snowy_plains], label: "Visit the Snowy Plains" }
+      taiga: { type: biome, biomes: [taiga], label: "Visit a Taiga" }
+      librarian: { type: trade, professions: [librarian], amount: 3, label: "Trades with a Librarian" }
+      cleric: { type: trade, professions: [cleric], amount: 2, label: "Trades with a Cleric" }
+    rewards:
+      items: ["SPYGLASS 1", "COMPASS 1", "EMERALD 10"]
+
+  merchant3:
+    name: "<green><bold>⚖ Master Merchant</bold>"
+    description: ["Smiths, wandering traders and a lot of deals."]
+    icon: BELL
+    broadcast: true
+    dialogue:
+      offer: "One last lesson: the master's lesson. Deal with the smiths, catch a wandering trader, and make more trades than anyone in town."
+      accept: "Let's do business."
+      accepted: "Wandering traders show up near players now and then. Don't let them leave without a deal!"
+      progress: "Business is booming, keep it up!"
+      complete: "You're the finest merchant I've ever met! Take this bell for your own market, and a share of my profits."
+    objectives:
+      smiths: { type: trade, professions: [armorer, toolsmith, weaponsmith], amount: 5, label: "Trades with a Smith" }
+      wandering: { type: trade, entities: [WANDERING_TRADER], amount: 3, label: "Trades with a Wandering Trader" }
+      any: { type: trade, amount: 20, label: "Trades with anyone" }
+    rewards:
+      items: ["BELL 1", "EMERALD 16", "GOLDEN_APPLE 2"]

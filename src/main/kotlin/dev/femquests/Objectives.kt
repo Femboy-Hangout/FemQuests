@@ -6,7 +6,9 @@ import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 import org.bukkit.block.data.Ageable
+import io.papermc.paper.event.player.PlayerTradeEvent
 import org.bukkit.entity.Item
+import org.bukkit.entity.Villager
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -152,6 +154,22 @@ class Objectives(private val plugin: FemQuestsPlugin) : Listener {
         val added = event.enchantsToAdd.keys.map { it.key.key }.toSet()
         quests.progress(event.enchanter, ObjectiveType.ENCHANT) { o ->
             o.matchesMaterial(type) && (o.enchantments.isEmpty() || added.any { it in o.enchantments })
+        }
+    }
+
+    // ------------------------------------------------------------------ trading
+
+    /** One trade with a villager or wandering trader (shift-click trades count one each). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onTrade(event: PlayerTradeEvent) {
+        if (!uses(ObjectiveType.TRADE)) return
+        val merchant = event.villager
+        val profession = (merchant as? Villager)?.profession?.key()?.asString()
+        val result = event.trade.result.type
+        quests.progress(event.player, ObjectiveType.TRADE) { o ->
+            (o.professions.isEmpty() || profession in o.professions) &&
+                (o.entities.isEmpty() || merchant.type in o.entities) &&
+                o.matchesMaterial(result)
         }
     }
 

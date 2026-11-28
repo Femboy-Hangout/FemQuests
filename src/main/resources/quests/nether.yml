@@ -1,0 +1,86 @@
+# Zuri the Nether trader: explore the Nether, then gold, hoglins and a bastion raid.
+# Tier 3: unlocks after Jade's second quest (Delving Deeper).
+
+name: "<gold>🔥 Nether Trader"
+icon: GILDED_BLACKSTONE
+order: 32
+description:
+  - "Brave the Nether for Zuri."
+
+npc:
+  name: "Zuri"
+  # A FancyNpcs NPC named "zuri" (/npc create zuri), or /femquests npc spawn nether.
+  fancynpcs: zuri
+
+dialogue:
+  finished: "You've seen more of the Nether than most traders ever will. My stall is always open to you."
+  decline: "Not right now."
+  declined: "The Nether will still be burning when you're ready."
+  keep-going: "I'll keep going."
+  keep-going-reply: "Mind the lava, and don't look at the endermen."
+  locked: "The Nether eats beginners alive. Dig deeper with Jade first. (Finish <requirement>.)"
+
+quests:
+  nether1:
+    name: "<gold>🔥 Into the Nether"
+    description: ["See every corner of the Nether."]
+    icon: CRIMSON_NYLIUM
+    requires: [mining_q2]
+    dialogue:
+      offer: "I trade in things from the Nether, but my scouts keep getting lost. Walk every part of it for me, and bring back some of its strange wood."
+      accept: "I'll explore it."
+      accepted: "Crimson and warped forests, the soul sand valleys, the basalt deltas. Wear gold so the piglins leave you alone."
+      progress: "Still exploring? Here's what's left."
+      complete: "You came back in one piece! Take this gold armor. The piglins won't touch you in it."
+    objectives:
+      wastes: { type: biome, biomes: [nether_wastes], label: "Visit the Nether Wastes" }
+      crimson: { type: biome, biomes: [crimson_forest], label: "Visit a Crimson Forest" }
+      warped: { type: biome, biomes: [warped_forest], label: "Visit a Warped Forest" }
+      soul: { type: biome, biomes: [soul_sand_valley], label: "Visit a Soul Sand Valley" }
+      basalt: { type: biome, biomes: [basalt_deltas], label: "Visit the Basalt Deltas" }
+      crimson_stems: { type: break, blocks: [CRIMSON_STEM], amount: 16, label: "Crimson Stems" }
+      warped_stems: { type: break, blocks: [WARPED_STEM], amount: 16, label: "Warped Stems" }
+    rewards:
+      items:
+        - { material: GOLDEN_HELMET, enchantments: { unbreaking: 2, fire_protection: 2 } }
+        - { material: GOLDEN_BOOTS, enchantments: { unbreaking: 2, fire_protection: 2 } }
+        - "EMERALD 4"
+
+  nether2:
+    name: "<gold>🔥 Gold Rush"
+    description: ["Hoglins, zombified piglins and their gold."]
+    icon: GOLD_NUGGET
+    dialogue:
+      offer: "Gold is what the Nether runs on. Hunt hoglins, deal with the zombified piglins, and bring me their gold."
+      accept: "I'll bring the gold."
+      accepted: "Careful: hit one zombified piglin and the whole group comes for you."
+      progress: "How's the hunt going?"
+      complete: "Now that's a haul! Take this crossbow. It fires three bolts at once."
+    objectives:
+      hoglins: { type: kill, entities: [HOGLIN], amount: 8, label: "Hoglins" }
+      zombified: { type: kill, entities: [ZOMBIFIED_PIGLIN], amount: 10, label: "Zombified Piglins" }
+      nuggets: { type: deliver, items: [GOLD_NUGGET], amount: 32, label: "Gold Nuggets (bring)" }
+      ingots: { type: deliver, items: [GOLD_INGOT], amount: 8, label: "Gold Ingots (bring)" }
+    rewards:
+      items:
+        - { material: CROSSBOW, enchantments: { multishot: 1, quick_charge: 2, unbreaking: 2 } }
+        - "GOLDEN_CARROT 8"
+        - "EMERALD 6"
+
+  nether3:
+    name: "<gold><bold>🔥 Bastion Raid</bold>"
+    description: ["Raid a bastion for its treasure."]
+    icon: PIGLIN_HEAD
+    broadcast: true
+    dialogue:
+      offer: "One last job, the most profitable one. The piglins keep their treasure in their bastions. Beat their brutes and bring me what you find."
+      accept: "To the bastions."
+      accepted: "Piglin brutes don't care about your gold armor. Bring good gear and plenty of food."
+      progress: "The bastions don't give up their gold easily!"
+      complete: "You raided a bastion and lived! You're a true Nether trader now. Take your share, and this little trophy."
+    objectives:
+      brutes: { type: kill, entities: [PIGLIN_BRUTE], amount: 2, label: "Piglin Brutes" }
+      gold_blocks: { type: deliver, items: [GOLD_BLOCK], amount: 4, label: "Gold Blocks (bring)" }
+      gilded: { type: deliver, items: [GILDED_BLACKSTONE], amount: 1, label: "Gilded Blackstone (bring)" }
+    rewards:
+      items: ["NETHERITE_SCRAP 2", "BLAZE_ROD 8", "PIGLIN_HEAD 1", "EMERALD 12"]

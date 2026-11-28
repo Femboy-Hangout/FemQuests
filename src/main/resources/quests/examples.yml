@@ -86,6 +86,11 @@ quests:
       # click: right/left/any, blocks optional). message: sent when that objective is done.
       peak: { type: visit, location: { world: world, x: 0, y: 120, z: 0 }, radius: 8, label: "Climb the peak" }
       lever: { type: interact, location: { world: world, x: 10, y: 64, z: 10 }, blocks: [LEVER], label: "Pull the old lever", message: "<gray>Something rumbles below..." }
+      # Biomes: walk into any of them (a biome key; namespaced for datapack biomes).
+      grove: { type: biome, biomes: [cherry_grove], label: "Find a cherry grove" }
+      # Trades with villagers (any of professions:) or wandering traders (entities:); items: limits the result.
+      books: { type: trade, professions: [librarian], items: [ENCHANTED_BOOK], amount: 2 }
+      wanderer: { type: trade, entities: [WANDERING_TRADER], amount: 1 }
       # Talk to another NPC: a questline id, or a FancyNpcs NPC id or name.
       jack: { type: talk, npc: timber, label: "Say hello to Jack" }
     rewards:
