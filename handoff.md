@@ -17,7 +17,7 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 ## Branches and versions
 
 - **`main`**: what the live server runs, **1.1.0**. Untouched until the move from BetonQuest; every version change pushed here makes the workflow publish a GitHub release.
-- **`test-server`**: all new work, tested on the local test server (`Documents\github	est-server`, Paper 26.3 build 230 like live). Branched from `main` at 1.1.0. Pushes here are built by the workflow but never released. Each change set bumps the version (1.2.0, 1.3.0, ...).
+- **`test-server`**: all new work, tested on the local test server (`Documents\github\test-server`, Paper 26.3 build 230 like live). Branched from `main` at 1.1.0. Pushes here are built by the workflow but never released. Each change set bumps the version (1.2.0, 1.3.0, ...).
 - When the test-server work is ready for live, `test-server` gets merged into `main` (which releases it); until the owner asks for that, nothing goes to `main`.
 - Quest-content edits go to `src/main/resources/quests/` **and** the test server's `paper\plugins\FemQuests\quests\` (the plugin only copies its bundled quests on a server's first start). A jar change needs a test-server restart; a quest file change only `/femquests reload`.
 
