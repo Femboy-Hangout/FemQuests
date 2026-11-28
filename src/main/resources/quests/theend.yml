@@ -50,12 +50,12 @@ quests:
     dialogue:
       offer: "Past the dragon's island, through the gateway, lie the outer islands. Walk them for me, and bring back their strange fruit."
       accept: "I'll go to the outer islands."
-      accepted: "Throw an ender pearl into the gateway portal to pass through. Chorus plants grow all over the islands."
+      accepted: "Throw an ender pearl into the gateway portal to pass through. Chorus trees grow all over the islands; break them and gather the fruit."
       progress: "The Void stretches on. Here's what's left."
       complete: "You stood on the outer islands! Here, an ender chest: your things are safe in it wherever you go."
     objectives:
       highlands: { type: biome, biomes: [end_highlands], label: "Visit the End Highlands" }
-      chorus: { type: break, blocks: [CHORUS_PLANT], amount: 32, label: "Chorus Plants" }
+      chorus: { type: pickup, items: [CHORUS_FRUIT], amount: 16, label: "Chorus Fruit" }
       popped: { type: smelt, items: [POPPED_CHORUS_FRUIT], amount: 8, label: "Popped Chorus Fruit smelted" }
     rewards:
       items: ["ENDER_CHEST 1", "EMERALD 10"]

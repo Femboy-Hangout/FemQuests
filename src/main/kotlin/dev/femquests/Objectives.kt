@@ -29,7 +29,9 @@ import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.player.PlayerFishEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
+import org.bukkit.event.player.PlayerChangedWorldEvent
 import org.bukkit.event.player.PlayerMoveEvent
+import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.inventory.BrewerInventory
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.meta.PotionMeta
@@ -127,8 +129,13 @@ class Objectives(private val plugin: FemQuestsPlugin) : Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onSmelt(event: FurnaceExtractEvent) {
         if (!uses(ObjectiveType.SMELT)) return
+        // Paper fires this once per recipe the furnace remembers, each time with the same items; count one.
+        val key = "${event.player.uniqueId}:${event.block.x}:${event.block.y}:${event.block.z}:${event.player.world.gameTime}"
+        if (lastExtract.put(event.player.uniqueId, key) == key) return
         quests.progress(event.player, ObjectiveType.SMELT, event.itemAmount) { it.matchesMaterial(event.itemType) }
     }
+
+    private val lastExtract = ConcurrentHashMap<UUID, String>()
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onConsume(event: PlayerItemConsumeEvent) {
@@ -224,6 +231,18 @@ class Objectives(private val plugin: FemQuestsPlugin) : Listener {
         quests.progress(event.player, ObjectiveType.INTERACT) { o ->
             (o.click == "any" || o.click == click) && o.location?.isNear(location, o.radius) == true && o.matchesMaterial(block.type)
         }
+    }
+
+    /** Arriving by /tp, /home or a portal also counts for visit and biome objectives (no step needed). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onTeleport(event: PlayerTeleportEvent) = checkSoon(event.player)
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    fun onWorldChange(event: PlayerChangedWorldEvent) = checkSoon(event.player)
+
+    private fun checkSoon(player: Player) {
+        if (ObjectiveType.VISIT !in registry.usesType && ObjectiveType.BIOME !in registry.usesType) return
+        player.scheduler.runDelayed(plugin, { quests.checkVisits(player) }, null, 2L)
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

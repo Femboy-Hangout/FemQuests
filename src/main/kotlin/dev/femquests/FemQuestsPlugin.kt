@@ -86,6 +86,13 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             event.registrar().register(bookCommand(), "Open your quest book", settings.bookAliases)
         }
         startAutosave()
+        // Visit and biome objectives are also checked every 2 seconds: Folia doesn't report every teleport
+        // (/tp, /home, portals), and a player standing still in the right place should count too.
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, {
+            if (ObjectiveType.VISIT in registry.usesType || ObjectiveType.BIOME in registry.usesType) {
+                Bukkit.getOnlinePlayers().forEach { p -> p.scheduler.run(this, { quests.checkVisits(p) }, null) }
+            }
+        }, 40L, 40L)
         // After a plugin reload, players are already online.
         Bukkit.getOnlinePlayers().forEach { player ->
             Bukkit.getAsyncScheduler().runNow(this) { store.preload(player.uniqueId); player.scheduler.run(this, { quests.refreshBar(player) }, null) }
