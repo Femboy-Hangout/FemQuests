@@ -44,7 +44,7 @@ class Settings(
                 interactCooldownMs = config.getLong("conversation.interact-cooldown-ms", 500).coerceAtLeast(0),
                 answerTimeoutSeconds = config.getLong("conversation.answer-timeout-seconds", 300).coerceIn(10, 3600),
                 ignoreCreative = config.getBoolean("progress.ignore-creative", true),
-                actionBar = config.getBoolean("progress.action-bar", true),
+                actionBar = config.getBoolean("progress.action-bar", false),
                 bossBarSeconds = config.getInt("progress.boss-bar-seconds", 5).coerceIn(0, 600),
                 countPlayerDrops = config.getBoolean("progress.count-player-drops", false),
                 autoTrack = config.getBoolean("tracking.auto-track", true),

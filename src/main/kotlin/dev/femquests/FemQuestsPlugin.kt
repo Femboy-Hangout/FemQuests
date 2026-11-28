@@ -44,6 +44,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     lateinit var npcs: Npcs; private set
     lateinit var book: QuestBook; private set
     private var fancyNpcs = false
+    private var placeholders = false
     private var autosave: ScheduledTask? = null
     private val ownedPermissions = mutableListOf<String>()
 
@@ -55,7 +56,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         if (!File(dataFolder, "betonquest-import.yml").exists()) saveResource("betonquest-import.yml", false)
         if (!questFolder.exists()) BUNDLED_QUESTS.forEach { saveResource("quests/$it.yml", false) }
 
-        store = PlayerStore(File(dataFolder, "playerdata"), logger)
+        store = PlayerStore(dataFolder, logger)
         quests = QuestService(this)
         conversations = Conversations(this)
         npcs = Npcs(this)
@@ -72,6 +73,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             val wanted = registry.questlines.values.count { it.npc.fancyNpcs != null }
             if (wanted > 0) logger.warning("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC. Bind entities with /femquests npc bind instead.")
         }
+        if (server.pluginManager.isPluginEnabled("PlaceholderAPI")) {
+            placeholders = FemQuestsExpansion(this).register()
+        }
         registerPermission(ADMIN, PermissionDefault.FALSE)
         registerPermission(USE, PermissionDefault.TRUE)
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
@@ -87,7 +91,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
 
     override fun onDisable() {
         autosave?.cancel()
-        if (::store.isInitialized) store.saveAll()
+        if (::store.isInitialized) { store.saveAll(); store.close() }
         Bukkit.getOnlinePlayers().forEach { if (::quests.isInitialized) quests.forget(it) }
         ownedPermissions.forEach { server.pluginManager.removePermission(it) }
     }
@@ -234,7 +238,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         val platform = if (isFolia()) "Folia" else "Paper"
         sender.sendMessage(Msg.line("v${pluginMeta.version} on $platform", Msg.Tone.INFO))
         sender.sendMessage(Msg.detail("${registry.questlines.size} questlines · ${registry.quests.size} quests · " +
-            "FancyNpcs ${if (fancyNpcs) "hooked" else "not installed"} · conversations: ${settings.style.name.lowercase()}" +
+            "FancyNpcs ${if (fancyNpcs) "hooked" else "not installed"} · PlaceholderAPI ${if (placeholders) "hooked" else "not installed"} · conversations: ${settings.style.name.lowercase()}" +
             if (loadErrors.isEmpty()) "" else " · ${loadErrors.size} file problem(s)"))
         listOf(
             "/quests" to "the quest book (every player)",

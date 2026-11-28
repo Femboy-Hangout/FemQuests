@@ -3,20 +3,25 @@ plugins {
 }
 
 group = "dev.femquests"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     // FancyNpcs API, for the optional NPC hook (the server's FancyNpcs provides it at runtime).
     maven("https://repo.fancyinnovations.com/releases")
+    // PlaceholderAPI, for the optional %femquests_...% placeholders.
+    maven("https://repo.extendedclip.com/releases/")
 }
 
 dependencies {
     implementation(kotlin("stdlib"))
+    // Embedded database for player progress (plugins/FemQuests/database.mv.db), bundled in the jar.
+    implementation("com.h2database:h2:2.3.232")
     // Pinned to the server's Paper build, like FemMobs: newer API methods crash on 230 with NoSuchMethodError.
     compileOnly("io.papermc.paper:paper-api:26.3.build.230-stable")
     compileOnly("de.oliver:FancyNpcs:2.11.0") { isTransitive = false }
+    compileOnly("me.clip:placeholderapi:2.11.6") { isTransitive = false }
     testImplementation(kotlin("test"))
     testImplementation("io.papermc.paper:paper-api:26.3.build.230-stable")
 }

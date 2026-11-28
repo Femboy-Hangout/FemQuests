@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack
 /**
  * `/quests`: a chest menu with one button per questline the player has seen (or can start), and a page per
  * questline listing its quests with status, objectives and rewards. Clicking an active quest tracks it in the
- * boss bar. Replaces BetonQuest's journal book.
+ * (placeholders, highlighted in the book). Replaces BetonQuest's journal book.
  */
 class QuestBook(private val plugin: FemQuestsPlugin) {
     private val quests get() = plugin.quests

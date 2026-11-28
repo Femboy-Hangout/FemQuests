@@ -1,10 +1,10 @@
 # FemQuests
 
-FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectives, come back for the reward. It replaces BetonQuest for this server's quests with one small YAML file per NPC instead of seven files of tags and actions, and adds a quest book, progress bars, anti-farming, and an import of everyone's BetonQuest progress. It is a Kotlin plugin for Paper and Folia 26.3 on Java 25.
+FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectives, come back for the reward. It replaces BetonQuest for this server's quests with one small YAML file per NPC instead of seven files of tags and actions, and adds a quest book, progress bars, anti-farming, PlaceholderAPI placeholders, and an import of everyone's BetonQuest progress. It is a Kotlin plugin for Paper and Folia 26.3 on Java 25.
 
 ## Install
 
-1. Copy `build/libs/FemQuests-1.0.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
+1. Copy `build/libs/FemQuests-1.1.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
 2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the nine ported questlines plus a disabled `examples.yml` reference.
 3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
 4. NPCs: with FancyNpcs installed, each quest file's `npc.fancynpcs` (the NPC's id or name) links it, and the ported files already carry your NPC ids. Without FancyNpcs, use `/femquests npc bind <questline>` while looking at any entity, or `/femquests npc spawn <questline>`.
@@ -20,7 +20,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 | Command | What it does |
 | --- | --- |
-| `/quests` (also `/journal`, `/questbook`) | The quest book. One button per questline (progress, current quest and its objectives, where the NPC is), then a page per questline. Clicking an active quest tracks it in the boss bar. `/quests <questline>` opens one page directly. |
+| `/quests` (also `/journal`, `/questbook`) | The quest book. One button per questline (progress, current quest and its objectives, where the NPC is), then a page per questline. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
 | `/femquests` | Help, version, counts, FancyNpcs status, any quest file problems. |
 | `/femquests list` | Every questline, its quests and how its NPC is linked; file problems in red. |
 | `/femquests info <player>` | A player's active quests (with progress) and finished ones. Works for offline players. |
@@ -37,7 +37,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 - **Talking**: right-clicking the NPC shows one conversation page: the NPC's line, details (objective progress, rewards), and answers. `conversation.style: chat` (default) prints it in chat with clickable `[ answers ]`; `dialog` opens a native dialog window instead. Only the newest page's answers work.
 - **Order**: a questline's quests are offered in order; each unlocks when the previous one is done (plus any `requires:` and `permission:`). Finishing one immediately offers the next in the same conversation.
-- **Progress**: each bit of progress shows in the action bar, and the quest's boss bar shows for a few seconds (permanently for the tracked quest). When everything is done the player is told to return to the NPC, with its location.
+- **Progress**: whenever an objective moves (one more ore, one more kill), a boss bar shows it for a few seconds, e.g. *⚒ A Miner's Beginning · Iron Ore 9/48*, filled to match. When the quest you **track** has every objective done, a green bar stays up saying it's complete and to return to the NPC (with its location) until you turn it in or stop tracking it; untracked quests never get it. When everything is done the player is told to return to the NPC, with its location.
 - **Turning in**: the NPC takes the hand-in items (`deliver` objectives), gives the rewards, and the server is told if `broadcast: true`. A full inventory drops the rest at the player's feet.
 - **Abandoning**: when checking in, players can cancel the quest (with a confirmation); progress is lost.
 - **Anti-farming**: blocks a player placed never count for `break` objectives (they're remembered in the chunk, so this survives restarts); items a player dropped never count for `pickup`; creative mode doesn't progress block, item or mob objectives.
@@ -105,10 +105,10 @@ Every objective has `amount` (default 1), `label` (default e.g. "Break Oak Log")
 | `conversation.interact-cooldown-ms` | `500` | Ignores double clicks on an NPC. |
 | `conversation.answer-timeout-seconds` | `300` | How long answer buttons work. |
 | `progress.ignore-creative` | `true` | Creative players don't progress block/item/mob objectives. |
-| `progress.action-bar` | `true` | Progress in the action bar. |
-| `progress.boss-bar-seconds` | `5` | Boss bar after progress (0 = only the tracked quest). |
+| `progress.boss-bar-seconds` | `5` | How long the progress boss bar stays after an objective moves (0 = never). |
+| `progress.action-bar` | `false` | Also show progress in the action bar. |
 | `progress.count-player-drops` | `false` | Whether player-dropped items count for `pickup`. |
-| `tracking.auto-track` | `true` | Track a quest in the boss bar when it's accepted. |
+| `tracking.auto-track` | `true` | Track a quest when it's accepted (placeholders, book highlight, the "return to the NPC" bar). Set false so only quests chosen in `/quests` are tracked. |
 | `deliver.plain-items-only` | `true` | Only items without a custom name/model/plugin data are handed in. |
 | `quest-book.aliases` | `[journal, questbook]` | Extra names for `/quests` (restart to change). |
 | `autosave-seconds` | `120` | How often changed player data is written. |
@@ -118,12 +118,38 @@ Every objective has `amount` (default 1), `label` (default e.g. "Break Oak Log")
 
 Everything players see: the `[FemQuests]` prefix, the conversation layout (NPC line, objective lines, buttons, dialog title), default NPC lines, notifications (started, objective done, ready, complete, abandoned, broadcast), the action bar and boss bar, objective verbs, and the quest book. MiniMessage or `&` codes. Anything removed falls back to the built-in text.
 
+## Placeholders (PlaceholderAPI)
+
+With PlaceholderAPI installed, FemQuests registers `%femquests_...%` itself (no eCloud download). Names come with colours; add `_plain` for plain text. Values are only filled for online players.
+
+| Placeholder | Value |
+| --- | --- |
+| `tracked`, `tracked_plain` | The tracked quest's name (or the first active quest) |
+| `tracked_id` | Its id |
+| `tracked_objective`, `tracked_objective_plain` | The next unfinished objective, e.g. `Oak Logs 12/40` |
+| `tracked_objectives` | Objectives done, e.g. `2/3` |
+| `tracked_percent` | Overall progress, 0 to 100 |
+| `tracked_ready` | `true` once everything is done and it's time to return |
+| `tracked_npc`, `tracked_npc_plain`, `tracked_npc_location` | Who to return to, and where |
+| `tracked_questline`, `tracked_questline_plain` | The questline's name |
+| `active_count`, `completed_count`, `completions_total` | Active quests, distinct quests finished, all completions (repeats included) |
+| `total_quests`, `total_questlines` | How many exist |
+| `quest_<id>_status` | `active`, `ready`, `done`, `available`, `locked` or `cooldown` |
+| `quest_<id>_done`, `quest_<id>_active` | `true` / `false` |
+| `quest_<id>_completions`, `quest_<id>_cooldown` | Times finished; time until a repeatable is available again |
+| `quest_<id>_progress_<objective>`, `quest_<id>_amount_<objective>` | Progress and target of one objective |
+| `quest_<id>_name`, `quest_<id>_name_plain` | The quest's name |
+| `questline_<id>_done`, `questline_<id>_total`, `questline_<id>_finished` | Quests done, quests in it, all done |
+| `questline_<id>_current`, `questline_<id>_name` (+ `_plain`) | The quest its NPC offers now; the questline's name |
+
+Example scoreboard line: `%femquests_tracked% &7%femquests_tracked_objective_plain%`.
+
 ## Data
 
-Player progress is stored in `plugins/FemQuests/playerdata/<uuid>.yml`: active quests with objective progress, completion counts and times, and the tracked quest. Files are read when a player logs in and written in the background (every `autosave-seconds`, on quit and on shutdown). Quests removed from the files leave their old entries alone, so renaming a quest id resets it for everyone.
+Player progress is stored in an embedded H2 database, `plugins/FemQuests/database.mv.db` (H2 is bundled; nothing to set up): active quests with objective progress, completion counts and times, and the tracked quest. A player's rows are read when they log in and written in the background (every `autosave-seconds`, on quit and on shutdown). Back the file up while the server is stopped. Version 1.0.0's `playerdata/*.yml` files are moved into the database automatically on the first start, and the folder is renamed to `playerdata-old`. Quests removed from the quest files keep their old rows, so renaming a quest id resets it for everyone.
 
 ## Build
 
 - IntelliJ IDEA: the shared **Clean Build Plugin** Gradle configuration.
 - Windows: `build-plugin.bat` (Gradle wrapper with the local Java 25 JDK, `clean build` including unit tests).
-- The jar bundles Kotlin's runtime. FancyNpcs is a compile-only dependency; FemQuests runs without it.
+- The jar bundles Kotlin's runtime and H2. FancyNpcs and PlaceholderAPI are compile-only dependencies; FemQuests runs without them.
