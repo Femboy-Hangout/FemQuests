@@ -1,0 +1,89 @@
+# Glacius: three frosty quests; the last one gives the Frostbite enchanted book.
+# Ported from the BetonQuest package "frostbite" (which had no cancel option; here every quest can be abandoned).
+
+name: "<aqua>❄ Frostbite"
+icon: BLUE_ICE
+description:
+  - "Keep Glacius' castle cold."
+
+npc:
+  name: "Glacius"
+  fancynpcs: 23b88603-c505-4101-ba9f-76e9504bfc2a
+
+dialogue:
+  finished: "The castle has never been colder. Thank you for your help!"
+
+quests:
+  frostbite1:
+    name: "<aqua>❄ A Chilling Beginning"
+    description: ["Snow blocks and ice for the castle stores."]
+    icon: SNOW_BLOCK
+    dialogue:
+      offer: "The castle's ice stores are running low. Could you help me replenish them? Start by breaking 48 Snow Blocks and 32 Ice. I will reward you for your effort."
+      accept: "I'll help with the ice stores."
+      decline: "Not right now."
+      accepted: "Excellent. Break the blocks and return when the work is done!"
+      declined: "I understand. Come back if you change your mind."
+      progress: "The first task is simple: break the blocks below."
+      keep-going: "I'll keep working."
+      keep-going-reply: "Excellent. Keep going, and return when the work is complete."
+      abandon-confirm: "Are you sure you want to abandon this task? All your progress will be lost."
+      abandoned: "Very well. The ice stores can wait. Return if you wish to start again."
+      complete: "A good start! You've brought the first cold to the castle. Here's a small reward for your work."
+    objectives:
+      snow: { type: break, blocks: [SNOW_BLOCK], amount: 48, label: "Snow Blocks" }
+      ice: { type: break, blocks: [ICE], amount: 32, label: "Ice" }
+    rewards:
+      items: ["PACKED_ICE 8", "SNOWBALL 16", "EMERALD 3"]
+
+  frostbite2:
+    name: "<aqua>❄ The Deep Freeze"
+    description: ["Packed ice, broken and crafted."]
+    icon: PACKED_ICE
+    dialogue:
+      offer: "Now we need a stronger chill. Break 32 Packed Ice, craft 16 Snow Blocks, and craft 8 Packed Ice. I have an enchanted diamond shovel for you if you succeed."
+      accept: "I'm ready for a deeper freeze."
+      decline: "I'll come back later."
+      accepted: "A fine effort. Put that shovel to good use!"
+      declined: "No rush. Return when you're ready."
+      progress: "The cold is deepening. Keep at it!"
+      keep-going: "I'll keep working."
+      keep-going-reply: "Good. Keep working. The castle still needs your help."
+      abandon-confirm: "Are you sure you want to abandon this task? All progress on this stage will be lost."
+      abandoned: "The task has been abandoned. Return when you're ready to face the deep freeze again."
+      complete: "Excellent work! The castle is holding its chill. This enchanted shovel should make the next task easier."
+    objectives:
+      packed_ice: { type: break, blocks: [PACKED_ICE], amount: 32, label: "Packed Ice broken" }
+      snow_craft: { type: craft, items: [SNOW_BLOCK], amount: 16, label: "Snow Blocks crafted" }
+      packed_craft: { type: craft, items: [PACKED_ICE], amount: 8, label: "Packed Ice crafted" }
+    rewards:
+      items:
+        - { material: DIAMOND_SHOVEL, enchantments: { efficiency: 2, unbreaking: 2 } }
+        - "EMERALD 5"
+        - "PACKED_ICE 16"
+
+  frostbite3:
+    name: "<aqua><bold>❄ Heart of Winter</bold>"
+    description: ["Blue ice, for the Frostbite enchantment."]
+    icon: BLUE_ICE
+    broadcast: true
+    dialogue:
+      offer: "The deepest chambers need a lasting frost. Break 48 Packed Ice and 16 Blue Ice, then craft 4 Blue Ice. Complete this final task and I will give you the Book of Frostbite."
+      accept: "I'll reach the heart of winter."
+      decline: "Not just yet."
+      accepted: "The heart of winter is no place for the careless. Good luck!"
+      declined: "Very well. The cold will wait."
+      progress: "The final chill is within reach!"
+      keep-going: "I'll keep working."
+      keep-going-reply: "Then continue your work. The heart of winter awaits."
+      abandon-confirm: "Are you certain you wish to abandon this final task? All progress on this stage will be lost."
+      abandoned: "Your final task has been abandoned. The cold will remain here if you wish to try again."
+      complete: "You have reached the heart of winter itself. Your work is complete. Take the Book of Frostbite, and thank you!"
+    objectives:
+      packed_ice: { type: break, blocks: [PACKED_ICE], amount: 48, label: "Packed Ice broken" }
+      blue_ice: { type: break, blocks: [BLUE_ICE], amount: 16, label: "Blue Ice broken" }
+      blue_craft: { type: craft, items: [BLUE_ICE], amount: 4, label: "Blue Ice crafted" }
+    rewards:
+      display: ["<light_purple>Book of Frostbite"]
+      commands: ["femenchants give <player> femenchants:frostbite 1"]
+      items: ["EMERALD 8", "DIAMOND 2", "BLUE_ICE 8"]

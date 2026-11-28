@@ -1,0 +1,124 @@
+# FemQuests messages, in MiniMessage format: https://docs.advntr.dev/minimessage/format.html
+# BetonQuest-style & colour codes (&a, &l, &#ff88aa) also work. Edit, then run /femquests reload.
+# Anything you delete here falls back to the built-in text.
+
+# Put in front of FemQuests' replies to commands.
+prefix: "<dark_gray>[</dark_gray><gradient:#ff7eb6:#c084fc>FemQuests</gradient><dark_gray>]</dark_gray> "
+
+# ------------------------------------------------------------------ conversations
+conversation:
+  # One NPC line. <npc> = the NPC's name, <text> = what they say.
+  npc-line: "<yellow><npc></yellow> <dark_gray>»</dark_gray> <white><text></white>"
+  # Objective lines shown under the NPC when you check in. <objective>, <progress>, <amount>.
+  objective: "<dark_gray>  ▪</dark_gray> <gray><objective>:</gray> <white><progress>/<amount></white>"
+  objective-done: "<green>  ✔</green> <gray><objective>:</gray> <green><progress>/<amount></green>"
+  # Rewards line under a quest offer. <rewards> is the list joined with ", ".
+  rewards: "<dark_gray>  🎁</dark_gray> <gray>Rewards: <white><rewards></white></gray>"
+  # Chat-style answer buttons (conversation.style: chat in config.yml). <text> = the answer.
+  button: "<dark_gray>[</dark_gray> <aqua><text></aqua> <dark_gray>]</dark_gray>"
+  button-danger: "<dark_gray>[</dark_gray> <red><text></red> <dark_gray>]</dark_gray>"
+  button-hover: "<gray>Click to answer"
+  # Dialog-style window (conversation.style: dialog). <npc> = the NPC's name.
+  dialog-title: "<yellow><npc></yellow>"
+  dialog-close: "Goodbye"
+  # Clicking an old answer after the conversation moved on.
+  expired: "<gray>That conversation is over. Talk to the NPC again."
+
+# Default NPC lines, used when a quest file doesn't set its own. <quest> = quest name, <npc> = NPC name.
+dialogue:
+  offer: "I could use some help with <quest>. Interested?"
+  accept: "I'll do it."
+  decline: "Not right now."
+  accepted: "Thank you! Come back when you're done."
+  declined: "No worries. Maybe another time!"
+  progress: "How's it going? Here's what's left."
+  keep-going: "I'll keep working on it."
+  keep-going-reply: "All right. Keep at it!"
+  abandon: "Cancel this quest."
+  abandon-confirm: "Are you sure you want to abandon this quest? Your progress will be lost."
+  abandon-yes: "Yes, abandon the quest."
+  abandon-no: "No, keep my progress."
+  abandoned: "Very well. Come back if you change your mind."
+  # Everything else is done but the player is missing items they have to hand over.
+  missing-items: "You still need to bring me a few things."
+  complete: "Excellent work! Here's your reward."
+  finished: "Thanks again for all your help!"
+  # The next quest needs another quest or a permission first. <requirement> = what's missing.
+  locked: "I don't have anything for you yet. Come back after <requirement>."
+  # A repeatable quest is on cooldown. <time> = time left.
+  cooldown: "Come back in <time> and I'll have more work for you."
+
+# ------------------------------------------------------------------ notifications
+notify:
+  started: "<green>✚ Quest started:</green> <quest>"
+  # One objective finished. <objective>.
+  objective-done: "<green>✔</green> <gray><objective></gray> <green>done!</green> <dark_gray>·</dark_gray> <quest>"
+  # Every objective is done; the player goes back to the NPC. <location> is the location part below, or nothing.
+  ready: "<green>✔ <quest> complete!</green> <gray>Return to <white><npc></white><location>.</gray>"
+  ready-location: " <dark_gray>(<location>)</dark_gray>"
+  completed: "<gold>★ Quest complete:</gold> <quest>"
+  # <rewards> = the rewards joined with ", ".
+  rewards: "<dark_gray>  🎁</dark_gray> <gray><rewards></gray>"
+  abandoned: "<red>✖ Quest abandoned:</red> <quest>"
+  # For quests with broadcast: true. <player>.
+  broadcast: "<gold>★</gold> <yellow><player></yellow> <gray>completed</gray> <quest><gray>!</gray>"
+  inventory-full: "<gray>Your inventory is full, so some rewards dropped at your feet."
+  # Talking to the NPC finished a talk objective. <npc>.
+  talked: "<green>✔</green> <gray>Spoke with <white><npc></white>.</gray>"
+
+# ------------------------------------------------------------------ progress
+progress:
+  # Action bar after each bit of progress. <quest>, <objective>, <progress>, <amount>.
+  action-bar: "<quest> <dark_gray>·</dark_gray> <gray><objective></gray> <white><progress>/<amount></white>"
+  # Boss bar for the tracked quest (and briefly after progress). <quest>, <done>, <total> (objectives).
+  boss-bar: "<quest> <dark_gray>·</dark_gray> <white><done>/<total></white> <gray>objectives</gray>"
+  boss-bar-ready: "<quest> <dark_gray>·</dark_gray> <green>Return to <npc></green>"
+
+# Words in front of objectives that don't set a label, e.g. "Break Oak Log".
+objective-verbs:
+  break: "Break"
+  place: "Place"
+  kill: "Kill"
+  fish: "Catch"
+  craft: "Craft"
+  smelt: "Smelt"
+  brew: "Brew"
+  enchant: "Enchant"
+  pickup: "Collect"
+  deliver: "Bring"
+  interact: "Find"
+  visit: "Visit"
+  talk: "Talk to"
+  consume: "Eat"
+  breed: "Breed"
+  tame: "Tame"
+
+# ------------------------------------------------------------------ quest book (/quests)
+book:
+  title: "Quests"
+  questline-title: "Quests • <questline>"
+  # Questline button lore. <done>, <total>.
+  questline-progress: "<gray>Quests done: <white><done>/<total></white>"
+  npc: "<gray>Talk to <white><npc></white>"
+  npc-location: "<gray>Talk to <white><npc></white> <dark_gray>(<location>)</dark_gray>"
+  status-active: "<yellow>● In progress"
+  status-ready: "<green>● Ready to turn in"
+  status-done: "<green>✔ Completed"
+  status-done-repeatable: "<green>✔ Completed <white><count>×</white> <gray>· repeatable"
+  status-available: "<aqua>● Available"
+  status-locked: "<dark_gray>🔒 Locked"
+  status-cooldown: "<gray>⌛ Available again in <white><time></white>"
+  objectives: "<gray>Objectives:"
+  rewards: "<gray>Rewards:"
+  reward-line: "<dark_gray> - </dark_gray><white><reward></white>"
+  click-track: "<yellow>Click to track in your boss bar"
+  click-untrack: "<yellow>Click to stop tracking"
+  # The book has nothing to show.
+  empty: "No quests yet. Look for NPCs to talk to!"
+  back: "Back"
+  close: "Close"
+
+# Replies to /quests track.
+tracking:
+  started: "<gray>Tracking <white><quest></white>."
+  stopped: "<gray>Stopped tracking <white><quest></white>."

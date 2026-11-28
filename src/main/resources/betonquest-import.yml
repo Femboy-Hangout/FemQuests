@@ -1,0 +1,209 @@
+# How /femquests import betonquest reads BetonQuest's database. You only need this once, when moving over.
+#
+# For every FemQuests quest: the BetonQuest tags that mean it was started or finished, and per objective the
+# BetonQuest objective (its saved progress is copied) and/or the tag set when that objective was finished.
+# Tags and objectives are written as <package>><name>, exactly as in BetonQuest's database.
+#
+# Per questline the furthest quest a player reached decides: earlier quests count as finished, that quest is
+# finished if it has a done tag, otherwise it's active with its progress. Players who already have FemQuests
+# progress are skipped unless you run the import with "overwrite". Run "dry-run" first to see the numbers.
+
+# Relative to the server folder.
+database: plugins/BetonQuest/database.db
+table-prefix: betonquest_
+
+quests:
+  # ---------------------------------------------------------------- timber
+  timber1:
+    started: timber>timber1_started
+    done: timber>timber1_done
+    objectives:
+      oak: { objective: timber>oak_logs_1, done-tag: timber>oak1_complete }
+      birch: { objective: timber>birch_logs_1, done-tag: timber>birch1_complete }
+      spruce: { objective: timber>spruce_logs_1, done-tag: timber>spruce1_complete }
+  timber2:
+    started: timber>timber2_started
+    done: timber>timber2_done
+    objectives:
+      oak: { objective: timber>oak_logs_2, done-tag: timber>oak2_complete }
+      birch: { objective: timber>birch_logs_2, done-tag: timber>birch2_complete }
+      spruce: { objective: timber>spruce_logs_2, done-tag: timber>spruce2_complete }
+      jungle: { objective: timber>jungle_logs_2, done-tag: timber>jungle2_complete }
+  timber3:
+    started: timber>timber3_started
+    done: timber>timber_done
+    objectives:
+      oak: { objective: timber>oak_logs_3, done-tag: timber>oak3_complete }
+      birch: { objective: timber>birch_logs_3, done-tag: timber>birch3_complete }
+      spruce: { objective: timber>spruce_logs_3, done-tag: timber>spruce3_complete }
+      jungle: { objective: timber>jungle_logs_3, done-tag: timber>jungle3_complete }
+      acacia: { objective: timber>acacia_logs_3, done-tag: timber>acacia3_complete }
+
+  # ---------------------------------------------------------------- autosmelt
+  mining_q1:
+    started: autosmelt>mining_q1_started
+    done: autosmelt>q1_done
+    objectives:
+      coal: { objective: autosmelt>q1_coal, done-tag: autosmelt>q1_coal_complete }
+      copper: { objective: autosmelt>q1_copper, done-tag: autosmelt>q1_copper_complete }
+      iron: { objective: autosmelt>q1_iron, done-tag: autosmelt>q1_iron_complete }
+  mining_q2:
+    started: autosmelt>mining_q2_started
+    done: autosmelt>q2_done
+    objectives:
+      iron: { objective: autosmelt>q2_iron, done-tag: autosmelt>q2_iron_complete }
+      gold: { objective: autosmelt>q2_gold, done-tag: autosmelt>q2_gold_complete }
+      redstone: { objective: autosmelt>q2_redstone, done-tag: autosmelt>q2_redstone_complete }
+      lapis: { objective: autosmelt>q2_lapis, done-tag: autosmelt>q2_lapis_complete }
+  mining_q3:
+    started: autosmelt>mining_q3_started
+    done: autosmelt>q3_done
+    objectives:
+      iron: { objective: autosmelt>q3_iron, done-tag: autosmelt>q3_iron_complete }
+      gold: { objective: autosmelt>q3_gold, done-tag: autosmelt>q3_gold_complete }
+      diamond: { objective: autosmelt>q3_diamond, done-tag: autosmelt>q3_diamond_complete }
+      emerald: { objective: autosmelt>q3_emerald, done-tag: autosmelt>q3_emerald_complete }
+      debris: { objective: autosmelt>q3_debris, done-tag: autosmelt>q3_debris_complete }
+
+  # ---------------------------------------------------------------- replenish
+  replenish1:
+    started: replenish>replenish1_started
+    done: replenish>replenish1_done
+    objectives:
+      wheat: { objective: replenish>replenish1_wheat, done-tag: replenish>replenish1_wheat_complete }
+      potatoes: { objective: replenish>replenish1_potatoes, done-tag: replenish>replenish1_potatoes_complete }
+      carrots: { objective: replenish>replenish1_carrots, done-tag: replenish>replenish1_carrots_complete }
+  replenish2:
+    started: replenish>replenish2_started
+    done: replenish>replenish2_done
+    objectives:
+      wheat: { objective: replenish>replenish2_wheat, done-tag: replenish>replenish2_wheat_complete }
+      potatoes: { objective: replenish>replenish2_potatoes, done-tag: replenish>replenish2_potatoes_complete }
+      carrots: { objective: replenish>replenish2_carrots, done-tag: replenish>replenish2_carrots_complete }
+      beetroot: { objective: replenish>replenish2_beetroot, done-tag: replenish>replenish2_beetroot_complete }
+  replenish3:
+    started: replenish>replenish3_started
+    done: replenish>replenish_done
+    objectives:
+      wheat: { objective: replenish>replenish3_wheat, done-tag: replenish>replenish3_wheat_complete }
+      potatoes: { objective: replenish>replenish3_potatoes, done-tag: replenish>replenish3_potatoes_complete }
+      carrots: { objective: replenish>replenish3_carrots, done-tag: replenish>replenish3_carrots_complete }
+      beetroot: { objective: replenish>replenish3_beetroot, done-tag: replenish>replenish3_beetroot_complete }
+
+  # ---------------------------------------------------------------- fishing
+  fishing:
+    started: fishing>fishing_started
+    done: fishing>fishing_done
+    objectives:
+      cod: { objective: fishing>fish_cod, done-tag: fishing>fishing_cod_complete }
+      salmon: { objective: fishing>fish_salmon, done-tag: fishing>fishing_salmon_complete }
+      pufferfish: { objective: fishing>fish_pufferfish, done-tag: fishing>fishing_pufferfish_complete }
+
+  # ---------------------------------------------------------------- laststand
+  ls1:
+    started: laststand>ls1_started
+    done: laststand>ls1_done
+    objectives:
+      zombies: { objective: laststand>ls1_zombies, done-tag: laststand>ls1_zombies_complete }
+      skeletons: { objective: laststand>ls1_skeletons, done-tag: laststand>ls1_skeletons_complete }
+      creepers: { objective: laststand>ls1_creepers, done-tag: laststand>ls1_creepers_complete }
+      rotten: { objective: laststand>ls1_rotten, done-tag: laststand>ls1_rotten_complete }
+  ls2:
+    started: laststand>ls2_started
+    done: laststand>ls2_done
+    objectives:
+      zombies: { objective: laststand>ls2_zombies, done-tag: laststand>ls2_zombies_complete }
+      skeletons: { objective: laststand>ls2_skeletons, done-tag: laststand>ls2_skeletons_complete }
+      creepers: { objective: laststand>ls2_creepers, done-tag: laststand>ls2_creepers_complete }
+      bones: { objective: laststand>ls2_bones, done-tag: laststand>ls2_bones_complete }
+      gunpowder: { objective: laststand>ls2_gunpowder, done-tag: laststand>ls2_gunpowder_complete }
+  ls3:
+    started: laststand>ls3_started
+    done: laststand>ls3_done
+    objectives:
+      blazes: { objective: laststand>ls3_blazes, done-tag: laststand>ls3_blazes_complete }
+      wither: { objective: laststand>ls3_wither_skeletons, done-tag: laststand>ls3_wither_complete }
+      magma: { objective: laststand>ls3_magma, done-tag: laststand>ls3_magma_complete }
+      rods: { objective: laststand>ls3_rods, done-tag: laststand>ls3_rods_complete }
+
+  # ---------------------------------------------------------------- alchemist
+  alchemist1:
+    started: alchemist>alchemist1_started
+    done: alchemist>alchemist1_done
+    objectives:
+      healing: { objective: alchemist>alchemist1_healing, done-tag: alchemist>alchemist1_healing_complete }
+      swiftness: { objective: alchemist>alchemist1_swiftness, done-tag: alchemist>alchemist1_swiftness_complete }
+      poison: { objective: alchemist>alchemist1_poison, done-tag: alchemist>alchemist1_poison_complete }
+  alchemist2:
+    started: alchemist>alchemist2_started
+    done: alchemist>alchemist2_done
+    objectives:
+      strength: { objective: alchemist>alchemist2_strength, done-tag: alchemist>alchemist2_strength_complete }
+      fire_resistance: { objective: alchemist>alchemist2_fire_resistance, done-tag: alchemist>alchemist2_fire_resistance_complete }
+      water_breathing: { objective: alchemist>alchemist2_water_breathing, done-tag: alchemist>alchemist2_water_breathing_complete }
+  alchemist3:
+    started: alchemist>alchemist3_started
+    done: alchemist>alchemist_done
+    objectives:
+      regeneration: { objective: alchemist>alchemist3_regeneration, done-tag: alchemist>alchemist3_regeneration_complete }
+      slow_falling: { objective: alchemist>alchemist3_slow_falling, done-tag: alchemist>alchemist3_slow_falling_complete }
+      invisibility: { objective: alchemist>alchemist3_invisibility, done-tag: alchemist>alchemist3_invisibility_complete }
+
+  # ---------------------------------------------------------------- experiencesiphon
+  siphon1:
+    started: experiencesiphon>siphon1_started
+    done: experiencesiphon>siphon1_done
+    objectives:
+      chestplates: { objective: experiencesiphon>siphon1_chestplates, done-tag: experiencesiphon>siphon1_chestplates_complete }
+      axes: { objective: experiencesiphon>siphon1_axes, done-tag: experiencesiphon>siphon1_axes_complete }
+      swords: { objective: experiencesiphon>siphon1_swords, done-tag: experiencesiphon>siphon1_swords_complete }
+      pickaxes: { objective: experiencesiphon>siphon1_pickaxes, done-tag: experiencesiphon>siphon1_pickaxes_complete }
+  siphon2:
+    started: experiencesiphon>siphon2_started
+    done: experiencesiphon>siphon2_done
+    objectives:
+      helmets: { objective: experiencesiphon>siphon2_helmets, done-tag: experiencesiphon>siphon2_helmets_complete }
+      leggings: { objective: experiencesiphon>siphon2_leggings, done-tag: experiencesiphon>siphon2_leggings_complete }
+      pickaxes: { objective: experiencesiphon>siphon2_pickaxes, done-tag: experiencesiphon>siphon2_pickaxes_complete }
+      swords: { objective: experiencesiphon>siphon2_swords, done-tag: experiencesiphon>siphon2_swords_complete }
+  siphon3:
+    started: experiencesiphon>siphon3_started
+    done: experiencesiphon>experiencesiphon_done
+    objectives:
+      chestplates: { objective: experiencesiphon>siphon3_chestplates, done-tag: experiencesiphon>siphon3_chestplates_complete }
+      axes: { objective: experiencesiphon>siphon3_axes, done-tag: experiencesiphon>siphon3_axes_complete }
+      swords: { objective: experiencesiphon>siphon3_swords, done-tag: experiencesiphon>siphon3_swords_complete }
+      pickaxes: { objective: experiencesiphon>siphon3_pickaxes, done-tag: experiencesiphon>siphon3_pickaxes_complete }
+
+  # ---------------------------------------------------------------- frostbite
+  frostbite1:
+    started: frostbite>frostbite1_started
+    done: frostbite>frostbite1_done
+    objectives:
+      snow: { objective: frostbite>frostbite1_snow, done-tag: frostbite>frostbite1_snow_complete }
+      ice: { objective: frostbite>frostbite1_ice, done-tag: frostbite>frostbite1_ice_complete }
+  frostbite2:
+    started: frostbite>frostbite2_started
+    done: frostbite>frostbite2_done
+    objectives:
+      packed_ice: { objective: frostbite>frostbite2_packed_ice, done-tag: frostbite>frostbite2_packed_ice_complete }
+      snow_craft: { objective: frostbite>frostbite2_snow_craft, done-tag: frostbite>frostbite2_snow_craft_complete }
+      packed_craft: { objective: frostbite>frostbite2_packed_craft, done-tag: frostbite>frostbite2_packed_craft_complete }
+  frostbite3:
+    started: frostbite>frostbite3_started
+    done: frostbite>frostbite_done
+    objectives:
+      packed_ice: { objective: frostbite>frostbite3_packed_ice, done-tag: frostbite>frostbite3_packed_ice_complete }
+      blue_ice: { objective: frostbite>frostbite3_blue_ice, done-tag: frostbite>frostbite3_blue_ice_complete }
+      blue_craft: { objective: frostbite>frostbite3_blue_craft, done-tag: frostbite>frostbite3_blue_craft_complete }
+
+  # ---------------------------------------------------------------- lifesteal
+  lifesteal:
+    started: lifesteal>lifesteal_started
+    done: lifesteal>lifesteal_done
+    objectives:
+      slide1: { done-tag: lifesteal>lifesteal_slide_1 }
+      slide2: { done-tag: lifesteal>lifesteal_slide_2 }
+      slide3: { done-tag: lifesteal>lifesteal_slide_3 }
+      slide4: { done-tag: lifesteal>lifesteal_slide_4 }
+      slide5: { done-tag: lifesteal>lifesteal_slide_5 }

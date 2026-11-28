@@ -1,0 +1,84 @@
+# Experius: three enchanting quests; the last one gives the Experience Siphon enchanted book.
+# Ported from the BetonQuest package "experiencesiphon". Any enchantment from an enchanting table counts (the
+# old objectives listed every enchantment that item could get). The old Part II reminder said "Iron Pickaxes",
+# but the objective was a diamond pickaxe; this file follows the objective.
+
+name: "<light_purple>✧ Experience Siphon"
+icon: ENCHANTING_TABLE
+description:
+  - "Enchant gear for Experius."
+
+npc:
+  name: "Experius"
+  fancynpcs: d137cba7-95ff-4e59-81ef-fb5b7f6d0bac
+  location: "46, 67, 1"
+
+dialogue:
+  finished: "Your enchanting journey is complete. Enjoy!"
+  decline: "Not right now."
+  declined: "No rush. Return when you're ready."
+
+quests:
+  siphon1:
+    name: "<light_purple>✧ Apprentice Enchanter"
+    description: ["Enchant iron gear at an enchanting table."]
+    icon: IRON_CHESTPLATE
+    dialogue:
+      offer: "Show me you can enchant the basics: 2 iron chestplates, 2 iron axes, an iron sword and an iron pickaxe. Interested?"
+      accept: "I'll enchant them."
+      accepted: "Use an enchanting table. Any enchantment counts."
+      progress: "Keep enchanting!"
+      complete: "A fine start! Here's a little something."
+    objectives:
+      chestplates: { type: enchant, items: [IRON_CHESTPLATE], amount: 2, label: "Iron Chestplates" }
+      axes: { type: enchant, items: [IRON_AXE], amount: 2, label: "Iron Axes" }
+      swords: { type: enchant, items: [IRON_SWORD], amount: 1, label: "Iron Swords" }
+      pickaxes: { type: enchant, items: [IRON_PICKAXE], amount: 1, label: "Iron Pickaxes" }
+    rewards:
+      items: ["EMERALD 5", "LAPIS_LAZULI 16", "AMETHYST_SHARD 4", "GOLD_INGOT 4"]
+      xp-levels: 5
+
+  siphon2:
+    name: "<light_purple>✧ Refining the Craft"
+    description: ["Iron armor and tools, and a diamond pickaxe."]
+    icon: IRON_HELMET
+    dialogue:
+      offer: "Ready for the next test? Add diamond tools to your iron gear."
+      accept: "Let's go."
+      accepted: "Enchant 2 iron helmets, 2 iron leggings, 2 diamond pickaxes and 2 iron swords."
+      progress: "Still working?"
+      complete: "Your skills are improving. Take this reward!"
+    objectives:
+      helmets: { type: enchant, items: [IRON_HELMET], amount: 2, label: "Iron Helmets" }
+      leggings: { type: enchant, items: [IRON_LEGGINGS], amount: 2, label: "Iron Leggings" }
+      pickaxes: { type: enchant, items: [DIAMOND_PICKAXE], amount: 2, label: "Diamond Pickaxes" }
+      swords: { type: enchant, items: [IRON_SWORD], amount: 2, label: "Iron Swords" }
+    rewards:
+      items:
+        - "EMERALD 8"
+        - "LAPIS_LAZULI 24"
+        - "DIAMOND 8"
+        - { material: IRON_PICKAXE, enchantments: { efficiency: 2, unbreaking: 1 } }
+      xp-levels: 5
+
+  siphon3:
+    name: "<light_purple><bold>✧ Master of Enchantments</bold>"
+    description: ["A full diamond set, for the Experience Siphon enchantment."]
+    icon: DIAMOND_CHESTPLATE
+    broadcast: true
+    dialogue:
+      offer: "Your final trial is a full diamond set. Show me your mastery."
+      accept: "I'm ready."
+      accepted: "Enchant 2 diamond chestplates, 2 diamond axes, 2 diamond swords and 2 diamond pickaxes."
+      progress: "Nearly there!"
+      complete: "Magnificent work! Here's your final reward."
+    objectives:
+      chestplates: { type: enchant, items: [DIAMOND_CHESTPLATE], amount: 2, label: "Diamond Chestplates" }
+      axes: { type: enchant, items: [DIAMOND_AXE], amount: 2, label: "Diamond Axes" }
+      swords: { type: enchant, items: [DIAMOND_SWORD], amount: 2, label: "Diamond Swords" }
+      pickaxes: { type: enchant, items: [DIAMOND_PICKAXE], amount: 2, label: "Diamond Pickaxes" }
+    rewards:
+      display: ["<light_purple>Experience Siphon enchanted book"]
+      commands: ["femenchants give <player> femenchants:experience_siphon 1"]
+      items: ["EMERALD 12", "DIAMOND 12", "ENDER_PEARL 8", "ENCHANTED_GOLDEN_APPLE 2"]
+      xp-levels: 10

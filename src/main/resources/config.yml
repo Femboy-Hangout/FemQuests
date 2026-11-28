@@ -1,0 +1,48 @@
+# FemQuests settings. Quests live in plugins/FemQuests/quests/ (one file per NPC questline) and every message
+# players see is in messages.yml. Edit, then run /femquests reload.
+config-version: 1
+
+conversation:
+  # chat:   NPC lines in chat with clickable [ answers ] (like BetonQuest's tellraw).
+  # dialog: a native dialog window with buttons (Minecraft 1.21.6+ dialogs). Try it!
+  style: chat
+  # Ignore repeated clicks on the same NPC within this many milliseconds.
+  interact-cooldown-ms: 500
+  # Answers stop working after this many seconds (talk to the NPC again).
+  answer-timeout-seconds: 300
+
+progress:
+  # Creative-mode players don't progress block, item and mob objectives.
+  ignore-creative: true
+  # Show "<quest> · Oak Logs 12/40" in the action bar after each bit of progress.
+  action-bar: true
+  # Show the quest's boss bar for this many seconds after progress (0 = only for the tracked quest).
+  boss-bar-seconds: 5
+  # Picking up items a player dropped never counts for pickup objectives, so items can't be dropped and
+  # picked up again (or passed between players). Set true to count them anyway.
+  count-player-drops: false
+
+tracking:
+  # Start tracking a quest in the boss bar when it's accepted.
+  auto-track: true
+
+deliver:
+  # Deliver objectives only take plain items: no custom name, no custom model, no plugin data. This keeps custom
+  # items (FemItems weapons, enchanted books, ...) from being handed in by accident.
+  plain-items-only: true
+
+quest-book:
+  # Extra names for /quests. Changes need a restart. BetonQuest also uses /journal; remove BetonQuest first, or
+  # remove "journal" here, while both are installed.
+  aliases: [journal, questbook]
+
+# Save changed player data every this many seconds (it is also saved when a player leaves and on shutdown).
+autosave-seconds: 120
+
+# Sounds (Minecraft sound keys, e.g. entity.player.levelup). Use "" for no sound.
+sounds:
+  accept: "entity.experience_orb.pickup"
+  objective-done: "block.note_block.pling"
+  ready: "entity.player.levelup"
+  complete: "ui.toast.challenge_complete"
+  abandon: "block.note_block.bass"

@@ -1,0 +1,12 @@
+name: FemQuests
+version: '${version}'
+main: dev.femquests.FemQuestsPlugin
+api-version: '26.3'
+folia-supported: true
+description: NPC questlines with objectives, rewards, a quest book, and BetonQuest import.
+dependencies:
+  server:
+    FancyNpcs:
+      load: BEFORE
+      required: false
+      join-classpath: true

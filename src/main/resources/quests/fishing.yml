@@ -1,0 +1,42 @@
+# Old Finn the fisherman: one fishing quest. Ported from the BetonQuest package "fishing".
+
+name: "<aqua>⚓ Fishing"
+icon: FISHING_ROD
+description:
+  - "Catch fish for Old Finn."
+
+npc:
+  name: "Old Finn"
+  # Matched by NPC name, like the BetonQuest package (FancyNpcs fishing_quest byName).
+  fancynpcs: fishing_quest
+  location: "-15, 64, 48"
+
+dialogue:
+  finished: "Back for more fishing? Thanks again for the help. I've already given you your reward!"
+
+quests:
+  fishing:
+    name: "<aqua>⚓ The Fisherman's Catch"
+    description: ["Cod, salmon and pufferfish."]
+    icon: COD
+    dialogue:
+      offer: "Ahoy there! I'm running low on supplies. Think you could help an old fisherman out? I need some Cod, Salmon and Pufferfish. Bring me enough and I'll reward you handsomely!"
+      accept: "I'll go fishing."
+      decline: "Not right now."
+      accepted: "Wonderful! Bring me 32 Cod, 16 Salmon and 4 Pufferfish. I'll be waiting right here!"
+      declined: "No worries! The sea isn't going anywhere."
+      progress: "How's the fishing going? Here's what I still need."
+      keep-going: "I'll keep going."
+      keep-going-reply: "That's the spirit. The fish are biting!"
+      complete: "Well I'll be! That's exactly what I needed. You've earned these rewards, friend!"
+    objectives:
+      cod: { type: fish, items: [COD], amount: 32, label: "Cod" }
+      salmon: { type: fish, items: [SALMON], amount: 16, label: "Salmon" }
+      pufferfish: { type: fish, items: [PUFFERFISH], amount: 4, label: "Pufferfish" }
+    rewards:
+      items:
+        - { material: FISHING_ROD, enchantments: { unbreaking: 2 } }
+        - "COOKED_COD 8"
+        - "COD 16"
+        - "OAK_BOAT 1"
+      xp-levels: 3

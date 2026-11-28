@@ -1,0 +1,77 @@
+# The Arcane Brewer: three brewing quests. Ported from the BetonQuest package "alchemist".
+# A brewed potion counts for the player who last put something into that brewing stand. Strong and long
+# versions count too (a Strong Healing potion counts as Healing).
+
+name: "<light_purple>✧ Alchemist"
+icon: BREWING_STAND
+description:
+  - "Brew potions for the Arcane Brewer."
+
+npc:
+  name: "The Arcane Brewer"
+  fancynpcs: 4a5faf9b-41cd-4d72-8a0c-604298796130
+  location: "65, 65, -85"
+
+dialogue:
+  finished: "My experiments are complete, thanks to you. You have become a true master of brewing. I hope those ingredients serve you well!"
+  decline: "Not right now."
+
+quests:
+  alchemist1:
+    name: "<light_purple>✧ The First Brews"
+    description: ["Healing, Swiftness and Poison."]
+    icon: POTION
+    dialogue:
+      offer: "I could use some help with a few basic experiments. Brew 2 Healing Potions, 2 Swiftness Potions and 2 Poison Potions. Think you can manage that?"
+      accept: "I'll help with the experiments."
+      accepted: "Wonderful! Start with the basics. Return when all six potions are brewed."
+      declined: "That's alright. Come back if you change your mind."
+      progress: "How are the first experiments going?"
+      complete: "Excellent work! You've successfully completed your first experiments. Here are your ingredients and a little experience for your effort."
+    objectives:
+      healing: { type: brew, potions: [healing], amount: 2, label: "Healing" }
+      swiftness: { type: brew, potions: [swiftness], amount: 2, label: "Swiftness" }
+      poison: { type: brew, potions: [poison], amount: 2, label: "Poison" }
+    rewards:
+      items: ["NETHER_WART 2", "BLAZE_POWDER 2", "SUGAR 2", "SPIDER_EYE 2"]
+      xp-levels: 5
+
+  alchemist2:
+    name: "<light_purple>✧ Advanced Mixtures"
+    description: ["Strength, Fire Resistance and Water Breathing."]
+    icon: BLAZE_POWDER
+    dialogue:
+      offer: "Your first mixtures were a success. Now I need 3 Strength Potions, 3 Fire Resistance Potions and 3 Water Breathing Potions. These recipes will take a little more effort."
+      accept: "I'm ready for the next experiments."
+      accepted: "Good! These mixtures are more demanding. I look forward to seeing the results."
+      declined: "No rush. The brewing stand will be here when you return."
+      progress: "Keep working on those mixtures!"
+      complete: "Very impressive! Your mixtures are becoming more refined. Here are your ingredients and your experience reward."
+    objectives:
+      strength: { type: brew, potions: [strength], amount: 3, label: "Strength" }
+      fire_resistance: { type: brew, potions: [fire_resistance], amount: 3, label: "Fire Resistance" }
+      water_breathing: { type: brew, potions: [water_breathing], amount: 3, label: "Water Breathing" }
+    rewards:
+      items: ["REDSTONE 2", "GLOWSTONE_DUST 2", "MAGMA_CREAM 2", "PUFFERFISH 2"]
+      xp-levels: 7
+
+  alchemist3:
+    name: "<light_purple><bold>✧ Masterful Brewing</bold>"
+    description: ["Regeneration, Slow Falling and Invisibility."]
+    icon: DRAGON_BREATH
+    broadcast: true
+    dialogue:
+      offer: "You've mastered the advanced mixtures. Now I need you to brew 3 Regeneration Potions, 3 Slow Falling Potions and 3 Invisibility Potions. These recipes require some rare ingredients. Show me what you can do!"
+      accept: "I'll take on the final experiments."
+      decline: "I'll come back later."
+      accepted: "Excellent. These recipes are not easy. Take your time, and don't waste the ingredients!"
+      declined: "Very well. The final experiments can wait."
+      progress: "The final experiments are almost complete!"
+      complete: "Incredible! Those are some of the finest mixtures I've ever seen. You've earned your final reward!"
+    objectives:
+      regeneration: { type: brew, potions: [regeneration], amount: 3, label: "Regeneration" }
+      slow_falling: { type: brew, potions: [slow_falling], amount: 3, label: "Slow Falling" }
+      invisibility: { type: brew, potions: [invisibility], amount: 3, label: "Invisibility" }
+    rewards:
+      items: ["GHAST_TEAR 2", "PHANTOM_MEMBRANE 2", "FERMENTED_SPIDER_EYE 2", "DRAGON_BREATH 2"]
+      xp-levels: 12

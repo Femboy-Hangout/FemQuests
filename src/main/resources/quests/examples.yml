@@ -1,0 +1,106 @@
+# FemQuests reference: every option, with examples. This file is disabled; copy what you need into your own
+# file (one file per NPC questline, named like the questline: a-z, 0-9, _ and -), or set disabled: false to try
+# it, then run /femquests reload. Text is MiniMessage (<gold>, <bold>, <#ff88aa>) or &-codes.
+disabled: true
+
+# Shown in the quest book (/quests).
+name: "<aqua>❄ The Ice King"
+icon: PACKED_ICE
+description:
+  - "Examples of every objective type."
+
+npc:
+  # The name in conversations and in "Return to <npc>" messages.
+  name: "The Ice King"
+  # A FancyNpcs NPC id (the UUID in FancyNpcs' npcs.yml) or name. Leave it out and use
+  # /femquests npc bind examples (look at any entity) or /femquests npc spawn examples instead.
+  fancynpcs: ice_king
+  # Free text, shown as "Return to The Ice King (100, 70, -40)."
+  location: "100, 70, -40"
+
+# Lines shared by all quests below. Each quest can override any of them, and anything missing comes from
+# messages.yml (dialogue:). Keys: offer, accept, decline, accepted, declined, progress, missing-items,
+# keep-going, keep-going-reply, abandon, abandon-confirm, abandon-yes, abandon-no, abandoned, complete,
+# finished, locked, cooldown. Placeholders: <quest>, <npc>, <player>, plus <requirement> (locked) and <time> (cooldown).
+dialogue:
+  finished: "My castle is cold again, thanks to you."
+  locked: "Come back after you've finished <requirement>."
+
+# Quests are offered in this order: the next one unlocks when the previous one is done.
+quests:
+
+  # Bring items to the NPC. They're checked and taken when you talk to them; the conversation lists what's
+  # still missing. Only plain items count (no custom names/models), see deliver.plain-items-only in config.yml.
+  frostbite:
+    name: "<aqua>❄ Frostbite"
+    description: ["Bring the Ice King what his castle needs."]
+    icon: SNOW_BLOCK
+    dialogue:
+      offer: "I need to keep my castle cold. Bring me snow and ice and you'll be rewarded with a Book of Frostbite."
+      accept: "I'll help you."
+      decline: "Not now."
+      accepted: "Wonderful! I'll give you a Book of Frostbite when you return with everything."
+      missing-items: "Not quite! Here's what you still need to bring me."
+      complete: "Thank you! My castle will stay cold for ages. Here is your Book of Frostbite."
+    objectives:
+      snow: { type: deliver, items: [SNOW_BLOCK], amount: 128, label: "Snow Blocks" }
+      ice: { type: deliver, items: [ICE], amount: 64, label: "Ice" }
+      packed: { type: deliver, items: [PACKED_ICE], amount: 32, label: "Packed Ice" }
+      powder: { type: deliver, items: [POWDER_SNOW_BUCKET], amount: 1, label: "Bucket of Powder Snow" }
+    rewards:
+      # display: lines for rewards that commands give, so players see them in the book and the reward message.
+      display: ["<light_purple>Book of Frostbite"]
+      # Console commands. <player> = name, <uuid> = UUID (BetonQuest's %player% works too).
+      commands: ["femenchants give <player> femenchants:frostbite 1"]
+      # "MATERIAL amount", or a section with name, lore and enchantments. A full inventory drops the rest.
+      items:
+        - "EMERALD 8"
+        - { material: DIAMOND_SHOVEL, name: "<aqua>Icebreaker", lore: ["<gray>From the Ice King"], enchantments: { efficiency: 3 } }
+      xp-levels: 5
+      xp: 0            # experience points, on top of levels
+    broadcast: true    # tell the whole server when someone finishes it
+
+  # Everything the player does out in the world.
+  every_type:
+    name: "<white>Every objective type"
+    turn-in: true      # false: finishes (and rewards) by itself the moment every objective is done
+    objectives:
+      # Blocks: names, or tags like "#logs". Placed blocks never count unless count-placed: true.
+      logs: { type: break, blocks: ["#logs"], amount: 10, label: "Any logs" }
+      wheat: { type: break, blocks: [WHEAT], fully-grown: true, amount: 5 }
+      torches: { type: place, blocks: [TORCH], amount: 5 }
+      # Mobs, by type and/or scoreboard tag (FemMobs mobs carry forsaken.<profile>).
+      zombies: { type: kill, entities: [ZOMBIE, HUSK], amount: 5 }
+      jarl: { type: kill, tags: [forsaken.frost_jarl], amount: 1, label: "Defeat the Frost Jarl" }
+      cows: { type: breed, entities: [COW], amount: 2 }
+      wolf: { type: tame, entities: [WOLF], amount: 1 }
+      # Items.
+      fish: { type: fish, items: [COD, SALMON], amount: 3 }
+      planks: { type: craft, items: [OAK_PLANKS], amount: 16 }
+      iron: { type: smelt, items: [IRON_INGOT], amount: 8 }
+      potions: { type: brew, potions: [healing], amount: 3 }
+      enchant: { type: enchant, items: [DIAMOND_SWORD], enchantments: [sharpness, smite], amount: 1 }
+      bones: { type: pickup, items: [BONE], amount: 8 }
+      apple: { type: consume, items: [GOLDEN_APPLE], amount: 1 }
+      # Places. visit: walk within radius (default 5). interact: click a block (radius default 1.5,
+      # click: right/left/any, blocks optional). message: sent when that objective is done.
+      peak: { type: visit, location: { world: world, x: 0, y: 120, z: 0 }, radius: 8, label: "Climb the peak" }
+      lever: { type: interact, location: { world: world, x: 10, y: 64, z: 10 }, blocks: [LEVER], label: "Pull the old lever", message: "<gray>Something rumbles below..." }
+      # Talk to another NPC: a questline id, or a FancyNpcs NPC id or name.
+      jack: { type: talk, npc: timber, label: "Say hello to Jack" }
+    rewards:
+      items: ["DIAMOND 1"]
+
+  # A repeatable quest: offered again once the cooldown has passed (after every other quest here is done).
+  daily_ice:
+    name: "<aqua>Daily Ice Delivery"
+    repeatable: true
+    cooldown-seconds: 86400
+    requires: [timber1]           # other quests (any questline) that must be finished first
+    permission: femquests.daily   # optional permission needed to take it
+    dialogue:
+      cooldown: "Come back in <time>, the ice hasn't melted yet."
+    objectives:
+      ice: { type: deliver, items: [ICE], amount: 32 }
+    rewards:
+      items: ["EMERALD 4"]
