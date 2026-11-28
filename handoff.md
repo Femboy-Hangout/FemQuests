@@ -29,12 +29,19 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.3.0 | `test-server` | `980464f` | "Quest unlocked" notification, one message style for everything. |
 | 1.3.1 | `test-server` | `0bf5a25` | New questline: The Forge (Brom). |
 | 1.4.0 | `test-server` | `f5752d3` | New objectives `biome` and `trade`; questlines Nether Trader (Zuri) and The Merchant (Silas). |
-| 1.4.1 | `test-server` | (see git log) | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
+| 1.4.1 | `test-server` | `99c5da9` | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
+| 1.4.2 | `test-server` | (see git log) | Fixes found by the full playthrough test of the new questlines. |
 
 ### Test-server changelog (everything not on `main` yet)
 
+**1.4.2** (fixes from a full playthrough test)
+- Visit and biome objectives also count after `/tp`, `/home` or a portal, and while standing still: checked on teleport/world change and every 2 seconds for online players (Folia doesn't report every teleport).
+- Furnace pickups count once even if the furnace remembers several recipes (Paper fires `FurnaceExtractEvent` once per remembered recipe).
+- The Void, The Outer Islands: "collect 16 chorus fruit" (pickup) instead of "break 32 chorus plants". Breaking the bottom of a chorus tree drops the whole tree, but only the one block hit would have counted.
+- Tested: a fake player played all 12 stages of The Forge, The Merchant, the Nether Trader and The Void with real actions (furnace pickups, crafting-table clicks incl. a shift-click craft of 12 eyes of ender, mob kills, block breaking, villager and wandering-trader trades incl. shift-click, biomes), accepting and turning in through the NPC dialogs: 15/15 on Paper 26.3-230 and Folia 26.3-28. The 19-step regression suite passes on both.
+
 **1.4.1**
-- `theend.yml`: Seraph the wanderer (FancyNpcs name `seraph`), tier 4 after `nether3`. Eyes of Ender (16 endermen, craft 12 eyes, bring 8 pearls → Feather Falling IV diamond boots, 16 pearls), The Outer Islands (visit the End Highlands, 32 chorus plants, smelt 8 popped chorus fruit → ender chest), The End City (4 shulkers, bring 2 shulker shells, 16 End City purpur → shulker box, 1 enchanted golden apple). No dragon fight.
+- `theend.yml`: Seraph the wanderer (FancyNpcs name `seraph`), tier 4 after `nether3`. Eyes of Ender (16 endermen, craft 12 eyes, bring 8 pearls → Feather Falling IV diamond boots, 16 pearls), The Outer Islands (visit the End Highlands, collect 16 chorus fruit, smelt 8 popped chorus fruit → ender chest), The End City (4 shulkers, bring 2 shulker shells, 16 End City purpur → shulker box, 1 enchanted golden apple). No dragon fight.
 - No quest broadcasts any more (`broadcast:` removed everywhere; the option still exists, see `examples.yml`).
 - Zuri's Into the Nether visits only the crimson and warped forests (was all five Nether biomes).
 
@@ -87,7 +94,7 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.1.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.2.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
