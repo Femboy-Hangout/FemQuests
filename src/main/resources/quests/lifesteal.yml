@@ -3,6 +3,7 @@
 
 name: "<dark_red>✦ Lifesteal"
 icon: RED_STAINED_GLASS_PANE
+order: 40
 description:
   - "Recover Kyle's lost blood slides."
 

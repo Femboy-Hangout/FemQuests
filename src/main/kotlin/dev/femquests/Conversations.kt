@@ -87,7 +87,9 @@ class Conversations(private val plugin: FemQuestsPlugin) {
 
     private fun offer(player: Player, line: Questline, quest: Quest, intro: List<Component>) {
         val rewards = quest.rewards.describe()
-        val details = if (rewards.isEmpty()) emptyList() else listOf(messages.get("conversation.rewards",
+        val details = quest.objectives.map { o ->
+            messages.get("conversation.offer-objective", "objective" to Text.parsed(o.label), "amount" to o.amount)
+        } + if (rewards.isEmpty()) emptyList() else listOf(messages.get("conversation.rewards",
             "rewards" to Text.parsed(rewards.joinToString("<gray>, </gray>"))))
         show(player, Page(line.npc.name, intro + say(line, quest, player, "offer"), details, listOf(
             Button(text(line, quest, "accept"), false) { p ->

@@ -17,21 +17,29 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 ## Versions
 
 - **1.0.0** (commit `4d47dd1`, pushed to `main`): questlines, conversations, quest book, objectives, FancyNpcs hook, BetonQuest import, YAML player files.
+- **1.2.0** (not committed yet): quest rework (see "Quest design"), NPC locations taken from the real NPC, `npc spawn all` / `npc list`, objectives listed under offers, locked quests naming what to finish.
 - **1.1.0** (pushed to `main`, released as `v1.1.0` by the workflow): H2 database instead of YAML files (old files migrate automatically), PlaceholderAPI placeholders, and the reworked boss bar (see Usage).
 
 ## Usage
 
 1. Put the jar in `plugins/` and restart. Grant staff `femquests.admin` (`/lp group admins permission set femquests.admin true`; defaults to false, ops included). Every player has `femquests.use`, which is the `/quests` book (their own progress only).
-2. NPCs: the ported quest files carry the FancyNpcs NPC ids from the BetonQuest packages. Without FancyNpcs: `/femquests npc bind <questline>` (look at an entity) or `/femquests npc spawn <questline>`.
+2. NPCs: the ported quest files carry the FancyNpcs NPC ids from the BetonQuest packages. On a test server without those NPCs, `/femquests npc spawn all` places them all around you (and "Return to" messages use those spots); `/femquests npc list` shows where each is. Without FancyNpcs: `/femquests npc bind <questline>` (look at an entity) or `/femquests npc spawn <questline>`.
 3. Moving over: `/femquests import betonquest dry-run`, then `/femquests import betonquest`, then remove BetonQuest (both react to NPC clicks and both want `/journal`).
 4. Edit `plugins/FemQuests/quests/*.yml` (see `examples.yml`) and `messages.yml`, then `/femquests reload`.
 5. Boss bar: when an objective moves (one more ore, one more kill) it shows that objective for `progress.boss-bar-seconds` (5), e.g. *⚒ A Miner's Beginning · Iron Ore 9/48*, filled to match. When the **tracked** quest has every objective done, a green bar stays up ("complete! · Return to Jade (-19, 68, -6)") until it's turned in or untracked; untracked quests never get it, and hand-in-only quests are left out. The action bar line is off by default (`progress.action-bar`).
 6. Tracking: accepting a quest tracks it (`tracking.auto-track: true`); players can change it by clicking an active quest in `/quests`. The tracked quest drives the lasting bar, the `%femquests_tracked...%` placeholders and the glow in the book.
 7. Placeholders (with PlaceholderAPI): see the README table, e.g. `%femquests_tracked% &7%femquests_tracked_objective_plain%` for a scoreboard line.
 
+## Quest design (1.2.0)
+
+- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
+- Reward pattern: stage 1 small and useful (emeralds, food, a basic tool), stage 2 a good enchanted tool plus emeralds, stage 3 the enchanted book plus one extra. No more refunds of what was just gathered; enchanted golden apples only on a few finals (1 each).
+- Changes: Timber III adds dark oak and cherry logs. Jade I is 32 coal / 16 copper / 16 iron; II gives a diamond pickaxe and 3 diamonds; III is lighter (96 iron, 12 diamond ore) and its labels say where emeralds and debris are. Replenish II adds melons and pumpkins, III sugar cane. Fishing has three stages now (`fishing`, `fishing2`, `fishing3`: tropical fish, then treasure). Hilda's drops are handed in (`deliver`) as her lines say, and rewards are toned down (shield, enchanted sword, totem). Alchemist needs 6/9/9 potions (one brew makes 3), the last stage splash potions. Experius mostly unchanged, smaller final.
+- Import: amounts are capped at the new numbers; new objectives (Timber III dark oak/cherry, Replenish II/III extras) start at 0 for imported players; Hilda's hand-ins and Glacius aren't imported.
+
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.1.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.2.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
@@ -43,7 +51,7 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 - `FemQuestsExpansion.kt`: PlaceholderAPI `%femquests_...%` (tracked quest, counts, per-quest and per-questline values). Reads cached data only, so it's safe from scoreboard threads; offline players get empty values.
 - `BetonQuestImport.kt` + `src/main/resources/betonquest-import.yml`: reads BetonQuest's SQLite database (the server ships the xerial driver) and maps tags/objectives to quests. Counting objectives are stored as `target/amountLeft/direction/lastChange` (checked against BetonQuest 3.2.0's `CountingObjective$CountingData`), so progress = |target − amountLeft|, capped at the new amount. Per questline, the furthest quest reached decides: earlier quests count as done (old chains deleted `*_done` tags), that quest is done or active.
 - `Settings.kt` (`config.yml` snapshot and `messages.yml` lookups with bundled fallback), `Text.kt` (MiniMessage + `&` codes, placeholders).
-- `src/main/resources/quests/`: the nine ported questlines (timber, autosmelt, replenish, fishing, laststand, alchemist, experiencesiphon, frostbite, lifesteal) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
+- `src/main/resources/quests/`: the eight questlines (timber, replenish, fishing, autosmelt, laststand, experiencesiphon, alchemist, lifesteal; Glacius/frostbite was removed in 1.2.0) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
 - `src/test/kotlin/dev/femquests/FemQuestsTest.kt`: unit tests for the import (progress parsing, chain inference, caps), text helpers, player data, and the H2 store (reopen, offline edit, YAML migration).
 - `README.md`: admin guide and full config reference.
 
@@ -59,7 +67,8 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 ## Testing done
 
 - Unit tests pass (`gradlew build`).
-- Boot on Paper 26.3 (build 264): all nine questlines (23 quests) load without problems; the import against the real `database.db` gives 37/196 players, 20 finished quests, 62 active; a second run skips them; reload works. Spot-checked imported files against the database rows.
+- 1.2.0 on Paper 26.3-230: the eight questlines (22 quests) load in tier order with no problems; import dry run still 37/196 players. A fake-player scenario passed `npc spawn all` + `npc list`, Jade and Hilda locked with the right requirement named, Jack's offer listing objectives and rewards, the "return to" message using the spawned NPC's real position, and Jade unlocking after `timber1`. The full 19-step suite still passes.
+- 1.0.0 boot on Paper 26.3 (build 264): all nine questlines (23 quests) load without problems; the import against the real `database.db` gives 37/196 players, 20 finished quests, 62 active; a second run skips them; reload works. Spot-checked imported files against the database rows.
 - Live fake-player test (MCProtocolLib client adapted from FemItems' `FakePlayerClient`, kept outside this repo) on **Paper 26.3-264 and Folia 26.3-28, 19/19 each** (1.1.0, with PlaceholderAPI 2.12.3): `papi parse` of the tracked quest, next objective, quest statuses and questline counts; progress read back from H2 while offline and after a full restart; the boss bar appearing half full at "TestLogs 1/2" and disappearing ~5 s later; the tracked quest's lasting "complete! · Return to Tester (1, 2, 3)" bar staying past 6 s and disappearing on turn-in; an untracked quest (untracked by clicking it in `/quests`) getting only the short bar; chat-style offer and clickable answers; dialog-style accept; a placed-and-rebroken log not counting; world logs counting and the "return to" message; missing hand-in items listed; turn-in taking exactly 3 of 5 dirt, item, command and XP rewards, chained offer; decline and stale buttons ignored; accept then abandon with confirmation; zombie kill credited; `/quests` and a questline page; admin commands hidden from players; reset; data saved on quit; clean shutdown with no FemQuests errors or thread violations.
 - With FancyNpcs 2.12.1 installed: the hook attaches (`/femquests` shows "FancyNpcs hooked"). A villager tagged `femquests.npc.<questline>` opens its questline, doesn't open trades, and can't be hurt.
 

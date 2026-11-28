@@ -1,10 +1,12 @@
-# Farmer Joe: three harvest quests; the last one gives the Replenish enchanted book. Only fully grown crops count.
-# Ported from the BetonQuest package "replenish".
+# Farmer Joe: three harvest quests; the last one gives the Replenish enchanted book. Only fully grown crops
+# count, and melons, pumpkins and sugar cane only count when they grew there (not when you placed them).
+# Tier 1: open from the start.
 
 name: "<green>❀ Replenish"
 icon: WHEAT
+order: 11
 description:
-  - "Harvest fully grown crops for Farmer Joe."
+  - "Harvest crops for Farmer Joe."
 
 npc:
   name: "Farmer Joe"
@@ -21,9 +23,9 @@ quests:
     description: ["Wheat, potatoes and carrots."]
     icon: WHEAT
     dialogue:
-      offer: "Can you help my farm? Bring me 32 each of fully grown Wheat, Potatoes and Carrots. I'll reward you!"
+      offer: "The harvest is late and my hands are full. Can you help bring in the crops? Only fully grown ones, mind."
       accept: "I'll start harvesting."
-      accepted: "Thanks! Bring me the fully grown crops when you're done."
+      accepted: "Thanks! Bring the crops in when they're golden. I'll have bone meal for you after."
       declined: "No problem. Maybe later!"
       progress: "Still harvesting? I need:"
       complete: "Well done! Here's your reward. Ready for a bigger harvest?"
@@ -32,51 +34,51 @@ quests:
       potatoes: { type: break, blocks: [POTATOES], fully-grown: true, amount: 32, label: "Potatoes" }
       carrots: { type: break, blocks: [CARROTS], fully-grown: true, amount: 32, label: "Carrots" }
     rewards:
-      items: ["EMERALD 3", "BONE_MEAL 8", "BREAD 4"]
+      items: ["EMERALD 3", "BONE_MEAL 16", "BREAD 8"]
 
   replenish2:
     name: "<green>❀ A Bountiful Harvest"
-    description: ["A bigger harvest, with beetroot."]
-    icon: POTATO
+    description: ["The farm grows: beetroot, melons and pumpkins too."]
+    icon: MELON
     dialogue:
-      offer: "Ready for more? Bring me 32 each of Wheat, Potatoes and Carrots, plus 8 Beetroot. I'll give you a useful farming tool."
+      offer: "The farm's growing! This time I need beetroot, melons and pumpkins as well. I'll give you a good hoe for it."
       accept: "Sure!"
-      accepted: "Thanks! Remember, only fully grown crops count."
+      accepted: "Melons and pumpkins grow from stems. Plant the seeds and give them room."
       declined: "No rush. I'll be here."
       progress: "Keep going! I still need:"
-      complete: "Great harvest! Here's an enchanted hoe. One final challenge remains!"
+      complete: "Great harvest! Here's that hoe. One final challenge remains!"
     objectives:
       wheat: { type: break, blocks: [WHEAT], fully-grown: true, amount: 32, label: "Wheat" }
       potatoes: { type: break, blocks: [POTATOES], fully-grown: true, amount: 32, label: "Potatoes" }
       carrots: { type: break, blocks: [CARROTS], fully-grown: true, amount: 32, label: "Carrots" }
-      beetroot: { type: break, blocks: [BEETROOTS], fully-grown: true, amount: 8, label: "Beetroot" }
+      beetroot: { type: break, blocks: [BEETROOTS], fully-grown: true, amount: 16, label: "Beetroot" }
+      melons: { type: break, blocks: [MELON], amount: 16, label: "Melons" }
+      pumpkins: { type: break, blocks: [PUMPKIN], amount: 8, label: "Pumpkins" }
     rewards:
       items:
         - { material: IRON_HOE, enchantments: { efficiency: 2, unbreaking: 1 } }
-        - "EMERALD 8"
-        - "GOLDEN_CARROT 4"
-        - "DIAMOND 1"
-      xp-levels: 2
+        - "EMERALD 6"
+        - "GOLDEN_CARROT 8"
 
   replenish3:
     name: "<green><bold>❀ Master of the Harvest</bold>"
-    description: ["The final harvest, for the Replenish enchantment."]
+    description: ["The biggest harvest yet, for the Replenish enchantment."]
     icon: GOLDEN_CARROT
     broadcast: true
     dialogue:
-      offer: "One last challenge: harvest 48 Wheat, 32 Potatoes, 32 Carrots and 16 Beetroot. I'll reward you with a special enchanted book."
+      offer: "One last challenge: the biggest harvest this farm has ever seen, sugar cane included. I'll reward you with a special enchanted book."
       accept: "Let's do it."
-      accepted: "The final challenge! Only fully grown crops count."
+      accepted: "Sugar cane grows by water. Only the parts that grew count, so leave the bottom block."
       declined: "No worries. Come back when you're ready."
-      progress: "Final harvest! I need fully grown crops:"
+      progress: "Final harvest! I still need:"
       complete: "Incredible harvest! Here's your enchanted book. You've earned it!"
     objectives:
       wheat: { type: break, blocks: [WHEAT], fully-grown: true, amount: 48, label: "Wheat" }
       potatoes: { type: break, blocks: [POTATOES], fully-grown: true, amount: 32, label: "Potatoes" }
       carrots: { type: break, blocks: [CARROTS], fully-grown: true, amount: 32, label: "Carrots" }
       beetroot: { type: break, blocks: [BEETROOTS], fully-grown: true, amount: 16, label: "Beetroot" }
+      sugar_cane: { type: break, blocks: [SUGAR_CANE], amount: 32, label: "Sugar Cane" }
     rewards:
       display: ["<light_purple>Replenish enchanted book"]
       commands: ["femenchants give <player> femenchants:replenish 1"]
-      items: ["GOLDEN_APPLE 2", "EMERALD 8", "DIAMOND 1", "PUMPKIN_PIE 4"]
-      xp-levels: 2
+      items: ["EMERALD 8", "GOLDEN_APPLE 2"]

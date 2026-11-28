@@ -147,6 +147,8 @@ class NpcSpec(
 
 class Questline(
     val id: String,
+    /** Sort order in the quest book and lists (`order:`, lower first; easy questlines first). */
+    val order: Int,
     val name: String,
     val icon: Material,
     val description: List<String>,
@@ -218,7 +220,7 @@ object QuestLoader {
                 lines.remove(line.id)
             }
         }
-        val registry = QuestRegistry(lines)
+        val registry = QuestRegistry(lines.values.sortedWith(compareBy({ it.order }, { it.id })).associateByTo(linkedMapOf()) { it.id })
         for (quest in registry.quests.values) for (required in quest.requires) {
             if (required !in registry.quests) errors += "${quest.questlineId}.yml: quest '${quest.id}' requires unknown quest '$required'"
         }
@@ -244,6 +246,7 @@ object QuestLoader {
         }
         return Questline(
             id = id,
+            order = yaml.getInt("order", 100),
             name = yaml.getString("name") ?: Text.pretty(id),
             icon = material(yaml.getString("icon"), "icon", errors) ?: Material.BOOK,
             description = stringList(yaml, "description"),

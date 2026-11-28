@@ -56,7 +56,10 @@ class QuestService(private val plugin: FemQuestsPlugin) {
         val previous = line.quests.getOrNull(quest.index - 1)
         if (previous != null && !data.isDone(previous.id)) return Text.parsed(previous.name)
         for (required in quest.requires) {
-            if (!data.isDone(required)) return Text.parsed(registry.quests[required]?.name ?: required)
+            if (data.isDone(required)) continue
+            val other = registry.quests[required] ?: return Component.text(required)
+            return messages.get("conversation.requirement", "quest" to Text.parsed(other.name),
+                "npc" to Text.parsed(registry.questline(other).npc.name))
         }
         if (quest.permission != null && player != null && !player.hasPermission(quest.permission)) return Component.text("unlocking it")
         return null
@@ -249,7 +252,7 @@ class QuestService(private val plugin: FemQuestsPlugin) {
             if (hit.readyNow) {
                 if (!hit.quest.turnIn) { complete(player, hit.quest); continue }
                 val line = registry.questline(hit.quest)
-                val location = line.npc.location?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
+                val location = plugin.npcs.locationText(line)?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
                 player.sendMessage(messages.get("notify.ready", "quest" to quest, "npc" to Text.parsed(line.npc.name), "location" to location))
                 play(player, "ready")
             }
@@ -318,8 +321,9 @@ class QuestService(private val plugin: FemQuestsPlugin) {
     /** The tracked quest is done: green, full, and stays until it's turned in or no longer tracked. */
     private fun showReady(player: Player, quest: Quest) {
         val bar = bar(player)
-        val npc = registry.questline(quest).npc
-        val location = npc.location?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
+        val line = registry.questline(quest)
+        val npc = line.npc
+        val location = plugin.npcs.locationText(line)?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
         bar.bar.name(messages.get("progress.boss-bar-ready", "quest" to Text.parsed(quest.name), "npc" to Text.parsed(npc.name), "location" to location))
         bar.bar.progress(1f)
         bar.bar.color(BossBar.Color.GREEN)

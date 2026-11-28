@@ -1,7 +1,9 @@
-# Old Finn the fisherman: one fishing quest. Ported from the BetonQuest package "fishing".
+# Old Finn the fisherman: three fishing quests, ending with fishing up treasure.
+# Tier 1: open from the start. The first quest keeps the id "fishing" so BetonQuest progress imports.
 
 name: "<aqua>⚓ Fishing"
 icon: FISHING_ROD
+order: 12
 description:
   - "Catch fish for Old Finn."
 
@@ -12,7 +14,10 @@ npc:
   location: "-15, 64, 48"
 
 dialogue:
-  finished: "Back for more fishing? Thanks again for the help. I've already given you your reward!"
+  finished: "Back for more fishing? You've learned everything I can teach. The sea is yours now, friend!"
+  decline: "Not right now."
+  keep-going: "I'll keep going."
+  keep-going-reply: "That's the spirit. The fish are biting!"
 
 quests:
   fishing:
@@ -20,23 +25,65 @@ quests:
     description: ["Cod, salmon and pufferfish."]
     icon: COD
     dialogue:
-      offer: "Ahoy there! I'm running low on supplies. Think you could help an old fisherman out? I need some Cod, Salmon and Pufferfish. Bring me enough and I'll reward you handsomely!"
+      offer: "Ahoy there! I'm running low on supplies. Think you could help an old fisherman out? Bring me enough and I'll reward you handsomely!"
       accept: "I'll go fishing."
-      decline: "Not right now."
-      accepted: "Wonderful! Bring me 32 Cod, 16 Salmon and 4 Pufferfish. I'll be waiting right here!"
+      accepted: "Wonderful! Salmon like rivers and cold water; pufferfish live in warm oceans."
       declined: "No worries! The sea isn't going anywhere."
       progress: "How's the fishing going? Here's what I still need."
-      keep-going: "I'll keep going."
-      keep-going-reply: "That's the spirit. The fish are biting!"
-      complete: "Well I'll be! That's exactly what I needed. You've earned these rewards, friend!"
+      complete: "Well I'll be! That's exactly what I needed. Take this rod, it's served me well."
     objectives:
       cod: { type: fish, items: [COD], amount: 32, label: "Cod" }
       salmon: { type: fish, items: [SALMON], amount: 16, label: "Salmon" }
       pufferfish: { type: fish, items: [PUFFERFISH], amount: 4, label: "Pufferfish" }
     rewards:
       items:
-        - { material: FISHING_ROD, enchantments: { unbreaking: 2 } }
-        - "COOKED_COD 8"
-        - "COD 16"
+        - { material: FISHING_ROD, enchantments: { lure: 1, unbreaking: 2 } }
+        - "EMERALD 4"
         - "OAK_BOAT 1"
       xp-levels: 3
+
+  fishing2:
+    name: "<aqua>⚓ Warm Waters"
+    description: ["Tropical fish and more from the warm seas."]
+    icon: TROPICAL_FISH
+    dialogue:
+      offer: "You've got the touch! Now let's see you in warmer waters. Tropical fish are tricky, but you'll manage."
+      accept: "Off to the warm seas."
+      accepted: "Tropical fish only bite in warm oceans. Pack food, it's a long trip."
+      declined: "Suit yourself. The warm seas will wait."
+      progress: "Any luck in the warm seas?"
+      complete: "Beautiful catch! Here's a better rod. Lure and Unbreaking, the best I've got."
+    objectives:
+      tropical: { type: fish, items: [TROPICAL_FISH], amount: 8, label: "Tropical Fish" }
+      pufferfish: { type: fish, items: [PUFFERFISH], amount: 6, label: "Pufferfish" }
+      salmon: { type: fish, items: [SALMON], amount: 24, label: "Salmon" }
+    rewards:
+      items:
+        - { material: FISHING_ROD, enchantments: { lure: 2, unbreaking: 3 } }
+        - "EMERALD 6"
+      xp-levels: 5
+
+  fishing3:
+    name: "<aqua><bold>⚓ Treasures of the Deep</bold>"
+    description: ["Fish up real treasure: name tags, saddles, enchanted books, shells."]
+    icon: NAUTILUS_SHELL
+    broadcast: true
+    dialogue:
+      offer: "Every fisherman dreams of it: treasure on the line. Name tags, saddles, enchanted books, shells. Bring up a few and you're a master."
+      accept: "I'll find treasure."
+      accepted: "Treasure is rare. Fish in open water and be patient. A rod with Luck of the Sea helps."
+      declined: "The deep will keep its secrets a while longer."
+      progress: "No treasure yet? Keep that line wet."
+      complete: "Treasure! You're a true master of the sea. Take my finest rod, I've no more use for it."
+    objectives:
+      treasure:
+        type: fish
+        items: [NAME_TAG, SADDLE, NAUTILUS_SHELL, ENCHANTED_BOOK, BOW, FISHING_ROD]
+        amount: 3
+        label: "Treasure"
+      cod: { type: fish, items: [COD], amount: 48, label: "Cod" }
+    rewards:
+      items:
+        - { material: FISHING_ROD, name: "<aqua>Old Finn's Rod", enchantments: { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 } }
+        - "EMERALD 10"
+      xp-levels: 8
