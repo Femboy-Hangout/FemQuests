@@ -31,9 +31,11 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.4.0 | `test-server` | `f5752d3` | New objectives `biome` and `trade`; questlines Nether Trader (Zuri) and The Merchant (Silas). |
 | 1.4.1 | `test-server` | `99c5da9` | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
 | 1.4.2 | `test-server` | `3f7bf2e` | Fixes found by the full playthrough test of the new questlines. |
-| 1.4.3 | `test-server` | (see git log) | Reward rebalance across all questlines; potion rewards. |
+| 1.4.3 | `test-server` | `d8de5c5` | Reward rebalance across all questlines; potion rewards (see "Current rewards"). |
 
 ### Test-server changelog (everything not on `main` yet)
+
+Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
 
 **1.4.3** (reward rebalance)
 - Every questline follows one reward pattern. Stage 1: plain (unenchanted) gear or basics, 2 emeralds, 3 XP levels. Stage 2: one lightly enchanted item (one low enchant, e.g. Efficiency I, Protection I, Multishot), a consumable, 3 emeralds, 5 XP levels. Stage 3: the enchanted book or a signature item, 4-5 emeralds, 8 XP levels (tiers 1-2) or 10-12 (tiers 3-4). The Merchant pays slightly more emeralds (3/4/6). Kyle's Lifesteal is unchanged.
@@ -95,9 +97,36 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 ## Quest design (1.2.0)
 
 - Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`); The Merchant (Silas) needs `replenish1`. Tier 3 also has the Nether Trader (Zuri), after `mining_q2`. Tier 4: The Void (Seraph), after `nether3`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
-- Reward pattern: stage 1 small and useful (emeralds, food, a basic tool), stage 2 a good enchanted tool plus emeralds, stage 3 the enchanted book plus one extra. No more refunds of what was just gathered; enchanted golden apples only on a few finals (1 each).
+- Reward pattern (since 1.4.3, see "Current rewards"): stage 1 plain gear or basics, stage 2 one lightly enchanted item, stage 3 the enchanted book or a signature item; small emerald amounts and XP levels on every stage. No refunds of what was just gathered.
 - Changes: Timber III adds dark oak and cherry logs. Jade I is 32 coal / 16 copper / 16 iron; II gives a diamond pickaxe and 3 diamonds; III is lighter (96 iron, 12 diamond ore) and its labels say where emeralds and debris are. Replenish II adds melons and pumpkins, III sugar cane. Fishing has three stages now (`fishing`, `fishing2`, `fishing3`: tropical fish, then treasure). Hilda's drops are handed in (`deliver`) as her lines say, and rewards are toned down (shield, enchanted sword, totem). Alchemist needs 6/9/9 potions (one brew makes 3), the last stage splash potions. Experius mostly unchanged, smaller final.
 - Import: amounts are capped at the new numbers; new objectives (Timber III dark oak/cherry, Replenish II/III extras) start at 0 for imported players; Hilda's hand-ins and Glacius aren't imported.
+
+## Current rewards (1.4.3)
+
+The rule every questline follows, so new quests stay in line:
+
+| | Stage 1 | Stage 2 | Stage 3 |
+| --- | --- | --- | --- |
+| Gear | Plain, unenchanted | One item with one low enchant (Efficiency I, Protection I, Sharpness I, Multishot, Feather Falling III) | The FemEnchants book, or a signature item (Old Finn's Rod, armor trims, Pigstep, potions) |
+| Emeralds | 2 | 3 | 4-5 (Silas: 3 / 4 / 6) |
+| XP levels | 3 (5 in tiers 3-4) | 5 (8 in tiers 3-4) | 8 (tiers 1-2), 10-12 (tiers 3-4) |
+
+Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted armor sets or multi-enchant armor, enchanted golden apples (except one in The Void's finale), server broadcasts.
+
+| NPC | Stage 1 | Stage 2 | Stage 3 |
+| --- | --- | --- | --- |
+| Jack | 8 bread, 16 torches, 2 em, 3 XP | Iron axe (Eff I), 8 beef, 3 em, 5 XP | Timber book, 2 golden apples, 4 em, 8 XP |
+| Farmer Joe | 16 bone meal, 8 bread, 2 em, 3 XP | Iron hoe (Eff I), 8 golden carrots, 3 em, 5 XP | Replenish book, 2 golden apples, 4 em, 8 XP |
+| Old Finn | Rod, boat, 8 salmon, 2 em, 3 XP | Rod (Lure II, Unb I), 2 water breathing potions, 3 em, 5 XP | Old Finn's Rod (Luck III, Lure III, Unb III), name tag, 4 em, 8 XP |
+| Jade | Iron pickaxe, 32 torches, 2 em, 3 XP | Diamond pickaxe (Eff I), 8 beef, 3 em, 5 XP | Autosmelt book, 2 golden apples, 5 em, 10 XP |
+| Hilda | Shield, 12 beef, 2 em, 3 XP | Iron sword (Sharp I), 2 golden apples, 3 em, 5 XP | Last Stand book, totem, 5 em, 10 XP |
+| Brom | Iron helmet, 8 bread, 2 em, 3 XP | Iron chestplate (Prot I), 4 lanterns, 3 em, 5 XP | Rib + snout armor trim templates, 5 em, 10 XP |
+| Silas | 4 golden carrots, 3 em, 3 XP | Spyglass, compass, 4 em, 5 XP | Bell, 2 golden apples, 6 em, 8 XP |
+| Experius | 6 bookshelves, 16 lapis, 2 em, 5 XP | Iron pickaxe (Eff II), 24 lapis, 3 em, 8 XP | Experience Siphon book, 2 golden apples, 5 em, 12 XP |
+| Arcane Brewer | 16 nether wart, 2 blaze rods, 2 em, 3 XP | 2 ghast tears, 16 glowstone, 16 redstone, 3 em, 5 XP | 3 Healing II, 2 long Fire Resistance, 4 dragon's breath, 5 em, 10 XP |
+| Zuri | Gold helmet, 2 Fire Resistance potions, 2 em, 3 XP | Crossbow (Multishot), 8 golden carrots, 3 em, 5 XP | Pigstep disc, piglin head, 5 em, 10 XP |
+| Seraph | 3 Slow Falling potions, 8 ender pearls, 2 em, 5 XP | Diamond boots (Feather Falling III), ender chest, 3 em, 8 XP | Shulker box, 1 enchanted golden apple, 5 em, 12 XP |
+| Kyle | Lifesteal book, 10 XP (one quest, unchanged) | | |
 
 ## Files
 
