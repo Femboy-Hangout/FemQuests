@@ -32,11 +32,19 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.4.1 | `test-server` | `99c5da9` | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
 | 1.4.2 | `test-server` | `3f7bf2e` | Fixes found by the full playthrough test of the new questlines. |
 | 1.4.3 | `test-server` | `d8de5c5` | Reward rebalance across all questlines; potion rewards (see "Current rewards"). |
-| 1.4.4 | `test-server` | (see git log) | New questline: The Pillager Threat (Captain Thorne). |
+| 1.4.4 | `test-server` | `bc106b7` | New questline: The Pillager Threat (Captain Thorne). |
+| 1.5.0 | `test-server` | (see git log) | Quest book redesign. |
 
 ### Test-server changelog (everything not on `main` yet)
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
+
+**1.5.0** (quest book redesign)
+- Main page (6 rows): gray glass frame with pink corners (panes have no tooltip); the player's head as a header (quests finished with a progress bar, questlines finished, active quests, tracked quest); one row per difficulty tier with coloured label panes at both ends (Beginner, Skilled, Veteran, Master, Legend; the tier is worked out from each questline's first quest's `requires:`); questlines spaced out when a row has 4 or fewer; tracked quest (compass), close, and a "How quests work" book along the bottom. Falls back to a plain grid if there are more than 4 tiers or 7 questlines in a tier.
+- Questline page (5 rows): same frame, the questline as header, its quests as a path with connector panes between them (green once the quest before is done), Back and Close.
+- Progress bars (`▰▰▰▱▱▱▱▱`) on questlines, objectives and the header; questlines with an active quest glow; finished questlines say so; locked quests are gray dye with a gray name and what unlocks them.
+- Coloured window titles, a click sound (`sounds.book-click`), and every text in `messages.yml` under `book:` (new: header lines, tier names and lore, help lore, book objective lines with `<bar>`).
+- Tested on Paper and Folia: the questline page's frame, header, path and connector are drawn and tracking by click works; with all 13 questlines the main page puts each tier in its own row exactly as designed.
 
 **1.4.4**
 - `pillager.yml`: Captain Thorne (FancyNpcs name `thorne`), tier 3 after `ls2`. Scouting the Outpost (12 pillagers, pick up 2 pillager crossbows), The Raid (2 ravagers, 4 vindicators, 2 witches, 8 pillagers), The Evoker (an evoker, 3 vexes, pick up its totem). The pickups only count mob drops, so a crafted crossbow or Hilda's totem doesn't count (an ominous banner can't be told apart from a crafted white banner, so it isn't asked for).
@@ -136,13 +144,13 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.4.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.5.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
 - `Conversations.kt`: the NPC conversation flow (offer → accept/decline, check-in with progress and abandon-with-confirmation, turn-in that chains into the next offer, finished/locked/cooldown) and drawing it in chat (Adventure click callbacks) or as a Paper dialog. A session id makes old buttons stop working.
 - `Npcs.kt`: entity NPCs (scoreboard tag `femquests.npc.<questline>`; bind/unbind/spawn; cancels trades and damage), click debounce, and `talk` objectives. `FancyNpcsHook.kt`: FancyNpcs clicks (right-click only).
-- `QuestBook.kt`: `/quests` menus. `Menu.kt`, `Msg.kt`: shared FemItems/FemMobs styling (`[FemQuests]` prefix).
+- `QuestBook.kt`: `/quests` menus (framed main page with tier rows and a header, questline pages drawn as a path). `Menu.kt`, `Msg.kt`: shared FemItems/FemMobs styling (`[FemQuests]` prefix).
 - `PlayerData.kt`: `QuestRecord` / `PlayerQuests`, plus 1.0.0's YAML format (kept to migrate old files).
 - `PlayerStore.kt`: H2 storage. Tables `fq_players` (tracked quest), `fq_quests` (state per quest), `fq_progress` (objective amounts). One connection, every statement under one lock; a player's rows are replaced in one transaction. Loaded on async pre-login, autosaved when changed, written on quit; offline edits (admin commands, import) go through `PlayerStore.edit`. On first start, 1.0.0's `playerdata/*.yml` are moved in and the folder renamed to `playerdata-old`. The driver is called directly (`org.h2.Driver().connect`), not through `DriverManager`, so another plugin's H2 can't be picked instead.
 - `FemQuestsExpansion.kt`: PlaceholderAPI `%femquests_...%` (tracked quest, counts, per-quest and per-questline values). Reads cached data only, so it's safe from scoreboard threads; offline players get empty values.

@@ -52,3 +52,5 @@ sounds:
   abandon: "block.note_block.bass"
   # Finishing a quest unlocked another NPC's quest.
   unlock: "block.amethyst_block.chime"
+  # Clicking a button in the quest book (/quests).
+  book-click: "ui.button.click"

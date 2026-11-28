@@ -1,44 +1,97 @@
 package dev.femquests
 
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.SkullMeta
 
 /**
- * `/quests`: a chest menu with one button per questline the player has seen (or can start), and a page per
- * questline listing its quests with status, objectives and rewards. Clicking an active quest tracks it in the
- * (placeholders, highlighted in the book). Replaces BetonQuest's journal book.
+ * `/quests`: the quest book. The main page is a framed 6-row menu with a header (the player's head and totals),
+ * one row per difficulty tier (worked out from the questlines' `requires:`), and the tracked quest, help and
+ * close at the bottom. Each questline opens a framed page showing its quests as a path. Clicking an active quest
+ * tracks it. Replaces BetonQuest's journal book.
  */
 class QuestBook(private val plugin: FemQuestsPlugin) {
     private val quests get() = plugin.quests
     private val messages get() = plugin.messages
+    private val registry get() = plugin.registry
+
+    // ------------------------------------------------------------------ main page
 
     fun open(player: Player) {
         val data = plugin.store.get(player.uniqueId)
-        val lines = plugin.registry.questlines.values.toList()
-        val rows = ((lines.size + 8) / 9 + 1).coerceIn(2, 6)
-        val menu = Menu(rows, Text.plain(messages.raw("book.title")))
+        val lines = registry.questlines.values.toList()
+        val menu = Menu(6, messages.get("book.title"))
+        frame(menu, 6)
+        menu.set(4, header(player, data))
+
+        val byTier = lines.groupBy { tierOf(it) }.toSortedMap()
+        val fitsTiers = byTier.size in 1..4 && byTier.values.all { it.size <= 7 }
         if (lines.isEmpty()) {
-            menu.set(4, item(Material.BARRIER, Text.parse(messages.raw("book.empty")), emptyList()))
+            menu.set(22, item(Material.BOOK, messages.get("book.empty"), emptyList()))
+        } else if (fitsTiers) {
+            for ((row, entry) in byTier.entries.withIndex()) {
+                val (tier, tierLines) = entry
+                val r = row + 1
+                val label = tierPane(tier)
+                menu.set(r * 9, label); menu.set(r * 9 + 8, label)
+                for ((i, column) in columns(tierLines.size).withIndex()) {
+                    val line = tierLines[i]
+                    menu.set(r * 9 + column, questlineButton(player, data, line)) { p, _ -> click(p); openQuestline(p, line) }
+                }
+            }
+        } else {
+            // More tiers or questlines than the rows fit: fill the inner area in order.
+            val inner = (1..4).flatMap { r -> (1..7).map { r * 9 + it } }
+            for ((slot, line) in inner.zip(lines)) {
+                menu.set(slot, questlineButton(player, data, line)) { p, _ -> click(p); openQuestline(p, line) }
+            }
         }
-        for ((slot, line) in lines.take((rows - 1) * 9).withIndex()) {
-            menu.set(slot, questlineButton(player, data, line)) { p, _ -> openQuestline(p, line) }
-        }
-        menu.set(rows * 9 - 5, item(Material.BARRIER, messages.get("book.close").color(NamedTextColor.RED), emptyList())) { p, _ -> p.closeInventory() }
+
+        trackedButton(player, data)?.let { (stack, line) -> menu.set(48, stack) { p, _ -> click(p); openQuestline(p, line) } }
+        menu.set(49, item(Material.BARRIER, messages.get("book.close"), emptyList())) { p, _ -> click(p); p.closeInventory() }
+        menu.set(50, item(Material.KNOWLEDGE_BOOK, messages.get("book.help"), messages.list("book.help-lore")))
         menu.open(player)
+    }
+
+    private fun header(player: Player, data: PlayerQuests): ItemStack {
+        val all = registry.quests.values
+        val (questsDone, linesDone, active) = synchronized(data) {
+            Triple(
+                all.count { data.isDone(it.id) },
+                registry.questlines.values.count { l -> l.quests.all { data.isDone(it.id) } },
+                data.records.count { it.value.active && it.key in registry.quests },
+            )
+        }
+        val tracked = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] }
+        val lore = listOf(
+            messages.get("book.header-quests", "done" to questsDone, "total" to all.size, "bar" to bar(questsDone, all.size)),
+            messages.get("book.header-lines", "done" to linesDone, "total" to registry.questlines.size),
+            messages.get("book.header-active", "count" to active),
+            if (tracked != null) messages.get("book.header-tracked", "quest" to Text.parsed(tracked.name)) else messages.get("book.header-tracked-none"),
+            Component.empty(),
+            messages.get("book.header-hint"),
+        )
+        return item(Material.PLAYER_HEAD, messages.get("book.header", "player" to player.name), lore).also { stack ->
+            stack.editMeta(SkullMeta::class.java) { it.owningPlayer = player }
+        }
     }
 
     private fun questlineButton(player: Player, data: PlayerQuests, line: Questline): ItemStack {
         val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
-        val lore = mutableListOf<Component>()
-        line.description.forEach { lore += Text.item("<gray>$it") }
-        lore += messages.get("book.questline-progress", "done" to done, "total" to line.quests.size)
+        val finished = done == line.quests.size
         val current = quests.current(data, line)
-        if (current != null) {
+        val lore = mutableListOf<Component>()
+        line.description.forEach { lore += Text.item("<#a1a1aa>$it") }
+        lore += Component.empty()
+        lore += messages.get("book.questline-progress", "done" to done, "total" to line.quests.size, "bar" to bar(done, line.quests.size))
+        if (finished) {
+            lore += messages.get("book.questline-finished")
+        } else if (current != null) {
             lore += Component.empty()
             lore += Text.parsed(current.name)
             lore += status(player, data, current)
@@ -46,33 +99,68 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         }
         lore += Component.empty()
         lore += npcLine(line)
-        return item(line.icon, Text.parsed(line.name), lore)
+        lore += messages.get("book.click-open")
+        val glow = current != null && data.isActive(current.id)
+        return item(line.icon, Text.parsed(line.name), lore, glow)
     }
+
+    private fun trackedButton(player: Player, data: PlayerQuests): Pair<ItemStack, Questline>? {
+        val quest = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] } ?: return null
+        val lore = mutableListOf<Component>()
+        lore += objectiveLines(player, data, quest)
+        lore += Component.empty()
+        lore += messages.get("book.click-open")
+        return item(Material.COMPASS, messages.get("book.tracked", "quest" to Text.parsed(quest.name)), lore, glow = true) to registry.questline(quest)
+    }
+
+    // ------------------------------------------------------------------ questline page
 
     fun openQuestline(player: Player, line: Questline) {
         val data = plugin.store.get(player.uniqueId)
-        val rows = ((line.quests.size + 8) / 9 + 1).coerceIn(2, 6)
-        val menu = Menu(rows, Text.plain(messages.get("book.questline-title", "questline" to Text.parsed(line.name))))
-        for ((slot, quest) in line.quests.take((rows - 1) * 9).withIndex()) {
-            val active = data.isActive(quest.id)
-            menu.set(slot, questButton(player, data, quest)) { p, _ ->
-                if (!active) return@set
-                val tracked = synchronized(data) { data.tracked } == quest.id
-                quests.track(p, if (tracked) null else quest)
-                p.sendMessage(messages.get(if (tracked) "tracking.stopped" else "tracking.started", "quest" to Text.parsed(quest.name)))
-                openQuestline(p, line)
+        val menu = Menu(5, messages.get("book.questline-title", "questline" to Text.parsed(line.name)))
+        frame(menu, 5)
+        val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
+        val headerLore = mutableListOf<Component>()
+        line.description.forEach { headerLore += Text.item("<#a1a1aa>$it") }
+        headerLore += messages.get("book.questline-progress", "done" to done, "total" to line.quests.size, "bar" to bar(done, line.quests.size))
+        headerLore += npcLine(line)
+        menu.set(4, item(line.icon, Text.parsed(line.name), headerLore))
+
+        val path = line.quests
+        if (path.size <= 7) {
+            val cols = columns(path.size)
+            for ((i, quest) in path.withIndex()) {
+                val slot = 18 + cols[i]
+                menu.set(slot, questButton(player, data, quest)) { p, _ -> toggleTrack(p, data, line, quest) }
+                // Connectors between spaced quests: green once the quest before is done.
+                if (i > 0) for (gap in (18 + cols[i - 1] + 1) until slot) {
+                    menu.set(gap, pane(if (data.isDone(path[i - 1].id)) Material.LIME_STAINED_GLASS_PANE else Material.GRAY_STAINED_GLASS_PANE))
+                }
             }
+        } else {
+            val inner = (1..3).flatMap { r -> (1..7).map { r * 9 + it } }
+            for ((slot, quest) in inner.zip(path)) menu.set(slot, questButton(player, data, quest)) { p, _ -> toggleTrack(p, data, line, quest) }
         }
-        menu.set((rows - 1) * 9, Menu.back(Text.plain(messages.raw("book.back")))) { p, _ -> open(p) }
+        menu.set(39, item(Material.ARROW, messages.get("book.back"), emptyList())) { p, _ -> click(p); open(p) }
+        menu.set(41, item(Material.BARRIER, messages.get("book.close"), emptyList())) { p, _ -> click(p); p.closeInventory() }
         menu.open(player)
+    }
+
+    private fun toggleTrack(player: Player, data: PlayerQuests, line: Questline, quest: Quest) {
+        if (!data.isActive(quest.id)) return
+        click(player)
+        val tracked = synchronized(data) { data.tracked } == quest.id
+        quests.track(player, if (tracked) null else quest)
+        player.sendMessage(messages.get(if (tracked) "tracking.stopped" else "tracking.started", "quest" to Text.parsed(quest.name)))
+        openQuestline(player, line)
     }
 
     private fun questButton(player: Player, data: PlayerQuests, quest: Quest): ItemStack {
         val state = quests.state(player, data, quest)
-        val lore = mutableListOf(status(player, data, quest))
         val locked = state is QuestState.Locked
+        val lore = mutableListOf(status(player, data, quest))
         if (!locked) {
-            quest.description.forEach { lore += Text.item("<gray>$it") }
+            quest.description.forEach { lore += Text.item("<#a1a1aa>$it") }
             lore += Component.empty()
             lore += messages.get("book.objectives")
             lore += objectiveLines(player, data, quest)
@@ -83,18 +171,17 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
                 rewards.forEach { lore += messages.get("book.reward-line", "reward" to Text.parsed(it)) }
             }
         }
+        val tracked = data.isActive(quest.id) && synchronized(data) { data.tracked } == quest.id
         if (data.isActive(quest.id)) {
-            val tracked = synchronized(data) { data.tracked } == quest.id
             lore += Component.empty()
             lore += messages.get(if (tracked) "book.click-untrack" else "book.click-track")
         }
         val icon = if (locked) Material.GRAY_DYE else quest.icon
-        return item(icon, Text.parsed(quest.name), lore).also { stack ->
-            if (state == QuestState.Ready || (data.isActive(quest.id) && synchronized(data) { data.tracked } == quest.id)) {
-                stack.editMeta { it.setEnchantmentGlintOverride(true) }
-            }
-        }
+        val name = if (locked) Text.parsed(Text.plain(quest.name)).color(TextColor.color(0x71717a)) else Text.parsed(quest.name)
+        return item(icon, name, lore, glow = state == QuestState.Ready || tracked)
     }
+
+    // ------------------------------------------------------------------ pieces
 
     private fun status(player: Player, data: PlayerQuests, quest: Quest): Component = when (val state = quests.state(player, data, quest)) {
         QuestState.Active -> messages.get("book.status-active")
@@ -112,8 +199,8 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         val active = data.isActive(quest.id)
         return quest.objectives.map { o ->
             val progress = if (active) quests.shownProgress(player, data, quest, o) else if (data.isDone(quest.id)) o.amount else 0
-            messages.get(if (progress >= o.amount) "conversation.objective-done" else "conversation.objective",
-                "objective" to Text.parsed(o.label), "progress" to progress, "amount" to o.amount)
+            messages.get(if (progress >= o.amount) "book.objective-done" else "book.objective",
+                "objective" to Text.parsed(o.label), "progress" to progress, "amount" to o.amount, "bar" to bar(progress, o.amount))
         }
     }
 
@@ -123,12 +210,75 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         else messages.get("book.npc", "npc" to Text.parsed(line.npc.name))
     }
 
-    private fun item(material: Material, name: Component, lore: List<Component>): ItemStack =
+    /** `▰▰▰▱▱▱▱▱` in pink (green when full). */
+    private fun bar(done: Int, total: Int): Component {
+        val segments = 8
+        val filled = if (total <= 0) segments else (done.toDouble() / total * segments).toInt().coerceIn(0, segments)
+        val full = total > 0 && done >= total
+        return Component.text("▰".repeat(filled), if (full) Msg.SUCCESS_COLOR else Msg.PINK_COLOR)
+            .append(Component.text("▱".repeat(segments - filled), TextColor.color(0x52525b)))
+    }
+
+    /** Where n items go in a row of 7 inner columns (1-7): spaced out when they fit, centred otherwise. */
+    private fun columns(n: Int): List<Int> = when (n) {
+        1 -> listOf(4)
+        2 -> listOf(3, 5)
+        3 -> listOf(2, 4, 6)
+        4 -> listOf(1, 3, 5, 7)
+        else -> (0 until n).map { 1 + (7 - n) / 2 + it }
+    }
+
+    /**
+     * A questline's difficulty tier: 1 if its first quest needs nothing from other questlines, else one more than
+     * the highest tier it needs a quest from.
+     */
+    private fun tierOf(line: Questline, seen: Set<String> = emptySet()): Int {
+        if (line.id in seen) return 1
+        val needs = line.quests.firstOrNull()?.requires.orEmpty().mapNotNull { registry.quests[it] }.map { registry.questline(it) }
+            .filter { it.id != line.id }
+        return if (needs.isEmpty()) 1 else 1 + needs.maxOf { tierOf(it, seen + line.id) }
+    }
+
+    private fun tierPane(tier: Int): ItemStack {
+        val (material, color) = TIERS.getOrElse(tier - 1) { TIERS.last() }
+        val names = messages.list("book.tier-names")
+        val name = names.getOrNull(tier - 1)?.let { Text.plain(it) } ?: names.lastOrNull()?.let { Text.plain(it) } ?: ""
+        return item(material, messages.get("book.tier", "tier" to tier, "name" to name).colorIfAbsent(color), messages.list("book.tier-lore"))
+    }
+
+    /** Gray glass border with pink corners. */
+    private fun frame(menu: Menu, rows: Int) {
+        val size = rows * 9
+        for (slot in 0 until size) {
+            val r = slot / 9; val c = slot % 9
+            if (r == 0 || r == rows - 1 || c == 0 || c == 8) menu.set(slot, pane(Material.GRAY_STAINED_GLASS_PANE))
+        }
+        for (corner in listOf(0, 8, size - 9, size - 1)) menu.set(corner, pane(Material.PINK_STAINED_GLASS_PANE))
+    }
+
+    private fun pane(material: Material): ItemStack = ItemStack(material).also { item ->
+        item.editMeta { it.isHideTooltip = true }
+    }
+
+    private fun click(player: Player) = quests.play(player, "book-click")
+
+    private fun item(material: Material, name: Component, lore: List<Component>, glow: Boolean = false): ItemStack =
         ItemStack(if (material.isItem && !material.isAir) material else Material.PAPER).also { item ->
             item.editMeta { meta ->
                 meta.displayName(name.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
                 if (lore.isNotEmpty()) meta.lore(lore.map { it.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE) })
                 meta.addItemFlags(*ItemFlag.entries.toTypedArray())
+                if (glow) meta.setEnchantmentGlintOverride(true)
             }
         }
+
+    private companion object {
+        val TIERS = listOf(
+            Material.LIME_STAINED_GLASS_PANE to TextColor.color(0x7ee8a2),
+            Material.YELLOW_STAINED_GLASS_PANE to TextColor.color(0xfde047),
+            Material.ORANGE_STAINED_GLASS_PANE to TextColor.color(0xfb923c),
+            Material.RED_STAINED_GLASS_PANE to TextColor.color(0xff6b81),
+            Material.PURPLE_STAINED_GLASS_PANE to TextColor.color(0xc084fc),
+        )
+    }
 }

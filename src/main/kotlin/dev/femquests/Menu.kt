@@ -17,8 +17,10 @@ import org.bukkit.inventory.ItemStack
  * A chest menu in the FemItems style (dark purple "FemQuests • ..." title, light purple names, gray hints) whose
  * slots carry their own click handlers. A new holder is created every time a menu opens; nothing is cached.
  */
-class Menu(rows: Int, title: String) : InventoryHolder {
-    private val menu: Inventory = Bukkit.createInventory(this, rows * 9, Component.text(title, NamedTextColor.DARK_PURPLE))
+class Menu(rows: Int, title: Component) : InventoryHolder {
+    constructor(rows: Int, title: String) : this(rows, Component.text(title, NamedTextColor.DARK_PURPLE))
+
+    private val menu: Inventory = Bukkit.createInventory(this, rows * 9, title)
     private val actions = mutableMapOf<Int, (Player, ClickType) -> Unit>()
 
     override fun getInventory(): Inventory = menu
