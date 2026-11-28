@@ -27,8 +27,12 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.1.0 | `main` (live) | `fa433dc` | H2 database instead of YAML files (old files migrate automatically), PlaceholderAPI placeholders, reworked boss bar (see Usage). Released as `v1.1.0`. |
 | 1.2.0 | `test-server` | `7243038` | Quest rework and unlock tiers (see "Quest design"), NPC locations taken from the real NPC, `npc spawn all` / `npc list`, objectives listed under offers, locked quests naming what to finish, Glacius removed. |
 | 1.3.0 | `test-server` | `980464f` | "Quest unlocked" notification, one message style for everything. |
+| 1.3.1 | `test-server` | (see git log) | New questline: The Forge (Brom). |
 
 ### Test-server changelog (everything not on `main` yet)
+
+**1.3.1**
+- New questline `forge.yml`: Brom the blacksmith (FancyNpcs name `brom`), tier 2 after `mining_q1`; the last stage also needs `mining_q2`. Apprentice Smith (smelt 32 iron, 16 copper, craft an anvil → Protection II iron chestplate), Journeyman (smelt 16 gold, craft a full iron set and 4 lanterns → Unbreaking shield and iron pieces), Master of the Forge (craft a full diamond set, smelt 4 netherite scrap → netherite upgrade template, 1 netherite ingot, broadcast). Finishing Jade's first quest now unlocks both Experius and Brom.
 
 **1.3.0**
 - Finishing a quest that another NPC's quest `requires` sends *🔓 Quest unlocked » ✧ Apprentice Enchanter · talk to Experius (46, 67, 1)* plus a chime (`sounds.unlock`). Only for quests that just became available; the same NPC's next quest isn't announced (that NPC offers it on the spot).
@@ -63,14 +67,14 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 
 ## Quest design (1.2.0)
 
-- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
+- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`). Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
 - Reward pattern: stage 1 small and useful (emeralds, food, a basic tool), stage 2 a good enchanted tool plus emeralds, stage 3 the enchanted book plus one extra. No more refunds of what was just gathered; enchanted golden apples only on a few finals (1 each).
 - Changes: Timber III adds dark oak and cherry logs. Jade I is 32 coal / 16 copper / 16 iron; II gives a diamond pickaxe and 3 diamonds; III is lighter (96 iron, 12 diamond ore) and its labels say where emeralds and debris are. Replenish II adds melons and pumpkins, III sugar cane. Fishing has three stages now (`fishing`, `fishing2`, `fishing3`: tropical fish, then treasure). Hilda's drops are handed in (`deliver`) as her lines say, and rewards are toned down (shield, enchanted sword, totem). Alchemist needs 6/9/9 potions (one brew makes 3), the last stage splash potions. Experius mostly unchanged, smaller final.
 - Import: amounts are capped at the new numbers; new objectives (Timber III dark oak/cherry, Replenish II/III extras) start at 0 for imported players; Hilda's hand-ins and Glacius aren't imported.
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.3.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.3.1.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
