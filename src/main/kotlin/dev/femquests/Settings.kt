@@ -34,6 +34,7 @@ class Settings(
             "complete" to "ui.toast.challenge_complete",
             "abandon" to "block.note_block.bass",
             "unlock" to "block.amethyst_block.chime",
+            "book-click" to "ui.button.click",
         )
 
         fun load(config: FileConfiguration): Settings {
@@ -74,6 +75,10 @@ class Messages(private val yaml: YamlConfiguration, private val bundled: YamlCon
 
     /** A message with placeholders; see [Text.render] for how values are inserted. */
     fun get(path: String, vararg placeholders: Pair<String, Any?>): Component = Text.render(raw(path), *placeholders)
+
+    /** A list of lines (e.g. item lore), each parsed; falls back to the bundled list. */
+    fun list(path: String): List<Component> =
+        (if (yaml.isList(path)) yaml.getStringList(path) else bundled.getStringList(path)).map { Text.item(it) }
 
     val verbs: Map<String, String> get() = ObjectiveType.entries.associate { it.key to raw("objective-verbs.${it.key}") }
 

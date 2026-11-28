@@ -116,12 +116,42 @@ objective-verbs:
 
 # ------------------------------------------------------------------ quest book (/quests)
 book:
-  title: "Quests"
-  questline-title: "Quests • <questline>"
-  # Questline button lore. <done>, <total>.
-  questline-progress: "<#a1a1aa>Quests done</#a1a1aa> <dark_gray>»</dark_gray> <white><done>/<total></white>"
+  # Window titles.
+  title: "<dark_purple>✦ Quest Book"
+  questline-title: "<dark_purple>✦</dark_purple> <questline>"
+  # The header at the top: the player's head. <player>; <done>, <total>, <bar>; <count>; <quest>.
+  header: "<#ff7eb6><player>'s Quests"
+  header-quests: "<#a1a1aa>Quests finished</#a1a1aa> <dark_gray>»</dark_gray> <bar> <white><done>/<total></white>"
+  header-lines: "<#a1a1aa>Questlines finished</#a1a1aa> <dark_gray>»</dark_gray> <white><done>/<total></white>"
+  header-active: "<#a1a1aa>Active quests</#a1a1aa> <dark_gray>»</dark_gray> <white><count></white>"
+  header-tracked: "<#a1a1aa>Tracking</#a1a1aa> <dark_gray>»</dark_gray> <quest>"
+  header-tracked-none: "<#a1a1aa>Tracking</#a1a1aa> <dark_gray>» nothing</dark_gray>"
+  header-hint: "<dark_gray>Click a questline to see its quests."
+  # The panes at both ends of each row: one row per difficulty tier. <tier>, <name> (from tier-names).
+  tier: "✦ Tier <tier> <dark_gray>·</dark_gray> <white><name></white>"
+  tier-names: ["Beginner", "Skilled", "Veteran", "Master", "Legend"]
+  tier-lore:
+    - "<#a1a1aa>Questlines in this row unlock after"
+    - "<#a1a1aa>a quest from the row above."
+  # Questline buttons. <done>, <total>, <bar> (a progress bar).
+  questline-progress: "<#a1a1aa>Progress</#a1a1aa> <dark_gray>»</dark_gray> <bar> <white><done>/<total></white>"
+  questline-finished: "<gold>★ Every quest finished"
   npc: "<#a1a1aa>Talk to</#a1a1aa> <white><npc></white>"
   npc-location: "<#a1a1aa>Talk to</#a1a1aa> <white><npc></white> <dark_gray>(<location>)</dark_gray>"
+  click-open: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to open"
+  # The tracked quest, bottom left of the main page. <quest>.
+  tracked: "<#ff7eb6>✦</#ff7eb6> <#c084fc>Tracking</#c084fc> <dark_gray>»</dark_gray> <quest>"
+  help: "<#c084fc>How quests work"
+  help-lore:
+    - "<#a1a1aa>Find the NPC and talk to them"
+    - "<#a1a1aa>to get a quest. Do what they ask,"
+    - "<#a1a1aa>then return to them for your reward."
+    - ""
+    - "<#a1a1aa>Harder questlines unlock as you"
+    - "<#a1a1aa>finish easier ones, row by row."
+    - ""
+    - "<#a1a1aa>Click an active quest to track it."
+  # Quest status lines.
   status-active: "<#ff7eb6>✦ In progress"
   status-ready: "<#7ee8a2>✔ Complete <dark_gray>·</dark_gray> <#a1a1aa>turn it in"
   status-done: "<gold>★ Rewards claimed"
@@ -130,15 +160,18 @@ book:
   # <requirement> = the quest to finish first.
   status-locked: "<dark_gray>🔒 Locked</dark_gray> <dark_gray>·</dark_gray> <#a1a1aa>finish <requirement>"
   status-cooldown: "<#a1a1aa>⌛ Available again in <white><time></white>"
+  # Objective lines with a progress bar. <objective>, <progress>, <amount>, <bar>.
+  objective: "<dark_gray>  ▪</dark_gray> <#a1a1aa><objective></#a1a1aa> <bar> <white><progress>/<amount></white>"
+  objective-done: "<#7ee8a2>  ✔</#7ee8a2> <#a1a1aa><objective></#a1a1aa> <bar> <#7ee8a2><progress>/<amount></#7ee8a2>"
   objectives: "<#c084fc>Objectives"
   rewards: "<#c084fc>Rewards"
   reward-line: "<dark_gray>  ▪</dark_gray> <white><reward></white>"
   click-track: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to track this quest"
   click-untrack: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to stop tracking"
   # The book has nothing to show.
-  empty: "No quests yet. Look for NPCs to talk to!"
-  back: "Back"
-  close: "Close"
+  empty: "<#a1a1aa>No quests yet. Look for NPCs to talk to!"
+  back: "<yellow>← Back"
+  close: "<#ff6b81>✖ Close"
 
 # Clicking a quest in the book to track it.
 tracking:

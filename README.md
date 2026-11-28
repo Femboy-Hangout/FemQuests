@@ -4,7 +4,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 ## Install
 
-1. Copy `build/libs/FemQuests-1.4.4.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
+1. Copy `build/libs/FemQuests-1.5.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
 2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the eight questlines plus a disabled `examples.yml` reference.
 3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
 4. NPCs: with FancyNpcs installed, each quest file's `npc.fancynpcs` (the NPC's id or name) links it, and the ported files already carry your NPC ids. Without FancyNpcs, use `/femquests npc bind <questline>` while looking at any entity, or `/femquests npc spawn <questline>`.
@@ -20,7 +20,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 | Command | What it does |
 | --- | --- |
-| `/quests` (also `/journal`, `/questbook`) | The quest book. One button per questline (progress, current quest and its objectives, where the NPC is), then a page per questline. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
+| `/quests` (also `/journal`, `/questbook`) | The quest book: a framed page with your totals at the top and one row per difficulty tier, each questline showing a progress bar, its current quest and where the NPC is; then a page per questline with its quests as a path. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
 | `/femquests` | Help, version, counts, FancyNpcs status, any quest file problems. |
 | `/femquests list` | Every questline, its quests and how its NPC is linked; file problems in red. |
 | `/femquests info <player>` | A player's active quests (with progress) and finished ones. Works for offline players. |
