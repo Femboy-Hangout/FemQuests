@@ -32,10 +32,15 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.4.1 | `test-server` | `99c5da9` | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
 | 1.4.2 | `test-server` | `3f7bf2e` | Fixes found by the full playthrough test of the new questlines. |
 | 1.4.3 | `test-server` | `d8de5c5` | Reward rebalance across all questlines; potion rewards (see "Current rewards"). |
+| 1.4.4 | `test-server` | (see git log) | New questline: The Pillager Threat (Captain Thorne). |
 
 ### Test-server changelog (everything not on `main` yet)
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
+
+**1.4.4**
+- `pillager.yml`: Captain Thorne (FancyNpcs name `thorne`), tier 3 after `ls2`. Scouting the Outpost (12 pillagers, pick up 2 pillager crossbows), The Raid (2 ravagers, 4 vindicators, 2 witches, 8 pillagers), The Evoker (an evoker, 3 vexes, pick up its totem). The pickups only count mob drops, so a crafted crossbow or Hilda's totem doesn't count (an ominous banner can't be told apart from a crafted white banner, so it isn't asked for).
+- Live-tested on Paper 26.3-230 and Folia 26.3-28 (7/7 each): locked before `ls2`, all three stages played through, a player-dropped crossbow not counting, rewards received.
 
 **1.4.3** (reward rebalance)
 - Every questline follows one reward pattern. Stage 1: plain (unenchanted) gear or basics, 2 emeralds, 3 XP levels. Stage 2: one lightly enchanted item (one low enchant, e.g. Efficiency I, Protection I, Multishot), a consumable, 3 emeralds, 5 XP levels. Stage 3: the enchanted book or a signature item, 4-5 emeralds, 8 XP levels (tiers 1-2) or 10-12 (tiers 3-4). The Merchant pays slightly more emeralds (3/4/6). Kyle's Lifesteal is unchanged.
@@ -96,7 +101,7 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 
 ## Quest design (1.2.0)
 
-- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`); The Merchant (Silas) needs `replenish1`. Tier 3 also has the Nether Trader (Zuri), after `mining_q2`. Tier 4: The Void (Seraph), after `nether3`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
+- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`); The Merchant (Silas) needs `replenish1`. Tier 3 also has the Nether Trader (Zuri), after `mining_q2`, and The Pillager Threat (Captain Thorne), after `ls2`. Tier 4: The Void (Seraph), after `nether3`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
 - Reward pattern (since 1.4.3, see "Current rewards"): stage 1 plain gear or basics, stage 2 one lightly enchanted item, stage 3 the enchanted book or a signature item; small emerald amounts and XP levels on every stage. No refunds of what was just gathered.
 - Changes: Timber III adds dark oak and cherry logs. Jade I is 32 coal / 16 copper / 16 iron; II gives a diamond pickaxe and 3 diamonds; III is lighter (96 iron, 12 diamond ore) and its labels say where emeralds and debris are. Replenish II adds melons and pumpkins, III sugar cane. Fishing has three stages now (`fishing`, `fishing2`, `fishing3`: tropical fish, then treasure). Hilda's drops are handed in (`deliver`) as her lines say, and rewards are toned down (shield, enchanted sword, totem). Alchemist needs 6/9/9 potions (one brew makes 3), the last stage splash potions. Experius mostly unchanged, smaller final.
 - Import: amounts are capped at the new numbers; new objectives (Timber III dark oak/cherry, Replenish II/III extras) start at 0 for imported players; Hilda's hand-ins and Glacius aren't imported.
@@ -125,12 +130,13 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 | Experius | 6 bookshelves, 16 lapis, 2 em, 5 XP | Iron pickaxe (Eff II), 24 lapis, 3 em, 8 XP | Experience Siphon book, 2 golden apples, 5 em, 12 XP |
 | Arcane Brewer | 16 nether wart, 2 blaze rods, 2 em, 3 XP | 2 ghast tears, 16 glowstone, 16 redstone, 3 em, 5 XP | 3 Healing II, 2 long Fire Resistance, 4 dragon's breath, 5 em, 10 XP |
 | Zuri | Gold helmet, 2 Fire Resistance potions, 2 em, 3 XP | Crossbow (Multishot), 8 golden carrots, 3 em, 5 XP | Pigstep disc, piglin head, 5 em, 10 XP |
+| Captain Thorne | Crossbow, 32 arrows, 2 em, 5 XP | Shield (Unb I), 8 golden carrots, 3 em, 8 XP | *Thorne's Banner*, Vex armor trim, 2 golden apples, 5 em, 10 XP |
 | Seraph | 3 Slow Falling potions, 8 ender pearls, 2 em, 5 XP | Diamond boots (Feather Falling III), ender chest, 3 em, 8 XP | Shulker box, 1 enchanted golden apple, 5 em, 12 XP |
 | Kyle | Lifesteal book, 10 XP (one quest, unchanged) | | |
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.3.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.4.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
