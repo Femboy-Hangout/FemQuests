@@ -50,7 +50,7 @@ class FemQuestsExpansion(private val plugin: FemQuestsPlugin) : PlaceholderExpan
             "tracked_questline", "tracked_questline_plain" ->
                 return name(tracked?.let { registry.questline(it).name }, key.endsWith("_plain"))
             "tracked_npc", "tracked_npc_plain" -> return name(tracked?.let { registry.questline(it).npc.name }, key.endsWith("_plain"))
-            "tracked_npc_location" -> return tracked?.let { registry.questline(it).npc.location } ?: ""
+            "tracked_npc_location" -> return tracked?.let { plugin.npcs.locationText(registry.questline(it)) } ?: ""
             "tracked_ready" -> return (tracked != null && quests.objectivesDone(data, tracked)).toString()
             "tracked_objectives" -> {
                 val t = tracked ?: return ""

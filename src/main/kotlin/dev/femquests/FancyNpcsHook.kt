@@ -1,7 +1,9 @@
 package dev.femquests
 
+import de.oliver.fancynpcs.api.FancyNpcsPlugin
 import de.oliver.fancynpcs.api.actions.ActionTrigger
 import de.oliver.fancynpcs.api.events.NpcInteractEvent
+import org.bukkit.Location
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -19,4 +21,10 @@ class FancyNpcsHook(private val plugin: FemQuestsPlugin) : Listener {
         val line = plugin.registry.forFancyNpc(data.id, data.name)
         plugin.npcs.interact(event.player, line, setOfNotNull(data.id, data.name, line?.id))
     }
+
+    /** Where the FancyNpcs NPC with this id (or name) stands, or null if there's no such NPC. */
+    fun locate(idOrName: String): Location? = runCatching {
+        val manager = FancyNpcsPlugin.get().npcManager
+        (manager.getNpcById(idOrName) ?: manager.getNpc(idOrName))?.data?.location
+    }.getOrNull()
 }

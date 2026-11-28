@@ -1,10 +1,9 @@
 # Hilda: three combat quests; the last one gives the Last Stand enchanted book.
-# Ported from the BetonQuest package "laststand". "pickup" objectives count items picked up from the ground,
-# except items a player dropped (so they can't be dropped and picked up again). Use type: deliver instead if
-# players should hand the items over at Hilda.
+# Tier 2: unlocks after Farmer Joe's first quest (The First Harvest). Drops are handed to Hilda (deliver).
 
 name: "<red>⚔ Last Stand"
 icon: IRON_SWORD
+order: 21
 description:
   - "Fight back the monsters for Hilda."
 
@@ -16,46 +15,52 @@ npc:
 dialogue:
   finished: "You've done it! The Last Stand is over. Thank you for everything!"
   decline: "Not right now."
+  missing-items: "Good fighting, but where are my supplies? Bring them to me."
+  locked: "I can't send you out hungry. Help Farmer Joe with his harvest first. (Finish <requirement>.)"
 
 quests:
   ls1:
     name: "<red>⚔ The First Threat"
-    description: ["Zombies, skeletons and creepers."]
+    description: ["Zombies, skeletons and creepers, and their rotten flesh."]
     icon: ROTTEN_FLESH
+    requires: [replenish1]
     dialogue:
-      offer: "The threats surrounding us are growing stronger. I need someone willing to fight back. Kill 10 Zombies, 5 Skeletons and 2 Creepers. Bring me 16 Rotten Flesh too, and I'll reward you."
+      offer: "The threats around us are growing stronger. I need someone willing to fight back, and bring me proof."
       accept: "I'll fight."
-      accepted: "Good! Your first challenge begins now. Return when you've finished!"
+      accepted: "Good! Your first challenge begins now. Bring the rotten flesh back to me."
       declined: "I understand. Come back if you change your mind."
       progress: "Still fighting out there?"
-      complete: "Excellent work! You've handled the first wave. Here's your reward. But I might have another challenge for you..."
+      complete: "Excellent work! You've handled the first wave. Take this shield. I might have another challenge for you..."
     objectives:
-      zombies: { type: kill, entities: [ZOMBIE], amount: 10, label: "Zombies" }
-      skeletons: { type: kill, entities: [SKELETON], amount: 5, label: "Skeletons" }
+      zombies: { type: kill, entities: [ZOMBIE, HUSK, ZOMBIE_VILLAGER], amount: 10, label: "Zombies" }
+      skeletons: { type: kill, entities: [SKELETON, STRAY], amount: 5, label: "Skeletons" }
       creepers: { type: kill, entities: [CREEPER], amount: 2, label: "Creepers" }
-      rotten: { type: pickup, items: [ROTTEN_FLESH], amount: 16, label: "Rotten Flesh" }
+      rotten: { type: deliver, items: [ROTTEN_FLESH], amount: 16, label: "Rotten Flesh (bring)" }
     rewards:
-      items: ["COOKED_BEEF 16", "GOLDEN_APPLE 8"]
+      items: ["SHIELD 1", "COOKED_BEEF 12", "EMERALD 4"]
 
   ls2:
     name: "<red>⚔ Rising Danger"
-    description: ["More monsters, plus bones and gunpowder."]
+    description: ["More monsters, plus bones and gunpowder for Hilda."]
     icon: BONE
     dialogue:
-      offer: "You've handled the first challenge. Now things get more dangerous. Kill 20 Zombies, 10 Skeletons and 5 Creepers. Bring me 16 Bones and 8 Gunpowder as well. Think you can handle it?"
+      offer: "You've handled the first challenge. Now things get more dangerous. More monsters, and I need bones and gunpowder for the defences."
       accept: "Bring it on."
       accepted: "That's what I wanted to hear! Stay alert out there."
       declined: "Take your time. I'll be here when you're ready."
       progress: "Keep fighting! You're making good progress."
-      complete: "Well fought! You're becoming a real force to be reckoned with. But the greatest challenge is still ahead."
+      complete: "Well fought! Take this blade. But the greatest challenge is still ahead."
     objectives:
-      zombies: { type: kill, entities: [ZOMBIE], amount: 20, label: "Zombies" }
-      skeletons: { type: kill, entities: [SKELETON], amount: 10, label: "Skeletons" }
+      zombies: { type: kill, entities: [ZOMBIE, HUSK, ZOMBIE_VILLAGER], amount: 20, label: "Zombies" }
+      skeletons: { type: kill, entities: [SKELETON, STRAY], amount: 10, label: "Skeletons" }
       creepers: { type: kill, entities: [CREEPER], amount: 5, label: "Creepers" }
-      bones: { type: pickup, items: [BONE], amount: 16, label: "Bones" }
-      gunpowder: { type: pickup, items: [GUNPOWDER], amount: 8, label: "Gunpowder" }
+      bones: { type: deliver, items: [BONE], amount: 16, label: "Bones (bring)" }
+      gunpowder: { type: deliver, items: [GUNPOWDER], amount: 8, label: "Gunpowder (bring)" }
     rewards:
-      items: ["GOLDEN_APPLE 16", "ENCHANTED_GOLDEN_APPLE 2"]
+      items:
+        - { material: IRON_SWORD, enchantments: { sharpness: 2, unbreaking: 1 } }
+        - "GOLDEN_APPLE 4"
+        - "EMERALD 6"
 
   ls3:
     name: "<red><bold>⚔ The Last Stand</bold>"
@@ -63,18 +68,18 @@ quests:
     icon: BLAZE_ROD
     broadcast: true
     dialogue:
-      offer: "This is your final test. Travel into the Nether and defeat its creatures. Bring me 8 Blaze Rods. You'll need to kill 16 Blazes, 12 Wither Skeletons and 16 Magma Cubes. Complete this, and I'll give you my greatest reward."
+      offer: "This is your final test. Travel into the Nether, defeat its creatures, and bring me blaze rods. Complete this, and I'll give you my greatest reward."
       accept: "To the Nether."
-      accepted: "The Nether awaits. Be careful out there. Not everyone makes it back."
+      accepted: "Blazes and wither skeletons guard the Nether fortresses. Be careful out there. Not everyone makes it back."
       declined: "I understand. The Nether isn't going anywhere."
       progress: "The Nether is dangerous, but you're almost there!"
-      complete: "You survived the Nether and completed the ultimate challenge! Take this enchanted book and a Totem of Undying, you've more than proven yourself!"
+      complete: "You survived the Nether! Take this enchanted book and a Totem of Undying. You've more than proven yourself!"
     objectives:
       blazes: { type: kill, entities: [BLAZE], amount: 16, label: "Blazes" }
       wither: { type: kill, entities: [WITHER_SKELETON], amount: 12, label: "Wither Skeletons" }
       magma: { type: kill, entities: [MAGMA_CUBE], amount: 16, label: "Magma Cubes" }
-      rods: { type: pickup, items: [BLAZE_ROD], amount: 8, label: "Blaze Rods" }
+      rods: { type: deliver, items: [BLAZE_ROD], amount: 8, label: "Blaze Rods (bring)" }
     rewards:
       display: ["<light_purple>Last Stand enchanted book"]
       commands: ["femenchants give <player> femenchants:last_stand 1"]
-      items: ["TOTEM_OF_UNDYING 1", "DIAMOND 16", "ENCHANTED_GOLDEN_APPLE 4", "NETHERITE_INGOT 1"]
+      items: ["TOTEM_OF_UNDYING 1", "GOLDEN_APPLE 4"]

@@ -12,6 +12,8 @@ conversation:
   # Objective lines shown under the NPC when you check in. <objective>, <progress>, <amount>.
   objective: "<dark_gray>  ▪</dark_gray> <gray><objective>:</gray> <white><progress>/<amount></white>"
   objective-done: "<green>  ✔</green> <gray><objective>:</gray> <green><progress>/<amount></green>"
+  # What a quest asks for, listed under its offer. <objective>, <amount>.
+  offer-objective: "<dark_gray>  ▪</dark_gray> <gray><objective></gray> <white>×<amount></white>"
   # Rewards line under a quest offer. <rewards> is the list joined with ", ".
   rewards: "<dark_gray>  🎁</dark_gray> <gray>Rewards: <white><rewards></white></gray>"
   # Chat-style answer buttons (conversation.style: chat in config.yml). <text> = the answer.
@@ -21,6 +23,9 @@ conversation:
   # Dialog-style window (conversation.style: dialog). <npc> = the NPC's name.
   dialog-title: "<yellow><npc></yellow>"
   dialog-close: "Goodbye"
+  # How a quest from another NPC is named when it's needed first (the <requirement> in dialogue.locked and
+  # book.status-locked). <quest>, <npc>.
+  requirement: "<quest> <gray>for</gray> <white><npc></white>"
   # Clicking an old answer after the conversation moved on.
   expired: "<gray>That conversation is over. Talk to the NPC again."
 
@@ -44,7 +49,7 @@ dialogue:
   complete: "Excellent work! Here's your reward."
   finished: "Thanks again for all your help!"
   # The next quest needs another quest or a permission first. <requirement> = what's missing.
-  locked: "I don't have anything for you yet. Come back after <requirement>."
+  locked: "I don't have anything for you yet. Come back once you've finished <requirement>."
   # A repeatable quest is on cooldown. <time> = time left.
   cooldown: "Come back in <time> and I'll have more work for you."
 
@@ -109,7 +114,8 @@ book:
   status-done: "<green>✔ Completed"
   status-done-repeatable: "<green>✔ Completed <white><count>×</white> <gray>· repeatable"
   status-available: "<aqua>● Available"
-  status-locked: "<dark_gray>🔒 Locked"
+  # <requirement> = the quest to finish first.
+  status-locked: "<dark_gray>🔒 Locked <gray>· finish <requirement>"
   status-cooldown: "<gray>⌛ Available again in <white><time></white>"
   objectives: "<gray>Objectives:"
   rewards: "<gray>Rewards:"

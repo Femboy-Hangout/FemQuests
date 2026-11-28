@@ -30,7 +30,7 @@ class BetonQuestImportTest {
     )
 
     private val registry = QuestRegistry(mapOf("line" to Questline(
-        "line", "Line", Material.PAPER, emptyList(), NpcSpec("Jack", null, null), emptyMap(),
+        "line", 100, "Line", Material.PAPER, emptyList(), NpcSpec("Jack", null, null), emptyMap(),
         listOf(
             quest("q1", 0, objective("oak", 40)),
             quest("q2", 1, objective("oak", 48), objective("birch", 28)),

@@ -100,7 +100,7 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         QuestState.Active -> messages.get("book.status-active")
         QuestState.Ready -> messages.get("book.status-ready")
         QuestState.Available -> messages.get("book.status-available")
-        is QuestState.Locked -> messages.get("book.status-locked")
+        is QuestState.Locked -> messages.get("book.status-locked", "requirement" to state.requirement)
         is QuestState.Cooldown -> messages.get("book.status-cooldown", "time" to Text.duration(state.secondsLeft))
         QuestState.Done -> {
             val count = synchronized(data) { data.records[quest.id]?.completions ?: 1 }
@@ -117,9 +117,11 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         }
     }
 
-    private fun npcLine(line: Questline): Component = if (line.npc.location != null)
-        messages.get("book.npc-location", "npc" to Text.parsed(line.npc.name), "location" to line.npc.location)
-    else messages.get("book.npc", "npc" to Text.parsed(line.npc.name))
+    private fun npcLine(line: Questline): Component {
+        val location = plugin.npcs.locationText(line)
+        return if (location != null) messages.get("book.npc-location", "npc" to Text.parsed(line.npc.name), "location" to location)
+        else messages.get("book.npc", "npc" to Text.parsed(line.npc.name))
+    }
 
     private fun item(material: Material, name: Component, lore: List<Component>): ItemStack =
         ItemStack(if (material.isItem && !material.isAir) material else Material.PAPER).also { item ->

@@ -7,6 +7,8 @@
 # Per questline the furthest quest a player reached decides: earlier quests count as finished, that quest is
 # finished if it has a done tag, otherwise it's active with its progress. Players who already have FemQuests
 # progress are skipped unless you run the import with "overwrite". Run "dry-run" first to see the numbers.
+# Hilda's item hand-ins (rotten flesh, bones, gunpowder, blaze rods) aren't mapped: they're handed over at the
+# NPC now, so there's no progress to copy. Glacius (frostbite) was removed, so its progress isn't imported.
 
 # Relative to the server folder.
 database: plugins/BetonQuest/database.db
@@ -107,7 +109,6 @@ quests:
       zombies: { objective: laststand>ls1_zombies, done-tag: laststand>ls1_zombies_complete }
       skeletons: { objective: laststand>ls1_skeletons, done-tag: laststand>ls1_skeletons_complete }
       creepers: { objective: laststand>ls1_creepers, done-tag: laststand>ls1_creepers_complete }
-      rotten: { objective: laststand>ls1_rotten, done-tag: laststand>ls1_rotten_complete }
   ls2:
     started: laststand>ls2_started
     done: laststand>ls2_done
@@ -115,8 +116,6 @@ quests:
       zombies: { objective: laststand>ls2_zombies, done-tag: laststand>ls2_zombies_complete }
       skeletons: { objective: laststand>ls2_skeletons, done-tag: laststand>ls2_skeletons_complete }
       creepers: { objective: laststand>ls2_creepers, done-tag: laststand>ls2_creepers_complete }
-      bones: { objective: laststand>ls2_bones, done-tag: laststand>ls2_bones_complete }
-      gunpowder: { objective: laststand>ls2_gunpowder, done-tag: laststand>ls2_gunpowder_complete }
   ls3:
     started: laststand>ls3_started
     done: laststand>ls3_done
@@ -124,7 +123,6 @@ quests:
       blazes: { objective: laststand>ls3_blazes, done-tag: laststand>ls3_blazes_complete }
       wither: { objective: laststand>ls3_wither_skeletons, done-tag: laststand>ls3_wither_complete }
       magma: { objective: laststand>ls3_magma, done-tag: laststand>ls3_magma_complete }
-      rods: { objective: laststand>ls3_rods, done-tag: laststand>ls3_rods_complete }
 
   # ---------------------------------------------------------------- alchemist
   alchemist1:
@@ -174,28 +172,6 @@ quests:
       axes: { objective: experiencesiphon>siphon3_axes, done-tag: experiencesiphon>siphon3_axes_complete }
       swords: { objective: experiencesiphon>siphon3_swords, done-tag: experiencesiphon>siphon3_swords_complete }
       pickaxes: { objective: experiencesiphon>siphon3_pickaxes, done-tag: experiencesiphon>siphon3_pickaxes_complete }
-
-  # ---------------------------------------------------------------- frostbite
-  frostbite1:
-    started: frostbite>frostbite1_started
-    done: frostbite>frostbite1_done
-    objectives:
-      snow: { objective: frostbite>frostbite1_snow, done-tag: frostbite>frostbite1_snow_complete }
-      ice: { objective: frostbite>frostbite1_ice, done-tag: frostbite>frostbite1_ice_complete }
-  frostbite2:
-    started: frostbite>frostbite2_started
-    done: frostbite>frostbite2_done
-    objectives:
-      packed_ice: { objective: frostbite>frostbite2_packed_ice, done-tag: frostbite>frostbite2_packed_ice_complete }
-      snow_craft: { objective: frostbite>frostbite2_snow_craft, done-tag: frostbite>frostbite2_snow_craft_complete }
-      packed_craft: { objective: frostbite>frostbite2_packed_craft, done-tag: frostbite>frostbite2_packed_craft_complete }
-  frostbite3:
-    started: frostbite>frostbite3_started
-    done: frostbite>frostbite_done
-    objectives:
-      packed_ice: { objective: frostbite>frostbite3_packed_ice, done-tag: frostbite>frostbite3_packed_ice_complete }
-      blue_ice: { objective: frostbite>frostbite3_blue_ice, done-tag: frostbite>frostbite3_blue_ice_complete }
-      blue_craft: { objective: frostbite>frostbite3_blue_craft, done-tag: frostbite>frostbite3_blue_craft_complete }
 
   # ---------------------------------------------------------------- lifesteal
   lifesteal:
