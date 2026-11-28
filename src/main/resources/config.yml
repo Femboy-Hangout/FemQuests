@@ -50,3 +50,5 @@ sounds:
   ready: "entity.player.levelup"
   complete: "ui.toast.challenge_complete"
   abandon: "block.note_block.bass"
+  # Finishing a quest unlocked another NPC's quest.
+  unlock: "block.amethyst_block.chime"

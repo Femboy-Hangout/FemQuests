@@ -46,7 +46,7 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.2.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.3.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
