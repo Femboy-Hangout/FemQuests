@@ -30,9 +30,16 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.3.1 | `test-server` | `0bf5a25` | New questline: The Forge (Brom). |
 | 1.4.0 | `test-server` | `f5752d3` | New objectives `biome` and `trade`; questlines Nether Trader (Zuri) and The Merchant (Silas). |
 | 1.4.1 | `test-server` | `99c5da9` | The Void (Seraph, the End); no server announcements; Zuri's first stage shorter. |
-| 1.4.2 | `test-server` | (see git log) | Fixes found by the full playthrough test of the new questlines. |
+| 1.4.2 | `test-server` | `3f7bf2e` | Fixes found by the full playthrough test of the new questlines. |
+| 1.4.3 | `test-server` | (see git log) | Reward rebalance across all questlines; potion rewards. |
 
 ### Test-server changelog (everything not on `main` yet)
+
+**1.4.3** (reward rebalance)
+- Every questline follows one reward pattern. Stage 1: plain (unenchanted) gear or basics, 2 emeralds, 3 XP levels. Stage 2: one lightly enchanted item (one low enchant, e.g. Efficiency I, Protection I, Multishot), a consumable, 3 emeralds, 5 XP levels. Stage 3: the enchanted book or a signature item, 4-5 emeralds, 8 XP levels (tiers 1-2) or 10-12 (tiers 3-4). The Merchant pays slightly more emeralds (3/4/6). Kyle's Lifesteal is unchanged.
+- Removed: diamonds as rewards, enchanted golden apples except The Void's finale, the netherite upgrade template and ingot (Brom now gives rib and snout armor trim templates), netherite scrap (Zuri now gives the Pigstep disc), multi-piece enchanted armor sets.
+- Item rewards can be potions: `{ material: POTION, potion: long_fire_resistance, amount: 2 }` (also splash/lingering potions and tipped arrows).
+- NPC lines that named a reward were updated to match.
 
 **1.4.2** (fixes from a full playthrough test)
 - Visit and biome objectives also count after `/tp`, `/home` or a portal, and while standing still: checked on teleport/world change and every 2 seconds for online players (Folia doesn't report every teleport).
@@ -94,7 +101,7 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.2.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.4.3.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.

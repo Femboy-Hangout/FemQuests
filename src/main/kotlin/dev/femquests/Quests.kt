@@ -12,6 +12,8 @@ import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.EntityType
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.PotionMeta
+import org.bukkit.potion.PotionType
 import java.io.File
 
 /** What a player has to do for one objective. Each type is counted by one listener in [Objectives]. */
@@ -82,17 +84,25 @@ class ItemReward(
     val name: String?,
     val lore: List<String>,
     val enchantments: Map<Enchantment, Int>,
+    /** For potions, splash/lingering potions and tipped arrows: the potion type (`long_fire_resistance`). */
+    val potion: PotionType? = null,
 ) {
     fun create(): ItemStack = ItemStack(material, amount).also { item ->
-        if (name != null || lore.isNotEmpty() || enchantments.isNotEmpty()) item.editMeta { meta ->
+        if (name != null || lore.isNotEmpty() || enchantments.isNotEmpty() || potion != null) item.editMeta { meta ->
             name?.let { meta.displayName(Text.item(it)) }
             if (lore.isNotEmpty()) meta.lore(lore.map { Text.item(it) })
             enchantments.forEach { (enchantment, level) -> meta.addEnchant(enchantment, level, true) }
+            if (potion != null && meta is PotionMeta) meta.basePotionType = potion
         }
     }
 
-    /** `16× Emerald` or the custom name. */
-    fun describe(): String = "${amount}× ${name?.let(Text::plain) ?: Text.pretty(material.name)}"
+    /** `16× Emerald`, `2× Fire Resistance Potion`, or the custom name. */
+    fun describe(): String {
+        val what = name?.let(Text::plain)
+            ?: potion?.let { "${Text.pretty(it.key.key.removePrefix("long_").removePrefix("strong_"))} ${Text.pretty(material.name)}" }
+            ?: Text.pretty(material.name)
+        return "${amount}× $what"
+    }
 }
 
 class Rewards(
@@ -396,12 +406,18 @@ object QuestLoader {
                     if (enchantment == null) { errors += "$where: unknown enchantment '$key'"; null }
                     else enchantment to (level?.toString()?.toIntOrNull() ?: 1)
                 }.toMap()
+                val potion = entry["potion"]?.toString()?.let { name ->
+                    val key = NamespacedKey.fromString(name.lowercase())
+                    (key?.let { RegistryAccess.registryAccess().getRegistry(RegistryKey.POTION).get(it) })
+                        .also { if (it == null) errors += "$where: unknown potion '$name'" }
+                }
                 return ItemReward(
                     material = material,
                     amount = (entry["amount"]?.toString()?.toIntOrNull() ?: 1).coerceAtLeast(1),
                     name = entry["name"]?.toString(),
                     lore = (entry["lore"] as? List<*>).orEmpty().map { it.toString() },
                     enchantments = enchantments,
+                    potion = potion,
                 )
             }
             else -> { errors += "$where: '$entry' is not an item"; return null }

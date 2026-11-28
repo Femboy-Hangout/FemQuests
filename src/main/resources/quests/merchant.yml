@@ -37,7 +37,8 @@ quests:
       farmer: { type: trade, professions: [farmer], amount: 3, label: "Trades with a Farmer" }
       any: { type: trade, amount: 5, label: "Trades with any villager" }
     rewards:
-      items: ["EMERALD 6", "GOLDEN_CARROT 8"]
+      items: ["GOLDEN_CARROT 4", "EMERALD 3"]
+      xp-levels: 3
 
   merchant2:
     name: "<green>⚖ Trade Routes"
@@ -57,7 +58,8 @@ quests:
       librarian: { type: trade, professions: [librarian], amount: 3, label: "Trades with a Librarian" }
       cleric: { type: trade, professions: [cleric], amount: 2, label: "Trades with a Cleric" }
     rewards:
-      items: ["SPYGLASS 1", "COMPASS 1", "EMERALD 10"]
+      items: ["SPYGLASS 1", "COMPASS 1", "EMERALD 4"]
+      xp-levels: 5
 
   merchant3:
     name: "<green><bold>⚖ Master Merchant</bold>"
@@ -74,4 +76,5 @@ quests:
       wandering: { type: trade, entities: [WANDERING_TRADER], amount: 3, label: "Trades with a Wandering Trader" }
       any: { type: trade, amount: 20, label: "Trades with anyone" }
     rewards:
-      items: ["BELL 1", "EMERALD 16", "GOLDEN_APPLE 2"]
+      items: ["BELL 1", "GOLDEN_APPLE 2", "EMERALD 6"]
+      xp-levels: 8

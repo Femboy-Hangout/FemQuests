@@ -32,16 +32,17 @@ quests:
       accept: "I'll find the way."
       accepted: "Endermen roam everywhere at night, but they're thickest in the warped forests of the Nether. Throw the eyes and follow them."
       progress: "Have the endermen been kind to you?"
-      complete: "You have the eyes! Take these boots. The fall into the Void is a long one."
+      complete: "You have the eyes! Take these potions. The fall into the Void is a long one."
     objectives:
       endermen: { type: kill, entities: [ENDERMAN], amount: 16, label: "Endermen" }
       eyes: { type: craft, items: [ENDER_EYE], amount: 12, label: "Eyes of Ender crafted" }
       pearls: { type: deliver, items: [ENDER_PEARL], amount: 8, label: "Ender Pearls (bring)" }
     rewards:
       items:
-        - { material: DIAMOND_BOOTS, enchantments: { feather_falling: 4, unbreaking: 2 } }
-        - "ENDER_PEARL 16"
-        - "EMERALD 6"
+        - { material: POTION, potion: slow_falling, amount: 3 }
+        - "ENDER_PEARL 8"
+        - "EMERALD 2"
+      xp-levels: 5
 
   end2:
     name: "<dark_purple>🌌 The Outer Islands"
@@ -52,13 +53,17 @@ quests:
       accept: "I'll go to the outer islands."
       accepted: "Throw an ender pearl into the gateway portal to pass through. Chorus trees grow all over the islands; break them and gather the fruit."
       progress: "The Void stretches on. Here's what's left."
-      complete: "You stood on the outer islands! Here, an ender chest: your things are safe in it wherever you go."
+      complete: "You stood on the outer islands! Take these boots for the drops, and an ender chest: your things are safe in it wherever you go."
     objectives:
       highlands: { type: biome, biomes: [end_highlands], label: "Visit the End Highlands" }
       chorus: { type: pickup, items: [CHORUS_FRUIT], amount: 16, label: "Chorus Fruit" }
       popped: { type: smelt, items: [POPPED_CHORUS_FRUIT], amount: 8, label: "Popped Chorus Fruit smelted" }
     rewards:
-      items: ["ENDER_CHEST 1", "EMERALD 10"]
+      items:
+        - { material: DIAMOND_BOOTS, enchantments: { feather_falling: 3 } }
+        - "ENDER_CHEST 1"
+        - "EMERALD 3"
+      xp-levels: 8
 
   end3:
     name: "<dark_purple><bold>🌌 The End City</bold></dark_purple>"
@@ -75,4 +80,5 @@ quests:
       shells: { type: deliver, items: [SHULKER_SHELL], amount: 2, label: "Shulker Shells (bring)" }
       purpur: { type: break, blocks: [PURPUR_BLOCK, PURPUR_PILLAR], amount: 16, label: "End City Purpur" }
     rewards:
-      items: ["SHULKER_BOX 1", "ENCHANTED_GOLDEN_APPLE 1", "EMERALD 12"]
+      items: ["SHULKER_BOX 1", "ENCHANTED_GOLDEN_APPLE 1", "EMERALD 5"]
+      xp-levels: 12
