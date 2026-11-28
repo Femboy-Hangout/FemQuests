@@ -111,6 +111,8 @@ objective-verbs:
   consume: "Eat"
   breed: "Breed"
   tame: "Tame"
+  trade: "Trade with"
+  biome: "Visit"
 
 # ------------------------------------------------------------------ quest book (/quests)
 book:

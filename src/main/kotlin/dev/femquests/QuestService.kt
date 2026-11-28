@@ -279,12 +279,16 @@ class QuestService(private val plugin: FemQuestsPlugin) {
 
     /** Visit objectives the player already stands at (after accepting, or moving one block). */
     fun checkVisits(player: Player) {
-        if (ObjectiveType.VISIT !in registry.usesType) return
+        val types = registry.usesType
         val location = player.location
-        progress(player, ObjectiveType.VISIT) { it.location?.isNear(location, it.radius) == true }
+        if (ObjectiveType.VISIT in types) progress(player, ObjectiveType.VISIT) { it.location?.isNear(location, it.radius) == true }
+        if (ObjectiveType.BIOME in types) {
+            val biome = location.block.biome.key().asString()
+            progress(player, ObjectiveType.BIOME) { biome in it.biomes }
+        }
     }
 
-    private val ObjectiveType.countsItems get() = this !in setOf(ObjectiveType.TALK, ObjectiveType.VISIT, ObjectiveType.INTERACT, ObjectiveType.DELIVER)
+    private val ObjectiveType.countsItems get() = this !in setOf(ObjectiveType.TALK, ObjectiveType.VISIT, ObjectiveType.BIOME, ObjectiveType.INTERACT, ObjectiveType.DELIVER)
 
     fun play(player: Player, sound: String) {
         settings.sound(sound)?.let { player.playSound(it, net.kyori.adventure.sound.Sound.Emitter.self()) }

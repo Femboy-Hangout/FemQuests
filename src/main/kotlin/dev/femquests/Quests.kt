@@ -18,7 +18,7 @@ import java.io.File
 enum class ObjectiveType(val key: String) {
     BREAK("break"), PLACE("place"), KILL("kill"), FISH("fish"), CRAFT("craft"), SMELT("smelt"), BREW("brew"),
     ENCHANT("enchant"), PICKUP("pickup"), DELIVER("deliver"), INTERACT("interact"), VISIT("visit"), TALK("talk"),
-    CONSUME("consume"), BREED("breed"), TAME("tame");
+    CONSUME("consume"), BREED("breed"), TAME("tame"), TRADE("trade"), BIOME("biome");
 
     companion object {
         fun of(key: String): ObjectiveType? = entries.firstOrNull { it.key.equals(key, ignoreCase = true) }
@@ -63,6 +63,10 @@ class Objective(
     val npc: String?,
     /** Sent to the player when this objective is finished. */
     val message: String?,
+    /** Trade: villager professions (`minecraft:farmer`), any of which counts. Empty means any merchant. */
+    val professions: Set<String> = emptySet(),
+    /** Biome: biome keys (`minecraft:cherry_grove`), any of which counts. */
+    val biomes: Set<String> = emptySet(),
 ) {
     fun matchesMaterial(material: Material) = materials.isEmpty() || material in materials
     fun matchesEntity(type: EntityType, scoreboardTags: Set<String>): Boolean {
@@ -310,10 +314,21 @@ object QuestLoader {
             QuestLocation(loc.getString("world") ?: "world", loc.getDouble("x"), loc.getDouble("y"), loc.getDouble("z"))
         }
         val npc = s.getString("npc")
+        val professions = stringList(s, "professions").mapNotNull { name ->
+            val key = NamespacedKey.fromString(name.lowercase())
+            val found = key?.let { RegistryAccess.registryAccess().getRegistry(RegistryKey.VILLAGER_PROFESSION).get(it) }
+            if (found == null) { errors += "$where: unknown villager profession '$name'"; null } else key.asString()
+        }.toSet()
+        val biomes = stringList(s, "biomes").mapNotNull { name ->
+            val key = NamespacedKey.fromString(name.lowercase())
+            val found = key?.let { RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(it) }
+            if (found == null) { errors += "$where: unknown biome '$name'"; null } else key.asString()
+        }.toSet()
         val tags = stringList(s, "tags").toSet()
         when (type) {
             ObjectiveType.VISIT, ObjectiveType.INTERACT -> if (location == null) errors += "$where: '${type.key}' needs a location"
             ObjectiveType.TALK -> if (npc.isNullOrBlank()) errors += "$where: 'talk' needs npc: (a questline id or FancyNpcs id/name)"
+            ObjectiveType.BIOME -> if (biomes.isEmpty()) errors += "$where: 'biome' needs biomes: (e.g. [cherry_grove])"
             ObjectiveType.DELIVER, ObjectiveType.BREAK, ObjectiveType.PLACE, ObjectiveType.FISH, ObjectiveType.CRAFT,
             ObjectiveType.SMELT, ObjectiveType.PICKUP, ObjectiveType.CONSUME ->
                 if (materials.isEmpty() && type == ObjectiveType.DELIVER) errors += "$where: 'deliver' needs items:"
@@ -326,6 +341,8 @@ object QuestLoader {
             entities.isNotEmpty() -> Text.pretty(entities.first().name)
             tags.isNotEmpty() -> Text.pretty(tags.first().substringAfterLast('.'))
             stringList(s, "potions").isNotEmpty() -> Text.pretty(stringList(s, "potions").first()) + " Potion"
+            biomes.isNotEmpty() -> Text.pretty(biomes.first())
+            professions.isNotEmpty() -> "a " + Text.pretty(professions.first())
             npc != null -> Text.pretty(npc)
             else -> Text.pretty(id)
         }
@@ -346,6 +363,8 @@ object QuestLoader {
             click = (s.getString("click") ?: "right").lowercase(),
             npc = npc,
             message = s.getString("message"),
+            professions = professions,
+            biomes = biomes,
         )
     }
 
