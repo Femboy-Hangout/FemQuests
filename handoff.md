@@ -12,13 +12,20 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 - Player data: embedded H2 2.3.232 (bundled), `plugins/FemQuests/database.mv.db`. PlaceholderAPI is `compileOnly` (`me.clip:placeholderapi:2.11.6`, tested with the 2.12.3 plugin); `FemQuestsExpansion` is only loaded when PlaceholderAPI is enabled.
 - FancyNpcs is `compileOnly` (`de.oliver:FancyNpcs:2.11.0`, API matches the 2.12.1 plugin that supports 26.3). `FancyNpcsHook` is only loaded when FancyNpcs is enabled.
 - Folia-safe: player work on the player's scheduler, NPC entities on their own scheduler, console reward commands on the global region scheduler, database reads and writes on the async scheduler (or the async pre-login thread). Player data is guarded by `synchronized(data)` because objective events for one player can come from different region threads.
-- Install updates with a full restart. GitHub Actions (`.github/workflows/build.yml`, same as FemMobs) builds every push and releases `v<version>` when `version` in `build.gradle.kts` changes on `main`.
+- Install updates with a full restart. GitHub Actions (`.github/workflows/build.yml`, same as FemMobs) builds every push (any branch) and releases `v<version>` only when `version` in `build.gradle.kts` changes on `main`.
 
-## Versions
+## Branches and versions
 
-- **1.0.0** (commit `4d47dd1`, pushed to `main`): questlines, conversations, quest book, objectives, FancyNpcs hook, BetonQuest import, YAML player files.
-- **1.2.0** (not committed yet): quest rework (see "Quest design"), NPC locations taken from the real NPC, `npc spawn all` / `npc list`, objectives listed under offers, locked quests naming what to finish.
-- **1.1.0** (pushed to `main`, released as `v1.1.0` by the workflow): H2 database instead of YAML files (old files migrate automatically), PlaceholderAPI placeholders, and the reworked boss bar (see Usage).
+- **`main`**: what the live server runs, **1.1.0**. Untouched until the move from BetonQuest; every version change pushed here makes the workflow publish a GitHub release.
+- **`test-server`**: all new work, tested on the local test server (`Documents\github	est-server`, Paper 26.3 build 230 like live). Branched from `main` at 1.1.0. Pushes here are built by the workflow but never released. Each change set bumps the version (1.2.0, 1.3.0, ...).
+- When the test-server work is ready for live, `test-server` gets merged into `main` (which releases it); until the owner asks for that, nothing goes to `main`.
+- Quest-content edits go to `src/main/resources/quests/` **and** the test server's `paper\plugins\FemQuests\quests\` (the plugin only copies its bundled quests on a server's first start). A jar change needs a test-server restart; a quest file change only `/femquests reload`.
+
+| Version | Branch | Commit | What's in it |
+| --- | --- | --- | --- |
+| 1.0.0 | `main` | `4d47dd1` | Questlines, conversations, quest book, objectives, FancyNpcs hook, BetonQuest import, YAML player files. |
+| 1.1.0 | `main` (live) | `fa433dc` | H2 database instead of YAML files (old files migrate automatically), PlaceholderAPI placeholders, reworked boss bar (see Usage). Released as `v1.1.0`. |
+| 1.2.0 | `test-server` | `7243038` | Quest rework and unlock tiers (see "Quest design"), NPC locations taken from the real NPC, `npc spawn all` / `npc list`, objectives listed under offers, locked quests naming what to finish, Glacius removed. |
 
 ## Usage
 
