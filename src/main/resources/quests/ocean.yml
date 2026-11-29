@@ -1,0 +1,83 @@
+# Captain Marlowe: the deep ocean, drowned, and an ocean monument.
+# Tier 4: unlocks after the Arcane Brewer's last quest (water breathing potions make the monument possible).
+
+name: "<blue>Ψ The Sunken Temple"
+icon: HEART_OF_THE_SEA
+order: 36
+description:
+  - "Dive for Captain Marlowe."
+
+npc:
+  name: "Captain Marlowe"
+  # A FancyNpcs NPC named "marlowe" (/npc create marlowe), or /femquests npc spawn ocean.
+  fancynpcs: marlowe
+
+dialogue:
+  finished: "The temple's quiet and the sea is ours again. Fair winds, diver."
+  decline: "Not right now."
+  declined: "The sea will still be here. Mind you come back."
+  keep-going: "I'll keep diving."
+  keep-going-reply: "Watch your air."
+  locked: "You'll drown down there without the right potions. Learn brewing from the Arcane Brewer first. (Finish <requirement>.)"
+
+quests:
+  ocean1:
+    name: "<blue>Ψ Under the Waves"
+    description: ["Sail the deep ocean and fight off the drowned."]
+    icon: TRIDENT
+    requires: [alchemist3]
+    dialogue:
+      offer: "Thirty years I sailed the deep ocean, and the drowned took my crew one by one. Head out to deep water, deal with the drowned, and brew yourself some water breathing. You'll need it."
+      accept: "I'll set sail."
+      accepted: "Deep ocean is where the sea floor drops away. Drowned come up at night, some with tridents. Keep your distance from those."
+      progress: "How's the sea treating you?"
+      complete: "Not bad for a landlubber. Wear this turtle shell, it buys you a few more breaths, and the fish will keep you fed."
+    objectives:
+      deep: { type: biome, biomes: [deep_ocean, deep_cold_ocean, deep_lukewarm_ocean, deep_frozen_ocean], label: "Sail into deep ocean" }
+      drowned: { type: kill, entities: [DROWNED], amount: 12, label: "Drowned" }
+      breathing: { type: brew, potions: [water_breathing], amount: 3, label: "Water Breathing brewed" }
+    rewards:
+      items:
+        - "TURTLE_HELMET 1"
+        - "COOKED_SALMON 8"
+        - "EMERALD 2"
+      xp-levels: 5
+
+  ocean2:
+    name: "<blue>Ψ The Monument"
+    description: ["Break into an ocean monument."]
+    icon: PRISMARINE_BRICKS
+    dialogue:
+      offer: "There's a temple of green stone on the sea floor, guarded by one-eyed fish that shoot lasers. Get inside, fight the guardians, and bring me proof you were there."
+      accept: "I'll find the monument."
+      accepted: "Guardians drop prismarine crystals. Break the walls if you must, the place has plenty."
+      progress: "Still down in the temple?"
+      complete: "You got inside! These boots will carry you through the water. Mind the elder ones."
+    objectives:
+      guardians: { type: kill, entities: [GUARDIAN], amount: 10, label: "Guardians" }
+      crystals: { type: pickup, items: [PRISMARINE_CRYSTALS], amount: 8, label: "Prismarine Crystals" }
+      prismarine: { type: break, blocks: [PRISMARINE, PRISMARINE_BRICKS, DARK_PRISMARINE], amount: 32, label: "Monument Prismarine" }
+    rewards:
+      items:
+        - { material: IRON_BOOTS, enchantments: { depth_strider: 1 } }
+        - { material: POTION, potion: long_water_breathing, amount: 2 }
+        - "EMERALD 3"
+      xp-levels: 8
+
+  ocean3:
+    name: "<blue><bold>Ψ The Elder Guardians</bold>"
+    description: ["Defeat the three elder guardians that rule the temple."]
+    icon: WET_SPONGE
+    dialogue:
+      offer: "The temple has three masters, the elder guardians. While they live, nobody can work underwater near it. Kill all three, bring back the sponges they carry, and the shards of their guards."
+      accept: "I'll take the temple."
+      accepted: "The elders curse you with mining fatigue. Bring milk, and find them in the wings and the top room. Every elder drops a wet sponge, and the guardians drop shards."
+      progress: "How many elders are left?"
+      complete: "The temple is ours! Take this conduit: put it in the water with prismarine around it and the sea will let you breathe."
+    objectives:
+      elders: { type: kill, entities: [ELDER_GUARDIAN], amount: 3, label: "Elder Guardians" }
+      sponges: { type: pickup, items: [WET_SPONGE], amount: 3, label: "Wet Sponges" }
+      shards: { type: pickup, items: [PRISMARINE_SHARD], amount: 16, label: "Prismarine Shards" }
+    rewards:
+      items: ["CONDUIT 1", "GOLDEN_APPLE 2", "EMERALD 5"]
+      xp-levels: 12

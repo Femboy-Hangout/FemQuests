@@ -1,0 +1,84 @@
+# Morwen the bone witch: Nether fortresses, ghasts and blazes, and keeping the Wither from ever rising.
+# Tier 4: unlocks after Zuri's last quest (Bastion Raid). The Wither itself is never fought: the last quest has
+# players hand in the three skulls so Morwen can seal them away, which keeps Withers off the server.
+
+name: "<white>☠ The Wither"
+icon: WITHER_SKELETON_SKULL
+order: 38
+description:
+  - "Help Morwen keep the Wither from rising."
+
+npc:
+  name: "Morwen"
+  # A FancyNpcs NPC named "morwen" (/npc create morwen), or /femquests npc spawn wither.
+  fancynpcs: morwen
+
+dialogue:
+  finished: "The skulls are sealed and the Wither will never rise. The world owes you, even if it never knows."
+  decline: "Not right now."
+  declined: "The skulls will wait. The dead are patient."
+  keep-going: "I'll keep going."
+  keep-going-reply: "Mind the wither effect. Milk clears it."
+  locked: "You don't know the Nether well enough yet. Help Zuri first. (Finish <requirement>.)"
+
+quests:
+  wither1:
+    name: "<white>☠ The Fortress"
+    description: ["Fight through a Nether fortress."]
+    icon: NETHER_BRICKS
+    requires: [nether3]
+    dialogue:
+      offer: "Deep in the Nether stand fortresses of dark brick, and in them walk the wither skeletons. Thin them out for me, and the blazes too, and gather soul sand from the valleys."
+      accept: "I'll go to the fortress."
+      accepted: "Wither skeletons hit hard and wither you, so bring milk. Soul sand and soul soil fill the soul sand valleys."
+      progress: "Is the fortress still standing?"
+      complete: "You came back in one piece! Take these strength potions and some food. The real work starts now."
+    objectives:
+      skeletons: { type: kill, entities: [WITHER_SKELETON], amount: 20, label: "Wither Skeletons" }
+      blazes: { type: kill, entities: [BLAZE], amount: 6, label: "Blazes" }
+      soulsand: { type: break, blocks: [SOUL_SAND, SOUL_SOIL], amount: 16, label: "Soul Sand or Soul Soil" }
+    rewards:
+      items:
+        - { material: POTION, potion: long_strength, amount: 3 }
+        - "COOKED_PORKCHOP 8"
+        - "EMERALD 2"
+      xp-levels: 5
+
+  wither2:
+    name: "<white>☠ Fire and Tears"
+    description: ["Hunt ghasts and blazes for the sealing ritual."]
+    icon: GHAST_TEAR
+    dialogue:
+      offer: "To seal something as wicked as the Wither, I need the tears of the ghasts and the fire of the blazes. Hunt them both."
+      accept: "I'll hunt them."
+      accepted: "Ghasts drift over lava and soul sand valleys; their tears often fall into lava, so fight them over solid ground. Blazes stay by their spawners in the fortresses."
+      progress: "Has the Nether given up its tears yet?"
+      complete: "Tears and fire, just what the ritual needs! Take this sword: smite cuts through the undead, and you'll be fighting plenty of them."
+    objectives:
+      ghasts: { type: kill, entities: [GHAST], amount: 4, label: "Ghasts" }
+      tears: { type: pickup, items: [GHAST_TEAR], amount: 2, label: "Ghast Tears" }
+      rods: { type: pickup, items: [BLAZE_ROD], amount: 8, label: "Blaze Rods" }
+    rewards:
+      items:
+        - { material: DIAMOND_SWORD, enchantments: { smite: 1 } }
+        - { material: POTION, potion: strong_regeneration, amount: 2 }
+        - "EMERALD 3"
+      xp-levels: 8
+
+  wither3:
+    name: "<white><bold>☠ Sealing the Skulls</bold>"
+    description: ["Bring Morwen three wither skeleton skulls to seal away."]
+    icon: WITHER_SKELETON_SKULL
+    dialogue:
+      offer: "Three wither skeleton skulls on soul sand is all it takes to wake the Wither. Bring me three, and I'll seal them where no fool can ever use them."
+      accept: "I'll bring the skulls."
+      accepted: "The skeletons only drop their skulls now and then, so keep hunting. A Looting sword helps. And whatever you do, don't put them on soul sand."
+      progress: "How many skulls so far?"
+      missing-items: "Not yet. Here's what I still need."
+      complete: "Three skulls, sealed for good. The Wither will never rise from these. Take this beacon, it's worth more lit than any star."
+    objectives:
+      skeletons: { type: kill, entities: [WITHER_SKELETON], amount: 20, label: "Wither Skeletons" }
+      skulls: { type: deliver, items: [WITHER_SKELETON_SKULL], amount: 3, label: "Wither Skeleton Skulls (bring)" }
+    rewards:
+      items: ["BEACON 1", "GOLDEN_APPLE 2", "EMERALD 5"]
+      xp-levels: 12

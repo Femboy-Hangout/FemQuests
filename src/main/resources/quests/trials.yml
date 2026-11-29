@@ -1,0 +1,82 @@
+# Ostrava, keeper of the trials: trial chambers, breezes and ominous trials.
+# Tier 4: unlocks after Captain Thorne's last quest (The Evoker). "pickup" counts the keys trial spawners drop
+# and what vaults throw out, not items a player dropped.
+
+name: "<yellow>⚡ The Trial Chambers"
+icon: TRIAL_KEY
+order: 37
+description:
+  - "Beat the trials with Ostrava."
+
+npc:
+  name: "Ostrava"
+  # A FancyNpcs NPC named "ostrava" (/npc create ostrava), or /femquests npc spawn trials.
+  fancynpcs: ostrava
+
+dialogue:
+  finished: "You beat every trial the old builders left, even the ominous ones. There's nothing left down there to test you."
+  decline: "Not right now."
+  declined: "The trials don't go anywhere. Neither do I."
+  keep-going: "I'll keep at it."
+  keep-going-reply: "Watch the breezes, they'll knock you right off a ledge."
+  locked: "The trials are for veterans. Fight the illagers with Captain Thorne first. (Finish <requirement>.)"
+
+quests:
+  trial1:
+    name: "<yellow>⚡ The Trials Begin"
+    description: ["Find a trial chamber and win its first keys."]
+    icon: TRIAL_SPAWNER
+    requires: [pillager3]
+    dialogue:
+      offer: "Under the ground are halls of copper and tuff, built to test whoever finds them. Win a few keys from the trial spawners, and deal with the bogged that guard them."
+      accept: "I'll take the trials."
+      accepted: "Trial chambers are deep underground; follow the copper and tuff in caves. Beat every mob a spawner sends and it drops a key."
+      progress: "How are the trials going?"
+      complete: "Your first keys! Every vault opens once for you, so use them well. Take this sword, and some food for the next round."
+    objectives:
+      keys: { type: pickup, items: [TRIAL_KEY], amount: 3, label: "Trial Keys" }
+      bogged: { type: kill, entities: [BOGGED], amount: 6, label: "Bogged" }
+    rewards:
+      items: ["IRON_SWORD 1", "COOKED_BEEF 8", "EMERALD 2"]
+      xp-levels: 5
+
+  trial2:
+    name: "<yellow>⚡ Winds of the Breeze"
+    description: ["Defeat breezes and turn their rods into wind charges."]
+    icon: BREEZE_ROD
+    dialogue:
+      offer: "The breezes are the trials' own creatures, spinning wind and firing it back at you. Beat them, take their rods, and learn to make wind charges of your own."
+      accept: "I'll catch the wind."
+      accepted: "Breezes bounce your arrows back, so fight up close. Each rod makes four wind charges."
+      progress: "Still chasing the wind?"
+      complete: "You can throw the wind now! Take this bow, and these potions to keep up with them."
+    objectives:
+      breezes: { type: kill, entities: [BREEZE], amount: 4, label: "Breezes" }
+      rods: { type: pickup, items: [BREEZE_ROD], amount: 4, label: "Breeze Rods" }
+      charges: { type: craft, items: [WIND_CHARGE], amount: 8, label: "Wind Charges crafted" }
+    rewards:
+      items:
+        - { material: BOW, enchantments: { power: 1 } }
+        - { material: POTION, potion: long_swiftness, amount: 2 }
+        - "EMERALD 3"
+      xp-levels: 8
+
+  trial3:
+    name: "<yellow><bold>⚡ The Ominous Trials</bold>"
+    description: ["Take on the trials at their hardest."]
+    icon: OMINOUS_TRIAL_KEY
+    dialogue:
+      offer: "The real test only starts when you walk in with a bad omen. The spawners turn ominous, the mobs get stronger, and the keys turn dark. Bring back ominous keys and beat the breezes again."
+      accept: "Bring on the ominous trials."
+      accepted: "Drink an ominous bottle, like you did for Thorne's raid, then walk into the chamber. The omen turns into a trial omen and every spawner turns ominous."
+      progress: "The omen hasn't worn off yet?"
+      complete: "You beat the ominous trials! This design comes from their deepest vaults. Take it, and these apples."
+    objectives:
+      keys: { type: pickup, items: [OMINOUS_TRIAL_KEY], amount: 2, label: "Ominous Trial Keys" }
+      breezes: { type: kill, entities: [BREEZE], amount: 6, label: "Breezes" }
+    rewards:
+      items:
+        - "FLOW_ARMOR_TRIM_SMITHING_TEMPLATE 1"
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 5"
+      xp-levels: 12
