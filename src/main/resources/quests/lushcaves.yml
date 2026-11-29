@@ -1,0 +1,88 @@
+# Willow the cave keeper: the lush caves, glow squid and axolotls.
+# Tier 4: unlocks after Experius' last quest (Master of Enchantments). Everything here is renewable: glow berries
+# and moss regrow (moss spread by bone meal counts, only blocks a player placed don't), glow squid respawn,
+# and axolotls breed.
+
+name: "<#a3e635>✾ The Lush Caves"
+icon: GLOW_BERRIES
+order: 35
+description:
+  - "Look after the lush caves with Willow."
+
+npc:
+  name: "Willow"
+  # A FancyNpcs NPC named "willow" (/npc create willow), or /femquests npc spawn lushcaves.
+  fancynpcs: willow
+
+dialogue:
+  finished: "The caves are glowing brighter than I've ever seen them. Thank you, keeper."
+  decline: "Not right now."
+  declined: "The caves are patient. They've been growing for a long time."
+  keep-going: "I'll keep going."
+  keep-going-reply: "Follow the glow."
+  locked: "The caves hide from those who haven't learned to see. Learn from Experius first. (Finish <requirement>.)"
+
+quests:
+  lush1:
+    name: "<#a3e635>✾ Glowing Caves"
+    description: ["Find a lush cave and gather what grows there."]
+    icon: MOSS_BLOCK
+    requires: [siphon3]
+    dialogue:
+      offer: "Under the azalea trees there are caves full of moss and light. Find one for me, pick its glow berries, and cut back the moss before it swallows the tunnels."
+      accept: "I'll find the caves."
+      accepted: "Look for an azalea tree on the surface; a lush cave is usually right below. The berries hang from the ceiling vines: right-click to pick them."
+      progress: "Have you found the glow yet?"
+      complete: "You found them! Take these potions: down there, it pays to see in the dark."
+    objectives:
+      lush: { type: biome, biomes: [lush_caves], label: "Find a lush cave" }
+      berries: { type: pickup, items: [GLOW_BERRIES], amount: 16, label: "Glow Berries" }
+      moss: { type: break, blocks: [MOSS_BLOCK], amount: 24, label: "Moss Blocks" }
+    rewards:
+      items:
+        - { material: POTION, potion: long_night_vision, amount: 3 }
+        - "BAKED_POTATO 8"
+        - "EMERALD 2"
+      xp-levels: 5
+
+  lush2:
+    name: "<#a3e635>✾ Glow Squid"
+    description: ["Hunt glow squid in the dark cave waters."]
+    icon: GLOW_INK_SAC
+    dialogue:
+      offer: "The underground lakes are home to glow squid. Their ink shines in the dark. Bring some of it back, and make frames that glow so I can hang my maps."
+      accept: "I'll hunt the glow squid."
+      accepted: "Glow squid swim in dark water deep underground. Bring a sword you can swing underwater, and something to breathe."
+      progress: "Still diving in the dark?"
+      complete: "Look at them shine! Take this pickaxe, it'll find you more from every ore."
+    objectives:
+      squid: { type: kill, entities: [GLOW_SQUID], amount: 4, label: "Glow Squid" }
+      ink: { type: pickup, items: [GLOW_INK_SAC], amount: 4, label: "Glow Ink Sacs" }
+      frames: { type: craft, items: [GLOW_ITEM_FRAME], amount: 4, label: "Glow Item Frames crafted" }
+    rewards:
+      items:
+        - { material: DIAMOND_PICKAXE, enchantments: { fortune: 1 } }
+        - "GOLDEN_CARROT 8"
+        - "EMERALD 3"
+      xp-levels: 8
+
+  lush3:
+    name: "<#a3e635><bold>✾ The Axolotls</bold>"
+    description: ["Raise axolotls and help the caves spread."]
+    icon: AXOLOTL_BUCKET
+    dialogue:
+      offer: "Last thing, and my favourite: the axolotls. Raise a few for me. Then bring back a spore blossom, and plant flowering azaleas so the caves keep growing."
+      accept: "I'll look after the axolotls."
+      accepted: "Axolotls breed when you feed them a bucket of tropical fish. Spore blossoms hang from lush cave ceilings, and bone meal on moss grows flowering azaleas."
+      progress: "How are the little ones?"
+      complete: "Look at them all! You're a true keeper of the caves now. Take this design, it comes from the oldest jungle temples."
+    objectives:
+      axolotls: { type: breed, entities: [AXOLOTL], amount: 3, label: "Axolotls bred" }
+      blossom: { type: pickup, items: [SPORE_BLOSSOM], amount: 1, label: "Spore Blossom" }
+      azaleas: { type: place, blocks: [FLOWERING_AZALEA], amount: 4, label: "Flowering Azaleas planted" }
+    rewards:
+      items:
+        - "WILD_ARMOR_TRIM_SMITHING_TEMPLATE 1"
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 5"
+      xp-levels: 12
