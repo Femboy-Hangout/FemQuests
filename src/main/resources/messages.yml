@@ -117,7 +117,7 @@ objective-verbs:
 # ------------------------------------------------------------------ quest book (/quests)
 book:
   # Window titles.
-  title: "<dark_purple>✦ Quest Book"
+  title: "<dark_purple>✦ Quests"
   questline-title: "<dark_purple>✦</dark_purple> <questline>"
   # The header at the top: the player's head. <player>; <done>, <total>, <bar>; <count>; <quest>.
   header: "<#ff7eb6><player>'s Quests"
