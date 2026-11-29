@@ -11,7 +11,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 ### Moving over from BetonQuest
 
-1. Install FemQuests next to BetonQuest and restart. Both can run at once, but then both react to NPC clicks, and both want `/journal` (remove `journal` from `quest-book.aliases` while both are installed).
+1. Install FemQuests next to BetonQuest and restart. Both can run at once, but then both react to NPC clicks.
 2. Run `/femquests import betonquest dry-run`: it reads `plugins/BetonQuest/database.db` and reports how many players would get progress, without saving anything.
 3. Run `/femquests import betonquest`. Finished quests and active quests (with their objective progress) are copied for every player. Players who already have FemQuests data are skipped unless you add `overwrite`. On the current database: 37 of 196 players, 20 finished quests, 62 active.
 4. Remove BetonQuest and restart.
@@ -20,7 +20,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 
 | Command | What it does |
 | --- | --- |
-| `/quests` (also `/journal`, `/questbook`) | The quest book: a framed page with your totals at the top and one row per difficulty tier, each questline showing a progress bar, its current quest and where the NPC is; then a page per questline with its quests as a path. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
+| `/quests` | The quest book: a framed page with your totals at the top and one row per difficulty tier, each questline showing a progress bar, its current quest and where the NPC is; then a page per questline with its quests as a path. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
 | `/femquests` | Help, version, counts, FancyNpcs status, any quest file problems. |
 | `/femquests list` | Every questline, its quests and how its NPC is linked; file problems in red. |
 | `/femquests info <player>` | A player's active quests (with progress) and finished ones. Works for offline players. |
@@ -117,7 +117,7 @@ Every objective has `amount` (default 1), `label` (default e.g. "Break Oak Log")
 | `progress.count-player-drops` | `false` | Whether player-dropped items count for `pickup`. |
 | `tracking.auto-track` | `true` | Track a quest when it's accepted (placeholders, book highlight, the "return to the NPC" bar). Set false so only quests chosen in `/quests` are tracked. |
 | `deliver.plain-items-only` | `true` | Only items without a custom name/model/plugin data are handed in. |
-| `quest-book.aliases` | `[journal, questbook]` | Extra names for `/quests` (restart to change). |
+| `quest-book.aliases` | `[]` | Extra names for `/quests`, e.g. `[journal, questbook]` (restart to change). |
 | `autosave-seconds` | `120` | How often changed player data is written. |
 | `sounds.*` | | Sound keys for accept, objective done, ready, complete and abandon. |
 

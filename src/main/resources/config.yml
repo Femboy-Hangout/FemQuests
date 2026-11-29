@@ -36,9 +36,9 @@ deliver:
   plain-items-only: true
 
 quest-book:
-  # Extra names for /quests. Changes need a restart. BetonQuest also uses /journal; remove BetonQuest first, or
-  # remove "journal" here, while both are installed.
-  aliases: [journal, questbook]
+  # Extra names for /quests, e.g. [journal, questbook]. Changes need a restart. BetonQuest also uses /journal,
+  # so leave "journal" out while both are installed.
+  aliases: []
 
 # Save changed player data every this many seconds (it is also saved when a player leaves and on shutdown).
 autosave-seconds: 120
