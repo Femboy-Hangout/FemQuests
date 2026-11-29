@@ -1,0 +1,85 @@
+# Rowan the explorer: see the world's biomes and craft an explorer's tools.
+# Tier 1, open to everyone. Uses the NPC that used to give Kyle's Lifesteal quest (FancyNpcs "lifesteal_quest");
+# change its name and skin in FancyNpcs. Silas' Trade Routes already visits desert, savanna, snowy plains and
+# taiga, so these biomes are different ones.
+
+name: "<#38bdf8>⚑ The Explorer"
+icon: COMPASS
+order: 13
+description:
+  - "See the world with Rowan."
+
+npc:
+  name: "Rowan"
+  fancynpcs: lifesteal_quest
+
+dialogue:
+  finished: "You've seen more of the world than most ever will. Go find the places I haven't heard of yet!"
+  decline: "Not right now."
+  declined: "The world isn't going anywhere. Come back when your boots itch."
+  keep-going: "I'll keep exploring."
+  keep-going-reply: "Bring a bed. You never know where night will catch you."
+
+quests:
+  explorer1:
+    name: "<#38bdf8>⚑ First Steps"
+    description: ["Explore the land close to home."]
+    icon: LEATHER_BOOTS
+    dialogue:
+      offer: "Every explorer starts somewhere. Walk to the sea, follow a river, wander through a forest, and make yourself a compass so you can always find your way back."
+      accept: "I'll go exploring."
+      accepted: "A compass takes four iron ingots and a redstone dust, and it always points to where you first woke up."
+      progress: "Where have your feet taken you so far?"
+      complete: "A real explorer! Take these boots, and some food for the road."
+    objectives:
+      beach: { type: biome, biomes: [beach, snowy_beach, stony_shore], label: "Walk on a beach" }
+      river: { type: biome, biomes: [river, frozen_river], label: "Follow a river" }
+      forest: { type: biome, biomes: [forest, birch_forest, flower_forest, dark_forest], label: "Wander through a forest" }
+      compass: { type: craft, items: [COMPASS], amount: 1, label: "Compass crafted" }
+    rewards:
+      items: ["LEATHER_BOOTS 1", "COOKED_CHICKEN 8", "EMERALD 2"]
+      xp-levels: 3
+
+  explorer2:
+    name: "<#38bdf8>⚑ The Wider World"
+    description: ["Travel further: jungles, swamps and mountain meadows."]
+    icon: MAP
+    dialogue:
+      offer: "Now go further. There are jungles thick with vines, swamps full of slime, and meadows high up in the mountains. And make a map, so you can show me where you went."
+      accept: "I'll go further."
+      accepted: "A map is a compass wrapped in eight paper. Hold it to draw the land around you."
+      progress: "The world is big, isn't it?"
+      complete: "Look at that map! Take these boots: they'll save your legs on the mountain paths."
+    objectives:
+      jungle: { type: biome, biomes: [jungle, sparse_jungle, bamboo_jungle], label: "Find a jungle" }
+      swamp: { type: biome, biomes: [swamp, mangrove_swamp], label: "Find a swamp" }
+      meadow: { type: biome, biomes: [meadow], label: "Climb to a mountain meadow" }
+      map: { type: craft, items: [MAP], amount: 1, label: "Map crafted" }
+    rewards:
+      items:
+        - { material: IRON_BOOTS, enchantments: { feather_falling: 1 } }
+        - { material: POTION, potion: leaping, amount: 2 }
+        - "EMERALD 3"
+      xp-levels: 5
+
+  explorer3:
+    name: "<#38bdf8><bold>⚑ Far Horizons</bold>"
+    description: ["See the far corners of the world, and look out from a peak."]
+    icon: SPYGLASS
+    dialogue:
+      offer: "Last journey, and the longest. Find the red badlands, a cherry grove in bloom, and the highest peaks. Make a spyglass and take a good look from the top."
+      accept: "I'll find the far horizons."
+      accepted: "A spyglass takes two copper ingots and an amethyst shard; amethyst grows in geodes underground. The badlands are often far away, so pack well."
+      progress: "Still out on the horizon?"
+      complete: "You did it! You're a true explorer now. Take this design: it was found in ruins buried far from any road."
+    objectives:
+      badlands: { type: biome, biomes: [badlands, eroded_badlands, wooded_badlands], label: "Find the badlands" }
+      cherry: { type: biome, biomes: [cherry_grove], label: "Find a cherry grove" }
+      peak: { type: biome, biomes: [jagged_peaks, frozen_peaks, stony_peaks], label: "Stand on a mountain peak" }
+      spyglass: { type: craft, items: [SPYGLASS], amount: 1, label: "Spyglass crafted" }
+    rewards:
+      items:
+        - "WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE 1"
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 4"
+      xp-levels: 8

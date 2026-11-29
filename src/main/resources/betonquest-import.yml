@@ -173,13 +173,4 @@ quests:
       swords: { objective: experiencesiphon>siphon3_swords, done-tag: experiencesiphon>siphon3_swords_complete }
       pickaxes: { objective: experiencesiphon>siphon3_pickaxes, done-tag: experiencesiphon>siphon3_pickaxes_complete }
 
-  # ---------------------------------------------------------------- lifesteal
-  lifesteal:
-    started: lifesteal>lifesteal_started
-    done: lifesteal>lifesteal_done
-    objectives:
-      slide1: { done-tag: lifesteal>lifesteal_slide_1 }
-      slide2: { done-tag: lifesteal>lifesteal_slide_2 }
-      slide3: { done-tag: lifesteal>lifesteal_slide_3 }
-      slide4: { done-tag: lifesteal>lifesteal_slide_4 }
-      slide5: { done-tag: lifesteal>lifesteal_slide_5 }
+  # lifesteal (Kyle's blood slides) was replaced by the explorer questline in 1.5.1, so its progress isn't imported.
