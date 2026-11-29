@@ -33,11 +33,20 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.4.2 | `test-server` | `3f7bf2e` | Fixes found by the full playthrough test of the new questlines. |
 | 1.4.3 | `test-server` | `d8de5c5` | Reward rebalance across all questlines; potion rewards (see "Current rewards"). |
 | 1.4.4 | `test-server` | `bc106b7` | New questline: The Pillager Threat (Captain Thorne). |
-| 1.5.0 | `test-server` | (see git log) | Quest book redesign. |
+| 1.5.0 | `test-server` | `ad054b2` | Quest book redesign. |
+| 1.5.1 | `test-server` | (see git log) | Four new tier 4 questlines: The Deep Dark (Mira), The Sunken Temple (Captain Marlowe), The Trial Chambers (Ostrava), The Wither (Morwen). |
 
 ### Test-server changelog (everything not on `main` yet)
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
+
+**1.5.1** (more tier 4 questlines)
+- `deepdark.yml`: Mira the delver (FancyNpcs name `mira`), after `siphon3`. Into the Dark (find the Deep Dark, break 32 sculk and 4 sculk sensors), Silent Steps (3 shriekers, place 16 wool, bring 4 sculk sensors), Heart of the Sculk (bring 2 sculk catalysts and 1 shrieker, craft 2 calibrated sculk sensors). The hand-ins need Silk Touch. No Warden kill, and nothing needs an Ancient City (chest loot is one-time; sculk blocks grow all over the Deep Dark).
+- `ocean.yml`: Captain Marlowe (FancyNpcs name `marlowe`), after `alchemist3`. Under the Waves (any deep ocean biome, 12 drowned, brew 3 water breathing), The Monument (10 guardians, pick up 8 prismarine crystals, break 32 monument prismarine), The Elder Guardians (3 elder guardians, pick up 3 wet sponges and 16 prismarine shards). Nothing depends on one-time structure blocks: guardians respawn, and the elder guardians come back with FemMobs' structure reset (any `ELDER_GUARDIAN` counts).
+- `trials.yml`: Ostrava (FancyNpcs name `ostrava`), after `pillager3`. The Trials Begin (pick up 3 trial keys, 6 bogged), Winds of the Breeze (4 breezes, pick up 4 breeze rods, craft 8 wind charges), The Ominous Trials (pick up 2 ominous trial keys, 6 breezes).
+- `wither.yml`: Morwen the bone witch (FancyNpcs name `morwen`), after `nether3`. The Fortress (20 wither skeletons, 6 blazes, break 16 soul sand/soil), Fire and Tears (4 ghasts, pick up 2 ghast tears and 8 blaze rods), Sealing the Skulls (20 more wither skeletons, bring 3 wither skeleton skulls). The Wither is never fought, on purpose: the skulls are handed in so fewer Withers get summoned.
+- All four are tier 4 (Master row in the book, now 5 questlines). Added to `BUNDLED_QUESTS`, so a fresh server gets them; existing servers need the files copied into `plugins/FemQuests/quests/`.
+- Checked on a scratch Paper 26.3-230: 17 questlines, 49 quests, no file problems. Not yet played through.
 
 **1.5.0** (quest book redesign)
 - Main page (6 rows): gray glass frame with pink corners (panes have no tooltip); the player's head as a header (quests finished with a progress bar, questlines finished, active quests, tracked quest); one row per difficulty tier with coloured label panes at both ends (Beginner, Skilled, Veteran, Master, Legend; the tier is worked out from each questline's first quest's `requires:`); questlines spaced out when a row has 4 or fewer; tracked quest (compass), close, and a "How quests work" book along the bottom. Falls back to a plain grid if there are more than 4 tiers or 7 questlines in a tier.
@@ -109,7 +118,7 @@ All messages share the FemItems/FemMobs palette, so they read as one plugin:
 
 ## Quest design (1.2.0)
 
-- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`); The Merchant (Silas) needs `replenish1`. Tier 3 also has the Nether Trader (Zuri), after `mining_q2`, and The Pillager Threat (Captain Thorne), after `ls2`. Tier 4: The Void (Seraph), after `nether3`. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
+- Difficulty tiers via `requires:` on each chain's first quest, and `order:` for the book. Tier 1, open: Timber (Jack), Replenish (Farmer Joe), Fishing (Old Finn). Tier 2: Autosmelt (Jade) needs `timber1`; Last Stand (Hilda) needs `replenish1`; The Forge (Brom) needs `mining_q1` (its last stage `mining_q2`); The Merchant (Silas) needs `replenish1`. Tier 3 also has the Nether Trader (Zuri), after `mining_q2`, and The Pillager Threat (Captain Thorne), after `ls2`. Tier 4: The Void (Seraph) and The Wither (Morwen), after `nether3`; The Deep Dark (Mira), after `siphon3`; The Sunken Temple (Captain Marlowe), after `alchemist3`; The Trial Chambers (Ostrava), after `pillager3`. A tier 4 questline must require a tier 3 quest: requiring a tier 4 quest would make a fifth tier, and the book's main page only fits four rows. Tier 3: Experience Siphon (Experius) needs `mining_q1`; Alchemist needs `ls2`. Lifesteal (Kyle) is unchanged and open. Locked NPCs say which quest to finish and for whom.
 - Reward pattern (since 1.4.3, see "Current rewards"): stage 1 plain gear or basics, stage 2 one lightly enchanted item, stage 3 the enchanted book or a signature item; small emerald amounts and XP levels on every stage. No refunds of what was just gathered.
 - Changes: Timber III adds dark oak and cherry logs. Jade I is 32 coal / 16 copper / 16 iron; II gives a diamond pickaxe and 3 diamonds; III is lighter (96 iron, 12 diamond ore) and its labels say where emeralds and debris are. Replenish II adds melons and pumpkins, III sugar cane. Fishing has three stages now (`fishing`, `fishing2`, `fishing3`: tropical fish, then treasure). Hilda's drops are handed in (`deliver`) as her lines say, and rewards are toned down (shield, enchanted sword, totem). Alchemist needs 6/9/9 potions (one brew makes 3), the last stage splash potions. Experius mostly unchanged, smaller final.
 - Import: amounts are capped at the new numbers; new objectives (Timber III dark oak/cherry, Replenish II/III extras) start at 0 for imported players; Hilda's hand-ins and Glacius aren't imported.
@@ -140,11 +149,15 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 | Zuri | Gold helmet, 2 Fire Resistance potions, 2 em, 3 XP | Crossbow (Multishot), 8 golden carrots, 3 em, 5 XP | Pigstep disc, piglin head, 5 em, 10 XP |
 | Captain Thorne | Crossbow, 32 arrows, 2 em, 5 XP | Shield (Unb I), 8 golden carrots, 3 em, 8 XP | *Thorne's Banner*, Vex armor trim, 2 golden apples, 5 em, 10 XP |
 | Seraph | 3 Slow Falling potions, 8 ender pearls, 2 em, 5 XP | Diamond boots (Feather Falling III), ender chest, 3 em, 8 XP | Shulker box, 1 enchanted golden apple, 5 em, 12 XP |
+| Mira | 3 long Night Vision, 16 glow berries, 2 em, 5 XP | Iron leggings (Swift Sneak I), 8 golden carrots, 3 em, 8 XP | Silence armor trim, 2 golden apples, 5 em, 12 XP |
+| Captain Marlowe | Turtle helmet, 8 salmon, 2 em, 5 XP | Iron boots (Depth Strider I), 2 long Water Breathing, 3 em, 8 XP | Conduit, 2 golden apples, 5 em, 12 XP |
+| Ostrava | Iron sword, 8 beef, 2 em, 5 XP | Bow (Power I), 2 long Swiftness, 3 em, 8 XP | Flow armor trim, 2 golden apples, 5 em, 12 XP |
+| Morwen | 3 long Strength, 8 porkchops, 2 em, 5 XP | Diamond sword (Smite I), 2 Regeneration II, 3 em, 8 XP | Beacon, 2 golden apples, 5 em, 12 XP |
 | Kyle | Lifesteal book, 10 XP (one quest, unchanged) | | |
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.5.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.5.1.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
@@ -156,7 +169,7 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 - `FemQuestsExpansion.kt`: PlaceholderAPI `%femquests_...%` (tracked quest, counts, per-quest and per-questline values). Reads cached data only, so it's safe from scoreboard threads; offline players get empty values.
 - `BetonQuestImport.kt` + `src/main/resources/betonquest-import.yml`: reads BetonQuest's SQLite database (the server ships the xerial driver) and maps tags/objectives to quests. Counting objectives are stored as `target/amountLeft/direction/lastChange` (checked against BetonQuest 3.2.0's `CountingObjective$CountingData`), so progress = |target − amountLeft|, capped at the new amount. Per questline, the furthest quest reached decides: earlier quests count as done (old chains deleted `*_done` tags), that quest is done or active.
 - `Settings.kt` (`config.yml` snapshot and `messages.yml` lookups with bundled fallback), `Text.kt` (MiniMessage + `&` codes, placeholders).
-- `src/main/resources/quests/`: the eight questlines (timber, replenish, fishing, autosmelt, laststand, experiencesiphon, alchemist, lifesteal; Glacius/frostbite was removed in 1.2.0) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
+- `src/main/resources/quests/`: the seventeen questlines (timber, replenish, fishing, lifesteal; autosmelt, laststand, forge, merchant; experiencesiphon, alchemist, nether, pillager; theend, deepdark, ocean, trials, wither; Glacius/frostbite was removed in 1.2.0) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
 - `src/test/kotlin/dev/femquests/FemQuestsTest.kt`: unit tests for the import (progress parsing, chain inference, caps), text helpers, player data, and the H2 store (reopen, offline edit, YAML migration).
 - `README.md`: admin guide and full config reference.
 
