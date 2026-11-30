@@ -1,0 +1,81 @@
+# Rowan the guide: a first questline for new players. Dig, chop, farm a little, and find a village.
+# Tier 1, open to everyone, first in the book. Uses the NPC that used to give Kyle's Lifesteal quest
+# (FancyNpcs "lifesteal_quest"); change its name and skin in FancyNpcs. Planting a crop and harvesting it once
+# it's fully grown counts (fully-grown crops aren't checked for being placed).
+
+name: "<#38bdf8>⚑ First Steps"
+icon: GRASS_BLOCK
+order: 9
+description:
+  - "Settle in with Rowan's help."
+
+npc:
+  name: "Rowan"
+  fancynpcs: lifesteal_quest
+
+dialogue:
+  finished: "Look at you, all settled in! Jack, Farmer Joe and Old Finn have work for you now. Go say hello."
+  decline: "Not right now."
+  declined: "No rush. I'll be right here when you need me."
+  keep-going: "I'll keep going."
+  keep-going-reply: "Make a bed before the night comes!"
+
+quests:
+  starter1:
+    name: "<#38bdf8>⚑ Getting Started"
+    description: ["Dig, chop wood and make your first tools."]
+    icon: WOODEN_PICKAXE
+    dialogue:
+      offer: "New around here? Welcome! Let's get you started. Dig up some dirt, chop a few trees, and make yourself a crafting table and a pickaxe."
+      accept: "Let's get started."
+      accepted: "Punch a tree to get logs, turn them into planks, and four planks make a crafting table. A pickaxe takes three planks and two sticks."
+      progress: "How's it going? Here's what's left."
+      complete: "Well done! Here are some stone tools to replace those wooden ones, and something to eat."
+    objectives:
+      dirt: { type: break, blocks: [DIRT, GRASS_BLOCK], amount: 16, label: "Dirt" }
+      logs: { type: break, blocks: ["#logs"], amount: 8, label: "Logs (any)" }
+      table: { type: craft, items: [CRAFTING_TABLE], amount: 1, label: "Crafting Table crafted" }
+      pickaxe: { type: craft, items: [WOODEN_PICKAXE], amount: 1, label: "Wooden Pickaxe crafted" }
+    rewards:
+      items: ["STONE_PICKAXE 1", "STONE_SWORD 1", "COOKED_CHICKEN 8", "EMERALD 2"]
+      xp-levels: 3
+
+  starter2:
+    name: "<#38bdf8>⚑ A Little Farm"
+    description: ["Plant and harvest your first crops."]
+    icon: WHEAT
+    dialogue:
+      offer: "Now you need food that doesn't run away. Make a hoe, plant some wheat seeds near water, and harvest them when they're golden. Then bake some bread."
+      accept: "I'll start a farm."
+      accepted: "Break tall grass for seeds, till the dirt next to water with your hoe, and plant. Wheat is ready when it turns golden. Three wheat make a bread."
+      progress: "Is your wheat growing?"
+      complete: "Your first harvest! Take this shovel, it digs twice as fast, and some potatoes to plant next."
+    objectives:
+      hoe: { type: craft, items: [WOODEN_HOE, STONE_HOE, IRON_HOE], amount: 1, label: "Hoe crafted" }
+      plant: { type: place, blocks: [WHEAT], amount: 8, label: "Wheat Seeds planted" }
+      wheat: { type: break, blocks: [WHEAT], fully-grown: true, amount: 8, label: "Wheat harvested" }
+      bread: { type: craft, items: [BREAD], amount: 3, label: "Bread baked" }
+    rewards:
+      items:
+        - { material: IRON_SHOVEL, enchantments: { efficiency: 1 } }
+        - "POTATO 8"
+        - "EMERALD 3"
+      xp-levels: 5
+
+  starter3:
+    name: "<#38bdf8><bold>⚑ The Village</bold>"
+    description: ["Find a village, trade with a villager, and get ready for the night."]
+    icon: EMERALD
+    dialogue:
+      offer: "Last thing: you're not alone out here. Find a village and trade with one of the villagers. And make a bed and some torches, so the nights are less scary."
+      accept: "I'll find a village."
+      accepted: "Villages sit on plains, deserts, savannas and snowy fields. Use the emeralds I gave you to trade. A bed takes three wool and three planks."
+      progress: "Found a village yet?"
+      complete: "You're all set! Take this bundle to keep your things tidy, and some golden apples for emergencies. Now go see what the others need help with."
+    objectives:
+      trade: { type: trade, amount: 1, label: "Trade with a villager" }
+      bed: { type: craft, items: ["#beds"], amount: 1, label: "Bed crafted" }
+      torches: { type: craft, items: [TORCH], amount: 16, label: "Torches crafted" }
+    rewards:
+      items: ["BUNDLE 1", "GOLDEN_APPLE 2", "EMERALD 4"]
+      xp-levels: 8

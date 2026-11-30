@@ -173,4 +173,4 @@ quests:
       swords: { objective: experiencesiphon>siphon3_swords, done-tag: experiencesiphon>siphon3_swords_complete }
       pickaxes: { objective: experiencesiphon>siphon3_pickaxes, done-tag: experiencesiphon>siphon3_pickaxes_complete }
 
-  # lifesteal (Kyle's blood slides) was removed in 1.5.1, so its progress isn't imported.
+  # lifesteal (Kyle's blood slides) was replaced by the starter questline in 1.5.1, so its progress isn't imported.

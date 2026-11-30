@@ -461,7 +461,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         const val ADMIN = "femquests.admin"
         const val USE = "femquests.use"
         /** Quest files copied to plugins/FemQuests/quests/ on first start. */
-        val BUNDLED_QUESTS = listOf("timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
+        val BUNDLED_QUESTS = listOf("starter", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
         val NPC_TYPES = listOf("VILLAGER", "WANDERING_TRADER", "ARMOR_STAND", "MANNEQUIN", "ZOMBIE", "SKELETON", "PIGLIN", "ALLAY", "IRON_GOLEM", "WITCH")
     }
 }
