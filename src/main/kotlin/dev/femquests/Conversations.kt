@@ -161,10 +161,7 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         val page = lastShown[player.uniqueId] ?: return
         player.scheduler.runDelayed(plugin, {
             if (lastShown[player.uniqueId] != page) return@runDelayed
-            when (plugin.settings.style) {
-                ConversationStyle.CHAT -> player.sendMessage(Component.text("\n".repeat(plugin.settings.clearLines - 1)))
-                ConversationStyle.DIALOG -> player.closeDialog()
-            }
+            player.closeDialog()
         }, null, seconds * 20)
     }
 
