@@ -9,8 +9,7 @@ description:
 
 npc:
   name: "Zuri"
-  # A FancyNpcs NPC named "zuri" (/npc create zuri).
-  fancynpcs: zuri
+  # The FemMobs NPC "zuri" (quest: nether in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "You've seen more of the Nether than most traders ever will. My stall is always open to you."

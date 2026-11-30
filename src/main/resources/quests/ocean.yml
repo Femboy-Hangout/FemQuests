@@ -9,8 +9,7 @@ description:
 
 npc:
   name: "Captain Marlowe"
-  # A FancyNpcs NPC named "marlowe" (/npc create marlowe).
-  fancynpcs: marlowe
+  # The FemMobs NPC "marlowe" (quest: ocean in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "The temple's quiet and the sea is ours again. Fair winds, diver."

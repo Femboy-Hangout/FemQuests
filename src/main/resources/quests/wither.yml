@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Morwen"
-  # A FancyNpcs NPC named "morwen" (/npc create morwen).
-  fancynpcs: morwen
+  # The FemMobs NPC "morwen" (quest: wither in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "The skulls are sealed and the Wither will never rise. The world owes you, even if it never knows."

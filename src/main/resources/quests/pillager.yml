@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Captain Thorne"
-  # A FancyNpcs NPC named "thorne" (/npc create thorne).
-  fancynpcs: thorne
+  # The FemMobs NPC "thorne" (quest: pillager in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "The illagers think twice before coming near this town now. That's your doing, soldier."

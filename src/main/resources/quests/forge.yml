@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Brom"
-  # A FancyNpcs NPC named "brom" (create it with /npc create brom).
-  fancynpcs: brom
+  # The FemMobs NPC "brom" (quest: forge in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "The forge has never burned hotter. You're a true smith now. Come by any time."

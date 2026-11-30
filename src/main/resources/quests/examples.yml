@@ -12,9 +12,10 @@ description:
 npc:
   # The name in conversations and in "Return to <npc>" messages.
   name: "The Ice King"
-  # A FancyNpcs NPC id (the UUID in FancyNpcs' npcs.yml) or name (/npc create ice_king). Right-clicking it
-  # opens this questline. /femquests talk <player> examples (command blocks, FancyNpcs console_command
-  # actions) or an entity tagged femquests.npc.examples open it too.
+  # NPCs: a FemMobs NPC with quest: examples (in FemMobs' npcs.yml, or /femmobs npc set <id> quest examples)
+  # opens this questline, placed or not yet. Optional: a FancyNpcs NPC id or name here also works (and lets
+  # /femmobs npc import quests copy its spot and look), as do /femquests talk <player> examples (command
+  # blocks) and an entity tagged femquests.npc.examples.
   fancynpcs: ice_king
   # Free text, shown as "Return to The Ice King (100, 70, -40)."
   location: "100, 70, -40"

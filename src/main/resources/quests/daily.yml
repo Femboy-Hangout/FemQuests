@@ -24,7 +24,7 @@ daily:
 npc:
   name: "Daily Quests"
 
-# Only used if an NPC hands these out (npc.fancynpcs: <a FancyNpcs NPC>); the quest book needs no NPC.
+# Only used if an NPC hands these out (a FemMobs NPC with quest: daily); the quest book needs no NPC.
 dialogue:
   offer: "Here's one of today's jobs: <quest>. Want it?"
   accept: "I'll do it."

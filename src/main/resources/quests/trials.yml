@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Ostrava"
-  # A FancyNpcs NPC named "ostrava" (/npc create ostrava).
-  fancynpcs: ostrava
+  # The FemMobs NPC "ostrava" (quest: trials in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "You beat every trial the old builders left, even the ominous ones. There's nothing left down there to test you."
