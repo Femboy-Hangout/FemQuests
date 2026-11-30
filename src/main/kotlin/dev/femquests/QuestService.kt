@@ -41,6 +41,15 @@ class QuestService(private val plugin: FemQuestsPlugin) {
     fun state(player: Player?, data: PlayerQuests, quest: Quest): QuestState = synchronized(data) {
         val record = data.records[quest.id]
         if (record?.active == true) return if (objectivesDone(data, quest)) QuestState.Ready else QuestState.Active
+        val line = registry.questlines[quest.questlineId]
+        val daily = line?.daily
+        if (line != null && daily != null) {
+            // Daily: once per day, only while it's one of today's quests; everything comes back at midnight.
+            if (record != null && record.completions > 0 && record.lastCompleted >= daily.startOfToday()) return QuestState.Cooldown(daily.secondsToReset())
+            missingRequirement(player, data, quest)?.let { return QuestState.Locked(it) }
+            if (quest !in line.todays()) return QuestState.Locked(messages.get("daily.not-today"))
+            return QuestState.Available
+        }
         if (record != null && record.completions > 0) {
             if (!quest.repeatable) return QuestState.Done
             val left = (record.lastCompleted + quest.cooldownSeconds * 1000 - System.currentTimeMillis()) / 1000
@@ -53,7 +62,7 @@ class QuestService(private val plugin: FemQuestsPlugin) {
     /** What still blocks [quest] (earlier quest, `requires`, permission), or null if nothing. */
     private fun missingRequirement(player: Player?, data: PlayerQuests, quest: Quest): Component? {
         val line = registry.questlines[quest.questlineId] ?: return null
-        val previous = line.quests.getOrNull(quest.index - 1)
+        val previous = if (line.daily != null) null else line.quests.getOrNull(quest.index - 1)
         if (previous != null && !data.isDone(previous.id)) return Text.parsed(previous.name)
         for (required in quest.requires) {
             if (data.isDone(required)) continue
@@ -70,6 +79,12 @@ class QuestService(private val plugin: FemQuestsPlugin) {
      * repeatable one. Null when everything is done for good.
      */
     fun current(data: PlayerQuests, line: Questline): Quest? = synchronized(data) {
+        if (line.daily != null) {
+            val today = line.todays()
+            return line.quests.firstOrNull { data.isActive(it.id) }
+                ?: today.firstOrNull { state(null, data, it) == QuestState.Available }
+                ?: today.firstOrNull()
+        }
         line.quests.firstOrNull { data.isActive(it.id) }
             ?: line.quests.firstOrNull { !data.isDone(it.id) }
             ?: line.quests.filter { it.repeatable }.minByOrNull { data.records[it.id]?.lastCompleted ?: 0 }
@@ -90,6 +105,19 @@ class QuestService(private val plugin: FemQuestsPlugin) {
     fun shownProgress(player: Player, data: PlayerQuests, quest: Quest, objective: Objective): Int =
         if (objective.type == ObjectiveType.DELIVER) carried(player, objective).coerceAtMost(objective.amount)
         else synchronized(data) { data.progress(quest.id, objective.id) }.coerceAtMost(objective.amount)
+
+    /** The quests a questline's book page shows: today's for a daily questline (plus any still active), else all. */
+    fun shown(data: PlayerQuests, line: Questline): List<Quest> {
+        if (line.daily == null) return line.quests
+        val today = line.todays()
+        return today + synchronized(data) { line.quests.filter { it !in today && data.isActive(it.id) } }
+    }
+
+    /** A daily questline's quests finished today. */
+    fun doneToday(data: PlayerQuests, line: Questline): Int {
+        val since = line.daily?.startOfToday() ?: return 0
+        return synchronized(data) { line.todays().count { (data.records[it.id]?.lastCompleted ?: 0) >= since } }
+    }
 
     // ------------------------------------------------------------------ actions (player thread)
 
@@ -164,10 +192,12 @@ class QuestService(private val plugin: FemQuestsPlugin) {
 
     /** Tells the player about each of [waiting] that is now available, with who to talk to and where. */
     private fun announceUnlocks(player: Player, data: PlayerQuests, waiting: List<Quest>) {
-        val unlocked = waiting.filter { state(player, data, it) == QuestState.Available }
+        // One line per questline: a daily questline unlocks several quests at once.
+        val unlocked = waiting.filter { state(player, data, it) == QuestState.Available }.distinctBy { it.questlineId }
         if (unlocked.isEmpty()) return
         for (next in unlocked) {
             val line = registry.questline(next)
+            if (line.daily != null) { player.sendMessage(messages.get("notify.unlocked-daily", "questline" to Text.parsed(line.name))); continue }
             val location = plugin.npcs.locationText(line)?.let { messages.get("notify.ready-location", "location" to it) } ?: Component.empty()
             player.sendMessage(messages.get("notify.unlocked", "quest" to Text.parsed(next.name), "questline" to Text.parsed(line.name),
                 "npc" to Text.parsed(line.npc.name), "location" to location))
