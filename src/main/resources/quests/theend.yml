@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Seraph"
-  # A FancyNpcs NPC named "seraph" (/npc create seraph), or a FemMobs NPC with quest: theend.
+  # A FancyNpcs NPC named "seraph" (/npc create seraph).
   fancynpcs: seraph
 
 dialogue:

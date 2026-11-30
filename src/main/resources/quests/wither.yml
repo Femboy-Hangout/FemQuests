@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Morwen"
-  # A FancyNpcs NPC named "morwen" (/npc create morwen), or a FemMobs NPC with quest: wither.
+  # A FancyNpcs NPC named "morwen" (/npc create morwen).
   fancynpcs: morwen
 
 dialogue:

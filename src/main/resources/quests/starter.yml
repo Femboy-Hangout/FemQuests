@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Kyle"
-  # A FancyNpcs NPC named "kyle" (/npc create kyle), or a FemMobs NPC with quest: starter.
+  # A FancyNpcs NPC named "kyle" (/npc create kyle).
   fancynpcs: kyle
 
 dialogue:
