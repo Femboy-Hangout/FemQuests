@@ -9,7 +9,7 @@ description:
 
 npc:
   name: "Jack"
-  # FancyNpcs NPC id (or its name). Without FancyNpcs, bind any entity with /femquests npc bind timber.
+  # FancyNpcs NPC id (or its name). Without FancyNpcs, give a FemMobs NPC quest: timber.
   fancynpcs: 73dac582-0f14-4c28-89a6-7dc1e2011fe4
   # Only used when the NPC itself can't be found (its real position is used otherwise).
   location: "-77, 64, 86"

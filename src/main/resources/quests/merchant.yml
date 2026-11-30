@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Silas"
-  # A FancyNpcs NPC named "silas" (/npc create silas), or /femquests npc spawn merchant.
+  # A FancyNpcs NPC named "silas" (/npc create silas), or a FemMobs NPC with quest: merchant.
   fancynpcs: silas
 
 dialogue:

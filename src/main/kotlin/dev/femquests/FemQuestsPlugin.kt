@@ -14,7 +14,6 @@ import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.configuration.file.YamlConfiguration
-import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -29,7 +28,6 @@ import org.bukkit.permissions.PermissionDefault
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
 import java.io.InputStreamReader
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class FemQuestsPlugin : JavaPlugin(), Listener {
@@ -62,7 +60,6 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         quests = QuestService(this)
         conversations = Conversations(this)
         npcs = Npcs(this)
-        npcs.loadSpots()
         book = QuestBook(this)
         loadAll()?.let { logger.warning(it) }
 
@@ -74,7 +71,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             fancyNpcs = true
         } else {
             val wanted = registry.questlines.values.count { it.npc.fancyNpcs != null }
-            if (wanted > 0) logger.warning("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC. Bind entities with /femquests npc bind instead.")
+            if (wanted > 0) logger.info("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC. FemMobs NPCs (quest: <questline>) and /femquests talk work without it.")
         }
         if (server.pluginManager.isPluginEnabled("PlaceholderAPI")) {
             placeholders = FemQuestsExpansion(this).register()
@@ -234,17 +231,10 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             .then(Commands.literal("overwrite").executes { ctx -> import(ctx.sender, "overwrite") })))
         .build()
 
+    // FemQuests doesn't create NPCs: they come from FemMobs (`quest: <questline>`), FancyNpcs (`npc.fancynpcs`),
+    // any plugin or command block running /femquests talk, or any entity tagged femquests.npc.<questline>.
     private fun npcCommand(): LiteralArgumentBuilder<CommandSourceStack> = Commands.literal("npc")
-        .then(Commands.literal("bind").then(Commands.argument("questline", StringArgumentType.word()).suggests(questlineSuggestions)
-            .executes { ctx -> npcBind(ctx.sender, ctx.arg("questline")) }))
-        .then(Commands.literal("unbind").executes { ctx -> npcUnbind(ctx.sender) })
         .then(Commands.literal("list").executes { ctx -> npcList(ctx.sender) })
-        .then(Commands.literal("spawn").then(Commands.argument("questline", StringArgumentType.word())
-            .suggests { _, b -> (listOf("all") + registry.questlines.keys).filter { it.startsWith(b.remainingLowerCase) }.forEach(b::suggest); b.buildFuture() }
-            .executes { ctx -> npcSpawn(ctx.sender, ctx.arg("questline"), "VILLAGER") }
-            .then(Commands.argument("entity", StringArgumentType.word())
-                .suggests { _, b -> NPC_TYPES.filter { it.lowercase().startsWith(b.remainingLowerCase) }.forEach { b.suggest(it.lowercase()) }; b.buildFuture() }
-                .executes { ctx -> npcSpawn(ctx.sender, ctx.arg("questline"), ctx.arg("entity")) })))
 
     private fun sendHelp(sender: CommandSender): Int {
         val platform = if (isFolia()) "Folia" else "Paper"
@@ -259,11 +249,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             "/femquests start <player> <quest>" to "start a quest for a player",
             "/femquests complete <player> <quest>" to "mark a quest finished (no rewards)",
             "/femquests reset <player> <quest|questline|all>" to "forget a player's progress",
-            "/femquests talk <player> <questline>" to "open an NPC conversation (for command NPCs)",
-            "/femquests npc bind <questline>" to "make the entity you look at a quest NPC",
-            "/femquests npc spawn <questline|all> [entity]" to "spawn a quest NPC in front of you (all: every one, around you)",
-            "/femquests npc list" to "where each questline's NPC is",
-            "/femquests npc unbind" to "remove the NPC role from the entity you look at",
+            "/femquests talk <player> <questline>" to "open an NPC conversation (for other NPC plugins and command blocks)",
+            "/femquests npc list" to "where each questline's NPC is (FemMobs, FancyNpcs or the file's location)",
             "/femquests import betonquest [dry-run|overwrite]" to "copy progress from BetonQuest",
             "/femquests reload" to "reload config.yml, messages.yml and quests/",
         ).forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }
@@ -373,6 +360,29 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         return Command.SINGLE_SUCCESS
     }
 
+    // ------------------------------------------------------------------ FemMobs NPCs
+
+    // FemMobs calls these by reflection when a player clicks one of its NPCs (no compile-time dependency either
+    // way), so keep their names and signatures. Any thread.
+
+    /** The player talked to a FemMobs NPC known by [refs] (its id, plain name and questline): `talk` objectives. */
+    fun femMobsNpcTalk(player: Player, refs: Set<String>) {
+        player.scheduler.run(this, {
+            quests.progress(player, ObjectiveType.TALK) { o -> refs.any { it.equals(o.npc, ignoreCase = true) } }
+        }, null)
+    }
+
+    /** Opens [questline]'s conversation for [player]; false if there's no such questline. */
+    fun femMobsOpenQuestline(player: Player, questline: String): Boolean {
+        val line = registry.questlines[questline] ?: registry.questlines.values.firstOrNull { it.id.equals(questline, ignoreCase = true) }
+            ?: return false
+        player.scheduler.run(this, { conversations.open(player, line) }, null)
+        return true
+    }
+
+    /** Questline ids, for FemMobs' tab completion. */
+    fun femMobsQuestlines(): List<String> = registry.questlines.keys.sorted()
+
     private fun talk(sender: CommandSender, name: String, questline: String): Int {
         val target = Bukkit.getPlayerExact(name) ?: run { sender.say("Player '$name' isn't online."); return 0 }
         val line = registry.questlines[questline.lowercase()] ?: run { sender.say("Unknown questline '$questline'."); return 0 }
@@ -380,67 +390,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         return Command.SINGLE_SUCCESS
     }
 
-    private fun npcBind(sender: CommandSender, questline: String): Int {
-        if (sender !is Player) { sender.say("Only a player can look at an entity."); return 0 }
-        val line = registry.questlines[questline.lowercase()] ?: run { sender.say("Unknown questline '$questline'."); return 0 }
-        sender.scheduler.run(this, {
-            val entity = sender.getTargetEntity(8)
-            if (entity == null || entity is Player) { sender.say("Look at the entity to bind (within 8 blocks)."); return@run }
-            entity.scheduler.run(this, { npcs.bind(entity, line); tell(sender, "Bound ${entity.type.name.lowercase()} as the NPC for ${line.id}.") }, null)
-        }, null)
-        return Command.SINGLE_SUCCESS
-    }
-
-    private fun npcUnbind(sender: CommandSender): Int {
-        if (sender !is Player) { sender.say("Only a player can look at an entity."); return 0 }
-        sender.scheduler.run(this, {
-            val entity = sender.getTargetEntity(8)
-            if (entity == null) { sender.say("Look at the NPC to unbind (within 8 blocks)."); return@run }
-            entity.scheduler.run(this, {
-                val was = npcs.unbind(entity)
-                tell(sender, if (was == null) "That entity isn't a quest NPC." else "Unbound the NPC for $was. It keeps its name and settings.")
-            }, null)
-        }, null)
-        return Command.SINGLE_SUCCESS
-    }
-
     private fun npcList(sender: CommandSender): Int {
         sender.sendMessage(Msg.line("Quest NPCs", Msg.Tone.INFO))
         registry.questlines.values.forEach { line -> sender.sendMessage(Msg.detail("${line.id} (${Text.plain(line.npc.name)}): ${npcs.describe(line)}")) }
-        return Command.SINGLE_SUCCESS
-    }
-
-    private fun npcSpawn(sender: CommandSender, questline: String, entity: String): Int {
-        if (sender !is Player) { sender.say("Only a player can spawn an NPC."); return 0 }
-        val type = EntityType.entries.firstOrNull { it.name.equals(entity, true) && it.isSpawnable && it.isAlive }
-            ?: run { sender.say("Unknown entity '$entity'. Try ${NPC_TYPES.joinToString(", ") { it.lowercase() }}."); return 0 }
-        if (questline.equals("all", true)) return npcSpawnAll(sender, type)
-        val line = registry.questlines[questline.lowercase()] ?: run { sender.say("Unknown questline '$questline'."); return 0 }
-        sender.scheduler.run(this, {
-            val at = sender.location.clone().add(sender.location.direction.setY(0).normalize().multiply(2))
-            val eye = sender.eyeLocation
-            Bukkit.getRegionScheduler().execute(this, at) {
-                npcs.spawn(at, eye, line, type)
-                tell(sender, "Spawned ${type.name.lowercase()} NPC for ${line.id}.")
-            }
-        }, null)
-        return Command.SINGLE_SUCCESS
-    }
-
-    /** Every questline's NPC in a circle around the player (4 blocks out), facing the middle. For test servers. */
-    private fun npcSpawnAll(player: Player, type: EntityType): Int {
-        // Daily questlines are started from the quest book, so they have no NPC to spawn.
-        val lines = registry.questlines.values.filter { it.daily == null }
-        player.scheduler.run(this, {
-            val center = player.location.toBlockLocation().add(0.5, 0.0, 0.5)
-            val eye = center.clone().add(0.0, 1.6, 0.0)
-            lines.forEachIndexed { i, line ->
-                val angle = 2 * Math.PI * i / lines.size
-                val at = center.clone().add(Math.cos(angle) * 4, 0.0, Math.sin(angle) * 4)
-                Bukkit.getRegionScheduler().execute(this, at) { npcs.spawn(at, eye, line, type) }
-            }
-            tell(player, "Spawned ${lines.size} quest NPCs around you. /femquests npc list shows where they are.")
-        }, null)
         return Command.SINGLE_SUCCESS
     }
 
@@ -463,6 +415,5 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         const val USE = "femquests.use"
         /** Quest files copied to plugins/FemQuests/quests/ on first start. */
         val BUNDLED_QUESTS = listOf("starter", "daily", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
-        val NPC_TYPES = listOf("VILLAGER", "WANDERING_TRADER", "ARMOR_STAND", "MANNEQUIN", "ZOMBIE", "SKELETON", "PIGLIN", "ALLAY", "IRON_GOLEM", "WITCH")
     }
 }
