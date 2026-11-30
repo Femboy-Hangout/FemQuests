@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Kyle"
-  # A FancyNpcs NPC named "kyle" (/npc create kyle).
-  fancynpcs: kyle
+  # The FemMobs NPC "kyle" (quest: starter in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "Look at you, all settled in! Jack, Farmer Joe and Old Finn have work for you now. Go say hello."

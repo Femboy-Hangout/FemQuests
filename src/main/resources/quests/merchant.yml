@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Silas"
-  # A FancyNpcs NPC named "silas" (/npc create silas).
-  fancynpcs: silas
+  # The FemMobs NPC "silas" (quest: merchant in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "A deal's a deal, and you've made the best of them. Pleasure doing business!"

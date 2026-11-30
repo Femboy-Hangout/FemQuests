@@ -11,8 +11,7 @@ description:
 
 npc:
   name: "Willow"
-  # A FancyNpcs NPC named "willow" (/npc create willow).
-  fancynpcs: willow
+  # The FemMobs NPC "willow" (quest: lushcaves in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "The caves are glowing brighter than I've ever seen them. Thank you, keeper."

@@ -71,7 +71,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             fancyNpcs = true
         } else {
             val wanted = registry.questlines.values.count { it.npc.fancyNpcs != null }
-            if (wanted > 0) logger.warning("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC, and those NPCs can't open quests. Install FancyNpcs, or use /femquests talk <player> <questline>.")
+            // NPCs normally come from FemMobs now; only warn when neither plugin is there to provide them.
+            val femMobs = server.pluginManager.getPlugin("FemMobs") != null
+            if (wanted > 0 && !femMobs) logger.warning("Neither FemMobs nor FancyNpcs is installed: quest NPCs can't open quests. Use /femquests talk <player> <questline>, or install FemMobs.")
         }
         if (server.pluginManager.isPluginEnabled("PlaceholderAPI")) {
             placeholders = FemQuestsExpansion(this).register()
@@ -231,8 +233,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             .then(Commands.literal("overwrite").executes { ctx -> import(ctx.sender, "overwrite") })))
         .build()
 
-    // FemQuests doesn't create NPCs: they're FancyNpcs NPCs (`npc.fancynpcs` in the quest file, made with /npc create),
-    // or anything running /femquests talk, or an entity tagged femquests.npc.<questline>.
+    // FemQuests doesn't create NPCs: they're FemMobs NPCs with quest: <questline> (or FancyNpcs NPCs named in
+    // npc.fancynpcs), anything running /femquests talk, or an entity tagged femquests.npc.<questline>.
     private fun npcCommand(): LiteralArgumentBuilder<CommandSourceStack> = Commands.literal("npc")
         .then(Commands.literal("list").executes { ctx -> npcList(ctx.sender) })
 
@@ -249,8 +251,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             "/femquests start <player> <quest>" to "start a quest for a player",
             "/femquests complete <player> <quest>" to "mark a quest finished (no rewards)",
             "/femquests reset <player> <quest|questline|all>" to "forget a player's progress",
-            "/femquests talk <player> <questline>" to "open an NPC conversation (command blocks, FancyNpcs actions)",
-            "/femquests npc list" to "which FancyNpcs NPC each questline uses and where it stands",
+            "/femquests talk <player> <questline>" to "open an NPC conversation (command blocks)",
+            "/femquests npc list" to "where each questline's NPC stands (FemMobs NPCs with quest: <questline>)",
             "/femquests import betonquest [dry-run|overwrite]" to "copy progress from BetonQuest",
             "/femquests reload" to "reload config.yml, messages.yml and quests/",
         ).forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }

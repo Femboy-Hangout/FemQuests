@@ -7,8 +7,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 1. Copy `build/libs/FemQuests-1.5.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
 2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the seventeen questlines, the daily quests (`daily.yml`) plus a disabled `examples.yml` reference.
 3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
-4. NPCs are FancyNpcs NPCs. Make one with `/npc create <name>` and put its name (or its id, the UUID in FancyNpcs' `npcs.yml`) in the quest file's `npc.fancynpcs`; right-clicking it opens the questline, counts for `talk` objectives, and "Return to" messages use where it stands. The ported files carry the live server's NPC ids; the newer questlines use names (`kyle`, `brom`, `silas`, `zuri`, `thorne`, `seraph`, `willow`, `marlowe`, `ostrava`, `morwen`). `/femquests npc list` shows which ones are found. Without FancyNpcs, `/femquests talk <player> <questline>` (command blocks) or an entity tagged `femquests.npc.<questline>` open a questline. Daily quests need no NPC.
-   FancyNpcs loads its saved NPCs a few seconds after the server starts; an NPC created in those first seconds is lost, so wait a moment after a restart before `/npc create`.
+4. NPCs are FemMobs NPCs. Each quest giver is in FemMobs' `npcs.yml` with `quest: <questline>` (FemMobs ships one for every questline: jack, farmer_joe, old_finn, kyle, jade, hilda, brom, silas, experius, arcane_brewer, zuri, thorne, seraph, willow, marlowe, ostrava, morwen), not placed yet. The link lives in that config, so it already holds: stand where an NPC should be and run `/femmobs npc movehere <id>`, and right-clicking it opens its questline, counts for `talk` objectives, and "Return to" messages use where it stands. `/femquests npc list` shows which are placed. Also possible: a FancyNpcs NPC named in a quest file's `npc.fancynpcs` (the ported files still carry the live server's FancyNpcs ids, for `/femmobs npc import quests`), `/femquests talk <player> <questline>` (command blocks), or an entity tagged `femquests.npc.<questline>`. Daily quests need no NPC.
 
 ### Moving over from BetonQuest
 
@@ -29,7 +28,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 | `/femquests complete <player> <quest>` | Marks a quest finished without rewards (for fixing stuck players). |
 | `/femquests reset <player> <quest\|questline\|all>` | Forgets progress, so the quest(s) can be done again. |
 | `/femquests talk <player> <questline>` | Opens that NPC's conversation for a player, for command blocks, other NPC plugins, or FancyNpcs `console_command` actions. |
-| `/femquests npc list` | Which FancyNpcs NPC each questline uses and where it stands, or that it's missing (with the `/npc create` to make it). |
+| `/femquests npc list` | Where each questline's NPC stands (the placed FemMobs NPC with `quest: <questline>`), or that it isn't placed yet. |
 | `/femquests import betonquest [dry-run\|overwrite]` | Copies progress from BetonQuest; see above. |
 | `/femquests reload` | Reloads `config.yml`, `messages.yml` and every quest file. Player progress is kept. |
 
@@ -74,7 +73,7 @@ quests:
       display: ["<light_purple>Timber enchanted book"]   # shown for command rewards
 ```
 
-"Return to Jack (x, y, z)" messages, the boss bar and the book use where the NPC actually stands: the FancyNpcs NPC if it exists, else `npc.location`. Questline option `order:` sorts the quest book (lower first).
+"Return to Jack (x, y, z)" messages, the boss bar and the book use where the NPC actually stands: the placed FemMobs NPC with `quest: <questline>`, else the FancyNpcs NPC, else `npc.location`. Questline option `order:` sorts the quest book (lower first).
 
 Every offer lists the quest's objectives and rewards under the NPC's line, so offer text doesn't need to repeat the numbers.
 

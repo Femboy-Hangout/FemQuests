@@ -10,8 +10,7 @@ description:
 
 npc:
   name: "Seraph"
-  # A FancyNpcs NPC named "seraph" (/npc create seraph).
-  fancynpcs: seraph
+  # The FemMobs NPC "seraph" (quest: theend in FemMobs' npcs.yml) hands this out.
 
 dialogue:
   finished: "You've walked the Void and come back. Few can say that. Safe travels, friend."
