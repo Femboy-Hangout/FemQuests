@@ -24,6 +24,15 @@ daily:
 npc:
   name: "Daily Quests"
 
+# Only used if an NPC hands these out (e.g. a FemMobs NPC with quest: daily); the quest book needs no NPC.
+dialogue:
+  offer: "Here's one of today's jobs: <quest>. Want it?"
+  accept: "I'll do it."
+  accepted: "Good luck! It finishes by itself once it's done."
+  progress: "Still working on it? Here's what's left."
+  cooldown: "That's everything for today. New jobs in <time>."
+  locked: "Come back once you've finished <requirement>."
+
 quests:
   daily_firewood:
     name: "<#fde047>☀ Firewood"

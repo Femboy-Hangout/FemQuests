@@ -11,7 +11,7 @@ description:
 
 npc:
   name: "Willow"
-  # A FancyNpcs NPC named "willow" (/npc create willow), or /femquests npc spawn lushcaves.
+  # A FancyNpcs NPC named "willow" (/npc create willow), or a FemMobs NPC with quest: lushcaves.
   fancynpcs: willow
 
 dialogue:

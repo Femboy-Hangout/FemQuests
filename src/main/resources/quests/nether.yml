@@ -9,7 +9,7 @@ description:
 
 npc:
   name: "Zuri"
-  # A FancyNpcs NPC named "zuri" (/npc create zuri), or /femquests npc spawn nether.
+  # A FancyNpcs NPC named "zuri" (/npc create zuri), or a FemMobs NPC with quest: nether.
   fancynpcs: zuri
 
 dialogue:

@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Brom"
-  # A FancyNpcs NPC named "brom" (create it with /npc create brom), or /femquests npc spawn forge.
+  # A FancyNpcs NPC named "brom" (create it with /npc create brom), or a FemMobs NPC with quest: forge.
   fancynpcs: brom
 
 dialogue:

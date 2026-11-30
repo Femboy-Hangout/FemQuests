@@ -9,7 +9,7 @@ description:
 
 npc:
   name: "Captain Marlowe"
-  # A FancyNpcs NPC named "marlowe" (/npc create marlowe), or /femquests npc spawn ocean.
+  # A FancyNpcs NPC named "marlowe" (/npc create marlowe), or a FemMobs NPC with quest: ocean.
   fancynpcs: marlowe
 
 dialogue:

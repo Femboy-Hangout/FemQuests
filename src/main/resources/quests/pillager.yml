@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Captain Thorne"
-  # A FancyNpcs NPC named "thorne" (/npc create thorne), or /femquests npc spawn pillager.
+  # A FancyNpcs NPC named "thorne" (/npc create thorne), or a FemMobs NPC with quest: pillager.
   fancynpcs: thorne
 
 dialogue:
