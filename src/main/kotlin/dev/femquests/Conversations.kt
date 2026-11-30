@@ -152,12 +152,12 @@ class Conversations(private val plugin: FemQuestsPlugin) {
     }
 
     /**
-     * Clears the conversation [Settings.clearAfterSeconds] after the page just shown, unless the player has
-     * opened another page since. Chat lines can't be deleted, so chat style pushes them out with blank lines.
+     * Dialog style: closes the window [Settings.clearAfterSeconds] after the page just shown, unless the player
+     * has opened another page since. Chat style keeps its lines (chat can't delete single messages).
      */
     private fun clearLater(player: Player) {
         val seconds = plugin.settings.clearAfterSeconds
-        if (seconds <= 0) return
+        if (seconds <= 0 || plugin.settings.style != ConversationStyle.DIALOG) return
         val page = lastShown[player.uniqueId] ?: return
         player.scheduler.runDelayed(plugin, {
             if (lastShown[player.uniqueId] != page) return@runDelayed
