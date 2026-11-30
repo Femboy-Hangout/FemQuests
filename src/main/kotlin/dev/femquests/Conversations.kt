@@ -30,6 +30,8 @@ class Conversations(private val plugin: FemQuestsPlugin) {
     private class Page(val npc: String, val lines: List<Component>, val details: List<Component>, val buttons: List<Button>)
 
     private val sessions = ConcurrentHashMap<UUID, Long>()
+    /** The newest page shown to each player (unlike [sessions], kept after its buttons are used). */
+    private val lastShown = ConcurrentHashMap<UUID, Long>()
     private val counter = AtomicLong()
 
     // ------------------------------------------------------------------ flow
@@ -97,8 +99,12 @@ class Conversations(private val plugin: FemQuestsPlugin) {
                 if (quests.state(p, data, quest) != QuestState.Available) return@Button open(p, line)
                 quests.start(p, quest)
                 show(p, Page(line.npc.name, say(line, quest, p, "accepted"), objectiveLines(p, data, quest), emptyList()))
+                clearLater(p)
             },
-            Button(text(line, quest, "decline"), false) { p -> show(p, page(line, quest, p, listOf("declined"))) },
+            Button(text(line, quest, "decline"), false) { p ->
+                show(p, page(line, quest, p, listOf("declined")))
+                clearLater(p)
+            },
         )))
     }
 
@@ -129,6 +135,7 @@ class Conversations(private val plugin: FemQuestsPlugin) {
     private fun show(player: Player, page: Page) {
         val session = counter.incrementAndGet()
         sessions[player.uniqueId] = session
+        lastShown[player.uniqueId] = session
         when (plugin.settings.style) {
             ConversationStyle.CHAT -> showChat(player, page, session)
             ConversationStyle.DIALOG -> showDialog(player, page, session)
@@ -142,6 +149,23 @@ class Conversations(private val plugin: FemQuestsPlugin) {
             sessions.remove(player.uniqueId)
             button.action(player)
         }, null)
+    }
+
+    /**
+     * Clears the conversation [Settings.clearAfterSeconds] after the page just shown, unless the player has
+     * opened another page since. Chat lines can't be deleted, so chat style pushes them out with blank lines.
+     */
+    private fun clearLater(player: Player) {
+        val seconds = plugin.settings.clearAfterSeconds
+        if (seconds <= 0) return
+        val page = lastShown[player.uniqueId] ?: return
+        player.scheduler.runDelayed(plugin, {
+            if (lastShown[player.uniqueId] != page) return@runDelayed
+            when (plugin.settings.style) {
+                ConversationStyle.CHAT -> player.sendMessage(Component.text("\n".repeat(plugin.settings.clearLines - 1)))
+                ConversationStyle.DIALOG -> player.closeDialog()
+            }
+        }, null, seconds * 20)
     }
 
     private val timeout get() = Duration.ofSeconds(plugin.settings.answerTimeoutSeconds)
@@ -186,5 +210,8 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         player.showDialog(Dialog.create { it.empty().base(base).type(type) })
     }
 
-    fun forget(player: Player) { sessions.remove(player.uniqueId) }
+    fun forget(player: Player) {
+        sessions.remove(player.uniqueId)
+        lastShown.remove(player.uniqueId)
+    }
 }
