@@ -71,7 +71,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             fancyNpcs = true
         } else {
             val wanted = registry.questlines.values.count { it.npc.fancyNpcs != null }
-            if (wanted > 0) logger.info("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC. FemMobs NPCs (quest: <questline>) and /femquests talk work without it.")
+            if (wanted > 0) logger.warning("FancyNpcs isn't installed: $wanted questline(s) name a FancyNpcs NPC, and those NPCs can't open quests. Install FancyNpcs, or use /femquests talk <player> <questline>.")
         }
         if (server.pluginManager.isPluginEnabled("PlaceholderAPI")) {
             placeholders = FemQuestsExpansion(this).register()
@@ -231,8 +231,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             .then(Commands.literal("overwrite").executes { ctx -> import(ctx.sender, "overwrite") })))
         .build()
 
-    // FemQuests doesn't create NPCs: they come from FemMobs (`quest: <questline>`), FancyNpcs (`npc.fancynpcs`),
-    // any plugin or command block running /femquests talk, or any entity tagged femquests.npc.<questline>.
+    // FemQuests doesn't create NPCs: they're FancyNpcs NPCs (`npc.fancynpcs` in the quest file, made with /npc create),
+    // or anything running /femquests talk, or an entity tagged femquests.npc.<questline>.
     private fun npcCommand(): LiteralArgumentBuilder<CommandSourceStack> = Commands.literal("npc")
         .then(Commands.literal("list").executes { ctx -> npcList(ctx.sender) })
 
@@ -249,8 +249,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             "/femquests start <player> <quest>" to "start a quest for a player",
             "/femquests complete <player> <quest>" to "mark a quest finished (no rewards)",
             "/femquests reset <player> <quest|questline|all>" to "forget a player's progress",
-            "/femquests talk <player> <questline>" to "open an NPC conversation (for other NPC plugins and command blocks)",
-            "/femquests npc list" to "where each questline's NPC is (FemMobs, FancyNpcs or the file's location)",
+            "/femquests talk <player> <questline>" to "open an NPC conversation (command blocks, FancyNpcs actions)",
+            "/femquests npc list" to "which FancyNpcs NPC each questline uses and where it stands",
             "/femquests import betonquest [dry-run|overwrite]" to "copy progress from BetonQuest",
             "/femquests reload" to "reload config.yml, messages.yml and quests/",
         ).forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }
@@ -378,6 +378,16 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             ?: return false
         player.scheduler.run(this, { conversations.open(player, line) }, null)
         return true
+    }
+
+    /**
+     * Every questline's NPC for `/femmobs npc import quests`: `questline`, `name`, `locationText` (the quest
+     * file's `npc.location`), plus the FancyNpcs NPC's `location`, `skin`, `slim`, `glowing`, `glowColor`,
+     * `lookAtPlayers` and `scale` when FancyNpcs has it.
+     */
+    fun femMobsQuestNpcs(): List<Map<String, Any?>> = registry.questlines.values.map { line ->
+        val fancy = line.npc.fancyNpcs?.let { fancyNpcsHook?.describe(it) } ?: emptyMap()
+        mapOf("questline" to line.id, "name" to line.npc.name, "locationText" to line.npc.location) + fancy
     }
 
     /** Questline ids, for FemMobs' tab completion. */

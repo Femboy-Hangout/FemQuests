@@ -16,11 +16,10 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Quest NPCs. FemQuests doesn't create NPCs itself; a questline's NPC is any of:
- * - a FemMobs NPC with `quest: <questline>` (`/femmobs npc`), which calls [FemQuestsPlugin.femMobsOpenQuestline]
- *   and [FemQuestsPlugin.femMobsNpcTalk];
- * - a FancyNpcs NPC named in the quest file (`npc.fancynpcs`, see [FancyNpcsHook]);
- * - any real entity carrying the scoreboard tag `femquests.npc.<questline>` (another plugin can add it);
- * - anything that runs `/femquests talk <player> <questline>` (command blocks, other NPC plugins).
+ * - a FancyNpcs NPC named in the quest file (`npc.fancynpcs`, its id or name; see [FancyNpcsHook]) - the normal way;
+ * - anything that runs `/femquests talk <player> <questline>` (command blocks, FancyNpcs console_command actions);
+ * - any real entity carrying the scoreboard tag `femquests.npc.<questline>`;
+ * - a FemMobs NPC with `quest: <questline>` (FemMobs calls [FemQuestsPlugin.femMobsOpenQuestline]; unused for now).
  * All of them end up opening the same conversation.
  */
 class Npcs(private val plugin: FemQuestsPlugin) : Listener {
@@ -28,25 +27,26 @@ class Npcs(private val plugin: FemQuestsPlugin) : Listener {
 
 
     /**
-     * Where [line]'s NPC stands, as "x, y, z": the FemMobs NPC handing it out if there is one, else the FancyNpcs
-     * NPC, else the quest file's `npc.location`. Null if none is known.
+     * Where [line]'s NPC stands, as "x, y, z": the FancyNpcs NPC if it exists, else a FemMobs NPC handing it out,
+     * else the quest file's `npc.location`. Null if none is known.
      */
     fun locationText(line: Questline): String? {
-        femMobsNpc(line)?.let { return "${it.blockX}, ${it.blockY}, ${it.blockZ}" }
         line.npc.fancyNpcs?.let { id -> plugin.fancyNpcsHook?.locate(id)?.let { return "${it.blockX}, ${it.blockY}, ${it.blockZ}" } }
+        femMobsNpc(line)?.let { return "${it.blockX}, ${it.blockY}, ${it.blockZ}" }
         return line.npc.location
     }
 
     /** How [line]'s NPC is found, for /femquests npc list. */
     fun describe(line: Questline): String {
-        val femMobs = femMobsNpc(line)
         val fancy = line.npc.fancyNpcs?.let { id -> plugin.fancyNpcsHook?.locate(id) }
+        val femMobs = if (fancy == null) femMobsNpc(line) else null
+        val missing = line.npc.fancyNpcs?.let { "FancyNpcs NPC '$it' not found (/npc create $it)" } ?: "no npc.fancynpcs in ${line.id}.yml"
         return when {
             line.daily != null -> "none needed (daily quests start from /quests)"
-            femMobs != null -> "FemMobs NPC at ${femMobs.blockX}, ${femMobs.blockY}, ${femMobs.blockZ} (${femMobs.world?.name})"
             fancy != null -> "FancyNpcs NPC at ${fancy.blockX}, ${fancy.blockY}, ${fancy.blockZ} (${fancy.world?.name})"
-            line.npc.location != null -> "no NPC found; messages use the file's location ${line.npc.location}"
-            else -> "no NPC yet (give a FemMobs NPC quest: ${line.id})"
+            femMobs != null -> "FemMobs NPC at ${femMobs.blockX}, ${femMobs.blockY}, ${femMobs.blockZ} (${femMobs.world?.name})"
+            line.npc.location != null -> "$missing; messages use the file's location ${line.npc.location}"
+            else -> missing
         }
     }
 

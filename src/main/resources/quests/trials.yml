@@ -10,7 +10,7 @@ description:
 
 npc:
   name: "Ostrava"
-  # A FancyNpcs NPC named "ostrava" (/npc create ostrava), or a FemMobs NPC with quest: trials.
+  # A FancyNpcs NPC named "ostrava" (/npc create ostrava).
   fancynpcs: ostrava
 
 dialogue:
