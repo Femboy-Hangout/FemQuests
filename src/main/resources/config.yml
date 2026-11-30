@@ -11,10 +11,10 @@ conversation:
   # Answers stop working after this many seconds (talk to the NPC again).
   answer-timeout-seconds: 300
   # After a quest is accepted or declined, wait this many seconds, then clear the conversation:
-  # chat style pushes it out of chat with blank lines (clear-lines of them; 100 is the whole chat history),
-  # dialog style closes the window. Skipped if the player has opened another conversation since. 0 = off.
+  # chat style pushes it out of view with clear-lines blank lines (20 fills the open chat; older lines stay
+  # in the scroll-back, 100 would wipe it all), dialog style closes the window. Skipped if the player has opened another conversation since. 0 = off.
   clear-after-seconds: 4
-  clear-lines: 100
+  clear-lines: 20
 
 progress:
   # Creative-mode players don't progress block, item and mob objectives.

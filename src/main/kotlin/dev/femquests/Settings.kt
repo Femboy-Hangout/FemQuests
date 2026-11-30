@@ -55,7 +55,7 @@ class Settings(
                 interactCooldownMs = config.getLong("conversation.interact-cooldown-ms", 500).coerceAtLeast(0),
                 answerTimeoutSeconds = config.getLong("conversation.answer-timeout-seconds", 300).coerceIn(10, 3600),
                 clearAfterSeconds = config.getLong("conversation.clear-after-seconds", 4).coerceIn(0, 60),
-                clearLines = config.getInt("conversation.clear-lines", 100).coerceIn(1, 100),
+                clearLines = config.getInt("conversation.clear-lines", 20).coerceIn(1, 100),
                 ignoreCreative = config.getBoolean("progress.ignore-creative", true),
                 actionBar = config.getBoolean("progress.action-bar", false),
                 bossBarSeconds = config.getInt("progress.boss-bar-seconds", 5).coerceIn(0, 600),
