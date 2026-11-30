@@ -15,6 +15,8 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.PotionMeta
 import org.bukkit.potion.PotionType
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** What a player has to do for one objective. Each type is counted by one listener in [Objectives]. */
 enum class ObjectiveType(val key: String) {
@@ -159,6 +161,17 @@ class NpcSpec(
     val location: String?,
 )
 
+/**
+ * A daily questline: every day [pick] of its quests are offered (the same ones for everyone), each can be done
+ * once that day, and everything resets at midnight in [zone]. Players start them from the quest book.
+ */
+class DailySpec(val pick: Int, val zone: ZoneId) {
+    fun today(): LocalDate = LocalDate.now(zone)
+    fun startOfToday(): Long = today().atStartOfDay(zone).toInstant().toEpochMilli()
+    fun secondsToReset(): Long =
+        ((today().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - System.currentTimeMillis()) / 1000).coerceAtLeast(1)
+}
+
 class Questline(
     val id: String,
     /** Sort order in the quest book and lists (`order:`, lower first; easy questlines first). */
@@ -169,7 +182,17 @@ class Questline(
     val npc: NpcSpec,
     val dialogue: Map<String, String>,
     val quests: List<Quest>,
-)
+    /** Set for a daily questline (`daily:`), null for a normal one. */
+    val daily: DailySpec? = null,
+) {
+    /** Today's quests of a daily questline (in file order), or every quest of a normal one. */
+    fun todays(): List<Quest> {
+        val spec = daily ?: return quests
+        if (quests.size <= spec.pick) return quests
+        val random = java.util.Random(spec.today().toEpochDay() * 1_000_003L + id.hashCode())
+        return quests.shuffled(random).take(spec.pick).sortedBy { it.index }
+    }
+}
 
 /** Every loaded questline, with lookups used by listeners. Immutable; replaced as a whole on reload. */
 class QuestRegistry(val questlines: Map<String, Questline>) {
@@ -248,6 +271,14 @@ object QuestLoader {
             fancyNpcs = npcSection?.getString("fancynpcs")?.takeIf { it.isNotBlank() },
             location = npcSection?.getString("location")?.takeIf { it.isNotBlank() },
         )
+        val daily = yaml.getConfigurationSection("daily")?.let { d ->
+            val zoneName = d.getString("timezone").orEmpty().trim()
+            val zone = if (zoneName.isEmpty()) ZoneId.systemDefault() else runCatching { ZoneId.of(zoneName) }.getOrElse {
+                errors += "daily.timezone: unknown time zone '$zoneName' (e.g. Europe/Amsterdam, UTC)"; ZoneId.systemDefault()
+            }
+            DailySpec(d.getInt("pick", 3).coerceAtLeast(1), zone)
+        }
+        val dailyRequires = yaml.getConfigurationSection("daily")?.let { stringList(it, "requires") }.orEmpty()
         val questsSection = yaml.getConfigurationSection("quests")
         if (questsSection == null || questsSection.getKeys(false).isEmpty()) {
             errors += "no 'quests:' section"
@@ -256,7 +287,7 @@ object QuestLoader {
             val section = questsSection!!.getConfigurationSection(key)
             if (section == null) { errors += "quests.$key must be a section"; return@mapIndexedNotNull null }
             if (!ID.matches(key)) { errors += "quest id '$key' may only use a-z, 0-9, _ and -"; return@mapIndexedNotNull null }
-            parseQuest(id, index, key, section, verbs, errors)
+            parseQuest(id, index, key, section, verbs, errors, daily != null, dailyRequires)
         }
         return Questline(
             id = id,
@@ -267,11 +298,13 @@ object QuestLoader {
             npc = npc,
             dialogue = strings(yaml.getConfigurationSection("dialogue")),
             quests = quests,
+            daily = daily,
         )
     }
 
     private fun parseQuest(
         line: String, index: Int, id: String, s: ConfigurationSection, verbs: Map<String, String>, errors: MutableList<String>,
+        daily: Boolean = false, dailyRequires: List<String> = emptyList(),
     ): Quest {
         val where = "quests.$id"
         val objectivesSection = s.getConfigurationSection("objectives")
@@ -281,7 +314,8 @@ object QuestLoader {
             if (os == null) { errors += "$where.objectives.$key must be a section"; null }
             else parseObjective(key, os, "$where.objectives.$key", verbs, errors)
         }
-        val turnIn = s.getBoolean("turn-in", true)
+        // Daily quests finish by themselves by default: they're started from the book, with no NPC to return to.
+        val turnIn = s.getBoolean("turn-in", !daily)
         if (!turnIn && objectives.any { it.type == ObjectiveType.DELIVER }) {
             errors += "$where: 'deliver' objectives need turn-in: true (items are handed over at the NPC)"
         }
@@ -296,9 +330,9 @@ object QuestLoader {
             rewards = parseRewards(s.getConfigurationSection("rewards"), "$where.rewards", errors),
             dialogue = strings(s.getConfigurationSection("dialogue")),
             turnIn = turnIn,
-            repeatable = s.getBoolean("repeatable", false),
+            repeatable = daily || s.getBoolean("repeatable", false),
             cooldownSeconds = s.getLong("cooldown-seconds", 0).coerceAtLeast(0),
-            requires = stringList(s, "requires"),
+            requires = (stringList(s, "requires") + dailyRequires).distinct(),
             permission = s.getString("permission")?.takeIf { it.isNotBlank() },
             broadcast = s.getBoolean("broadcast", false),
         )

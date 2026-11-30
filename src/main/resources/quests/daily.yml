@@ -1,0 +1,137 @@
+# Daily quests: every day 3 quests from the pool below are offered (the same 3 for everyone), each can be done
+# once that day, and they all reset at midnight. Players start them from /quests (the button at the bottom left);
+# they finish by themselves when the objectives are done, so there's no NPC.
+#
+# Rewards are kept about as small as one FemCore /rewards daily (8 bread, 16 torches, 4 bottles o' enchanting,
+# 16 bone meal, 2 ender pearls): a bonus for playing, ore-free, no emeralds. Doing all 3 is worth roughly three
+# of those, plus 3 XP levels.
+
+name: "<#fde047>☀ Daily Quests"
+icon: CLOCK
+order: 1
+description:
+  - "Three new quests every day."
+
+daily:
+  # How many of the quests below are offered each day.
+  pick: 3
+  # The midnight the quests reset at, e.g. Europe/Amsterdam or UTC. Blank = the server's clock (like FemCore's
+  # rewards.yml timezone; keep the two the same).
+  timezone: ""
+  # Quests to finish before daily quests unlock (Kyle's Getting Started).
+  requires: [starter1]
+
+npc:
+  name: "Daily Quests"
+
+quests:
+  daily_firewood:
+    name: "<#fde047>☀ Firewood"
+    description: ["Chop some wood."]
+    icon: OAK_LOG
+    objectives:
+      logs: { type: break, blocks: ["#logs"], amount: 32, label: "Logs (any)" }
+    rewards:
+      items: ["SCAFFOLDING 16"]
+      xp-levels: 1
+
+  daily_quarry:
+    name: "<#fde047>☀ Quarry"
+    description: ["Dig out some stone."]
+    icon: STONE
+    objectives:
+      stone: { type: break, blocks: [STONE, DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF], amount: 64, label: "Stone or Deepslate" }
+    rewards:
+      items: ["TORCH 16"]
+      xp-levels: 1
+
+  daily_harvest:
+    name: "<#fde047>☀ Harvest"
+    description: ["Bring in a harvest."]
+    icon: WHEAT
+    objectives:
+      crops: { type: break, blocks: [WHEAT, CARROTS, POTATOES, BEETROOTS], fully-grown: true, amount: 32, label: "Grown Crops" }
+    rewards:
+      items: ["BONE_MEAL 16"]
+      xp-levels: 1
+
+  daily_patrol:
+    name: "<#fde047>☀ Night Patrol"
+    description: ["Clear out the monsters."]
+    icon: ZOMBIE_HEAD
+    objectives:
+      monsters: { type: kill, entities: [ZOMBIE, HUSK, DROWNED, SKELETON, STRAY, SPIDER, CREEPER], amount: 10, label: "Monsters" }
+    rewards:
+      items: ["EXPERIENCE_BOTTLE 4"]
+      xp-levels: 1
+
+  daily_endermen:
+    name: "<#fde047>☀ Enderman Hunt"
+    description: ["Hunt a few endermen."]
+    icon: ENDER_PEARL
+    objectives:
+      endermen: { type: kill, entities: [ENDERMAN], amount: 3, label: "Endermen" }
+    rewards:
+      items: ["ENDER_PEARL 2"]
+      xp-levels: 1
+
+  daily_archery:
+    name: "<#fde047>☀ Bone Collector"
+    description: ["Take down some skeletons."]
+    icon: BOW
+    objectives:
+      skeletons: { type: kill, entities: [SKELETON, STRAY, BOGGED], amount: 8, label: "Skeletons" }
+    rewards:
+      items: ["ARROW 16"]
+      xp-levels: 1
+
+  daily_fishing:
+    name: "<#fde047>☀ Catch of the Day"
+    description: ["Do some fishing."]
+    icon: FISHING_ROD
+    objectives:
+      fish: { type: fish, items: [COD, SALMON, TROPICAL_FISH, PUFFERFISH], amount: 6, label: "Fish caught" }
+    rewards:
+      items: ["COOKED_SALMON 8"]
+      xp-levels: 1
+
+  daily_ranching:
+    name: "<#fde047>☀ Ranching"
+    description: ["Breed some animals."]
+    icon: WHEAT_SEEDS
+    objectives:
+      animals: { type: breed, entities: [COW, SHEEP, PIG, CHICKEN, RABBIT, GOAT], amount: 4, label: "Animals bred" }
+    rewards:
+      items: ["COOKED_BEEF 8"]
+      xp-levels: 1
+
+  daily_mining:
+    name: "<#fde047>☀ Mining Trip"
+    description: ["Mine some coal and iron."]
+    icon: IRON_PICKAXE
+    objectives:
+      coal: { type: break, blocks: [COAL_ORE, DEEPSLATE_COAL_ORE], amount: 12, label: "Coal Ore" }
+      iron: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 6, label: "Iron Ore" }
+    rewards:
+      items: ["GOLDEN_CARROT 4"]
+      xp-levels: 1
+
+  daily_market:
+    name: "<#fde047>☀ Market Day"
+    description: ["Trade with the villagers."]
+    icon: EMERALD
+    objectives:
+      trades: { type: trade, amount: 3, label: "Villager trades" }
+    rewards:
+      items: ["EXPERIENCE_BOTTLE 4"]
+      xp-levels: 1
+
+  daily_smelting:
+    name: "<#fde047>☀ Smeltery"
+    description: ["Keep the furnaces busy."]
+    icon: FURNACE
+    objectives:
+      smelted: { type: smelt, amount: 16, label: "Items smelted" }
+    rewards:
+      items: ["BREAD 8"]
+      xp-levels: 1

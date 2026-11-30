@@ -34,11 +34,20 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.4.3 | `test-server` | `d8de5c5` | Reward rebalance across all questlines; potion rewards (see "Current rewards"). |
 | 1.4.4 | `test-server` | `bc106b7` | New questline: The Pillager Threat (Captain Thorne). |
 | 1.5.0 | `test-server` | `ad054b2` | Quest book redesign. |
-| 1.5.1 | `test-server` | (see git log) | Kyle's Lifesteal quest replaced by First Steps (Kyle, a starter questline). Four new tier 4 questlines: The Lush Caves (Willow), The Sunken Temple (Captain Marlowe), The Trial Chambers (Ostrava), The Wither (Morwen). |
+| 1.5.1 | `test-server` | `8c5757e` | Kyle's Lifesteal quest replaced by First Steps (Kyle, a starter questline). Four new tier 4 questlines: The Lush Caves (Willow), The Sunken Temple (Captain Marlowe), The Trial Chambers (Ostrava), The Wither (Morwen). |
 
 ### Test-server changelog (everything not on `main` yet)
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
+
+| 1.6.0 | `test-server` | (see git log) | Daily quests (`daily:` questlines, `daily.yml`). |
+
+**1.6.0** (daily quests)
+- New questline option `daily:` (`pick`, `timezone`, `requires`). Its quests are a pool: each day `pick` of them are offered, the same for everyone (seeded by the date and questline id), each once per day; at midnight (in `timezone`, blank = server clock, like FemCore's rewards) everything resets. A quest started on an earlier day stays active until finished or abandoned. Quests in a daily questline are repeatable, finish by themselves (`turn-in` defaults to false), and get `daily.requires` added to their `requires`.
+- Quest book: daily questlines sit on the bottom row of the main page (slots 46 and 52, up to two), not in a tier row, and are left out of the header totals. Their page shows today's quests (no connectors), today's progress and the time to the reset; clicking an available one starts it. Status "★ Done for today · new quests in <time>". New `messages.yml` keys: `notify.unlocked-daily`, `book.status-daily-done`, `book.click-start`, `book.daily-*`, `daily.not-today`, two help lines.
+- Finishing the required quest sends "🔓 Daily quests unlocked » ☀ Daily Quests · open /quests" (once, not once per quest). `npc spawn all` skips daily questlines (no NPC).
+- `daily.yml`: ☀ Daily Quests, 3 a day from 11, unlocks after `starter1` (Kyle's Getting Started): Firewood (32 logs → 16 scaffolding), Quarry (64 stone → 16 torches), Harvest (32 grown crops → 16 bone meal), Night Patrol (10 monsters → 4 bottles o' enchanting), Enderman Hunt (3 endermen → 2 ender pearls), Bone Collector (8 skeletons → 16 arrows), Catch of the Day (6 fish → 8 cooked salmon), Ranching (breed 4 animals → 8 steak), Mining Trip (12 coal, 6 iron ore → 4 golden carrots), Market Day (3 trades → 4 bottles o' enchanting), Smeltery (smelt 16 → 8 bread). Every one also gives 1 XP level. Rewards are sized like one FemCore `/rewards` daily each (that file's dailies: 8 bread, 16 torches, 4 bottles, 16 bone meal, 2 pearls): ore-free, no emeralds.
+- Tested: unit tests for the daily pick (stable within a day, file order, pool ≤ pick, reset time); live on Paper 26.3-230, 9/9: the real `daily.yml` loads and its page shows 3 quests, both daily buttons on the main page, locked dailies can't be started, the unlock message, starting from the book and auto-finishing with rewards, no second run the same day, the other quests still startable, no errors. The midnight rollover itself is only unit-tested.
 
 **1.5.1** (more tier 4 questlines)
 - `lushcaves.yml`: Willow the cave keeper (FancyNpcs name `willow`), after `siphon3`. Glowing Caves (find a lush cave, pick up 16 glow berries, break 24 moss blocks), Glow Squid (4 glow squid, pick up 4 glow ink sacs, craft 4 glow item frames), The Axolotls (breed 3 axolotls, pick up a spore blossom, plant 4 flowering azaleas). Replaced a Deep Dark questline (Mira) that leaned on one-time Ancient City loot.
@@ -159,8 +168,8 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.5.1.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
-- `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.6.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`, `DailySpec` and `Questline.todays()` for daily questlines) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.
 - `Conversations.kt`: the NPC conversation flow (offer → accept/decline, check-in with progress and abandon-with-confirmation, turn-in that chains into the next offer, finished/locked/cooldown) and drawing it in chat (Adventure click callbacks) or as a Paper dialog. A session id makes old buttons stop working.
@@ -171,7 +180,7 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 - `FemQuestsExpansion.kt`: PlaceholderAPI `%femquests_...%` (tracked quest, counts, per-quest and per-questline values). Reads cached data only, so it's safe from scoreboard threads; offline players get empty values.
 - `BetonQuestImport.kt` + `src/main/resources/betonquest-import.yml`: reads BetonQuest's SQLite database (the server ships the xerial driver) and maps tags/objectives to quests. Counting objectives are stored as `target/amountLeft/direction/lastChange` (checked against BetonQuest 3.2.0's `CountingObjective$CountingData`), so progress = |target − amountLeft|, capped at the new amount. Per questline, the furthest quest reached decides: earlier quests count as done (old chains deleted `*_done` tags), that quest is done or active.
 - `Settings.kt` (`config.yml` snapshot and `messages.yml` lookups with bundled fallback), `Text.kt` (MiniMessage + `&` codes, placeholders).
-- `src/main/resources/quests/`: the seventeen questlines (starter, timber, replenish, fishing; autosmelt, laststand, forge, merchant; experiencesiphon, alchemist, nether, pillager; theend, lushcaves, ocean, trials, wither; Glacius/frostbite was removed in 1.2.0) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
+- `src/main/resources/quests/`: the seventeen questlines plus `daily.yml` (starter, timber, replenish, fishing; autosmelt, laststand, forge, merchant; experiencesiphon, alchemist, nether, pillager; theend, lushcaves, ocean, trials, wither; Glacius/frostbite was removed in 1.2.0) and `examples.yml` (disabled; every option, including the Ice King hand-in quest from `ice_king_quest.txt`).
 - `src/test/kotlin/dev/femquests/FemQuestsTest.kt`: unit tests for the import (progress parsing, chain inference, caps), text helpers, player data, and the H2 store (reopen, offline edit, YAML migration).
 - `README.md`: admin guide and full config reference.
 

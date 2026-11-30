@@ -97,6 +97,7 @@ quests:
       items: ["DIAMOND 1"]
 
   # A repeatable quest: offered again once the cooldown has passed (after every other quest here is done).
+  # For quests that reset every day at midnight, use a daily questline instead (see the end of this file).
   daily_ice:
     name: "<aqua>Daily Ice Delivery"
     repeatable: true
@@ -109,3 +110,22 @@ quests:
       ice: { type: deliver, items: [ICE], amount: 32 }
     rewards:
       items: ["EMERALD 4"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Daily questlines. Add a daily: section to a questline file (its own file, like quests/daily.yml) and its quests
+# become a pool: every day `pick` of them are offered (the same ones for everyone), each can be done once that
+# day, and they all reset at midnight. Players start them from /quests (a button at the bottom left of the main
+# page, no NPC needed) and they finish by themselves when the objectives are done (turn-in defaults to false;
+# set turn-in: true and an npc: to hand them in at an NPC instead). They don't count towards the book's totals.
+#
+# daily:
+#   pick: 3                  # quests offered per day
+#   timezone: ""             # which midnight: e.g. Europe/Amsterdam or UTC; blank = the server's clock
+#   requires: [starter1]     # quests to finish before any daily quest unlocks
+# quests:
+#   daily_firewood:
+#     name: "<yellow>☀ Firewood"
+#     objectives:
+#       logs: { type: break, blocks: ["#logs"], amount: 32 }
+#     rewards:
+#       items: ["SCAFFOLDING 16"]

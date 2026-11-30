@@ -160,3 +160,48 @@ class PlayerStoreTest {
         dir.deleteRecursively()
     }
 }
+
+class DailyQuestsTest {
+    private fun quest(id: String, index: Int) = Quest(
+        id, "daily", index, id, emptyList(), Material.PAPER, emptyList(),
+        Rewards(emptyList(), 0, 0, emptyList(), emptyList()), emptyMap(), false, true, 0, emptyList(), null, false,
+    )
+
+    private fun line(pick: Int, size: Int, zone: java.time.ZoneId = java.time.ZoneOffset.UTC) = Questline(
+        "daily", 1, "Daily", Material.CLOCK, emptyList(), NpcSpec("Daily", null, null), emptyMap(),
+        (0 until size).map { quest("d$it", it) }, DailySpec(pick, zone),
+    )
+
+    @Test
+    fun `picks the same quests all day, in file order`() {
+        val line = line(3, 11)
+        val today = line.todays()
+        assertEquals(3, today.size)
+        assertEquals(3, today.distinct().size)
+        assertEquals(today.sortedBy { it.index }, today)
+        assertEquals(today, line.todays())
+    }
+
+    @Test
+    fun `a pool no bigger than pick offers everything`() {
+        assertEquals(listOf("d0", "d1"), line(3, 2).todays().map { it.id })
+    }
+
+    @Test
+    fun `the reset is within a day and today started at most a day ago`() {
+        val spec = DailySpec(3, java.time.ZoneId.of("Europe/Amsterdam"))
+        assertTrue(spec.secondsToReset() in 1..86_400 + 3_600)
+        val sinceStart = System.currentTimeMillis() - spec.startOfToday()
+        assertTrue(sinceStart in 0..(86_400_000L + 3_600_000L))
+    }
+
+    @Test
+    fun `different days give different picks`() {
+        // Same pool, seeded by day: over two weeks of seeds, the picks must not all be the same.
+        val ids = (0 until 11).map { "d$it" }
+        val picks = (0L until 14L).map { day ->
+            ids.shuffled(java.util.Random(day * 1_000_003L + "daily".hashCode())).take(3).toSet()
+        }.toSet()
+        assertTrue(picks.size > 1)
+    }
+}

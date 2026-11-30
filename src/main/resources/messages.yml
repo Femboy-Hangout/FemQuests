@@ -76,6 +76,8 @@ notify:
   abandoned: "<#ff6b81>✖</#ff6b81> <#c084fc>Quest abandoned</#c084fc> <dark_gray>»</dark_gray> <quest>"
   # Finishing a quest unlocked another NPC's quest. <quest>, <questline>, <npc>, <location> (as in ready).
   unlocked: "<aqua>🔓</aqua> <#c084fc>Quest unlocked</#c084fc> <dark_gray>»</dark_gray> <quest> <dark_gray>·</dark_gray> <#a1a1aa>talk to</#a1a1aa> <white><npc></white><location>"
+  # A daily questline became available. <questline>.
+  unlocked-daily: "<aqua>🔓</aqua> <#c084fc>Daily quests unlocked</#c084fc> <dark_gray>»</dark_gray> <questline> <dark_gray>·</dark_gray> <#a1a1aa>open</#a1a1aa> <white>/quests</white>"
   # For quests with broadcast: true, to everyone. <player>, <quest>.
   broadcast: "<gold>★</gold> <white><player></white> <#a1a1aa>finished</#a1a1aa> <quest>"
   inventory-full: "<#ff6b81>✖</#ff6b81> <#a1a1aa>Your inventory is full, so some rewards dropped at your feet.</#a1a1aa>"
@@ -151,6 +153,9 @@ book:
     - "<#a1a1aa>finish easier ones, row by row."
     - ""
     - "<#a1a1aa>Click an active quest to track it."
+    - ""
+    - "<#a1a1aa>Daily quests (bottom left) give new"
+    - "<#a1a1aa>quests every day, reset at midnight."
   # Quest status lines.
   status-active: "<#ff7eb6>✦ In progress"
   status-ready: "<#7ee8a2>✔ Complete <dark_gray>·</dark_gray> <#a1a1aa>turn it in"
@@ -160,6 +165,8 @@ book:
   # <requirement> = the quest to finish first.
   status-locked: "<dark_gray>🔒 Locked</dark_gray> <dark_gray>·</dark_gray> <#a1a1aa>finish <requirement>"
   status-cooldown: "<#a1a1aa>⌛ Available again in <white><time></white>"
+  # A daily quest finished today. <time> = until the reset.
+  status-daily-done: "<gold>★ Done for today</gold> <dark_gray>·</dark_gray> <#a1a1aa>new quests in <white><time></white>"
   # Objective lines with a progress bar. <objective>, <progress>, <amount>, <bar>.
   objective: "<dark_gray>  ▪</dark_gray> <#a1a1aa><objective></#a1a1aa> <bar> <white><progress>/<amount></white>"
   objective-done: "<#7ee8a2>  ✔</#7ee8a2> <#a1a1aa><objective></#a1a1aa> <bar> <#7ee8a2><progress>/<amount></#7ee8a2>"
@@ -168,10 +175,23 @@ book:
   reward-line: "<dark_gray>  ▪</dark_gray> <white><reward></white>"
   click-track: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to track this quest"
   click-untrack: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to stop tracking"
+  click-start: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>Click to start this quest"
+  # Daily questlines (daily: in a quest file): a button at the bottom left of the main page. <done>, <total>,
+  # <bar>, <time> (until the midnight reset).
+  daily-progress: "<#a1a1aa>Today</#a1a1aa> <dark_gray>»</dark_gray> <bar> <white><done>/<total></white>"
+  daily-reset: "<#a1a1aa>New quests in</#a1a1aa> <white><time></white>"
+  daily-finished: "<gold>★ All done for today"
+  daily-hint: "<#a1a1aa>Click a quest to start it. No NPC needed:"
+  daily-hint-2: "<#a1a1aa>it finishes by itself when it's done."
   # The book has nothing to show.
   empty: "<#a1a1aa>No quests yet. Look for NPCs to talk to!"
   back: "<yellow>← Back"
   close: "<#ff6b81>✖ Close"
+
+# Daily questlines.
+daily:
+  # Shown as the reason a pool quest can't be started: it isn't one of today's.
+  not-today: "another day"
 
 # Clicking a quest in the book to track it.
 tracking:

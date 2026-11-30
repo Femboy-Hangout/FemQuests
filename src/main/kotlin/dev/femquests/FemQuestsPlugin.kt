@@ -429,7 +429,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
 
     /** Every questline's NPC in a circle around the player (4 blocks out), facing the middle. For test servers. */
     private fun npcSpawnAll(player: Player, type: EntityType): Int {
-        val lines = registry.questlines.values.toList()
+        // Daily questlines are started from the quest book, so they have no NPC to spawn.
+        val lines = registry.questlines.values.filter { it.daily == null }
         player.scheduler.run(this, {
             val center = player.location.toBlockLocation().add(0.5, 0.0, 0.5)
             val eye = center.clone().add(0.0, 1.6, 0.0)
@@ -461,7 +462,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         const val ADMIN = "femquests.admin"
         const val USE = "femquests.use"
         /** Quest files copied to plugins/FemQuests/quests/ on first start. */
-        val BUNDLED_QUESTS = listOf("starter", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
+        val BUNDLED_QUESTS = listOf("starter", "daily", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
         val NPC_TYPES = listOf("VILLAGER", "WANDERING_TRADER", "ARMOR_STAND", "MANNEQUIN", "ZOMBIE", "SKELETON", "PIGLIN", "ALLAY", "IRON_GOLEM", "WITCH")
     }
 }
