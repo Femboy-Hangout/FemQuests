@@ -302,14 +302,13 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         return item(material, messages.get("book.tier", "tier" to tier, "name" to name).colorIfAbsent(color), messages.list("book.tier-lore"))
     }
 
-    /** Gray glass border with pink corners. */
+    /** Gray glass border. */
     private fun frame(menu: Menu, rows: Int) {
         val size = rows * 9
         for (slot in 0 until size) {
             val r = slot / 9; val c = slot % 9
             if (r == 0 || r == rows - 1 || c == 0 || c == 8) menu.set(slot, pane(Material.GRAY_STAINED_GLASS_PANE))
         }
-        for (corner in listOf(0, 8, size - 9, size - 1)) menu.set(corner, pane(Material.PINK_STAINED_GLASS_PANE))
     }
 
     private fun pane(material: Material): ItemStack = ItemStack(material).also { item ->
