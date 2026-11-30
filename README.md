@@ -5,7 +5,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 ## Install
 
 1. Copy `build/libs/FemQuests-1.5.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
-2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the sixteen questlines plus a disabled `examples.yml` reference.
+2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the seventeen questlines plus a disabled `examples.yml` reference.
 3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
 4. NPCs: with FancyNpcs installed, each quest file's `npc.fancynpcs` (the NPC's id or name) links it, and the ported files already carry your NPC ids. Without FancyNpcs, use `/femquests npc bind <questline>` while looking at any entity, or `/femquests npc spawn <questline>`.
 
