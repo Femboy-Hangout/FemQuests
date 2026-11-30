@@ -1,17 +1,17 @@
-# Rowan the guide: a first questline for new players. Dig, chop, farm a little, and find a village.
-# Tier 1, open to everyone, first in the book. Uses the NPC that used to give Kyle's Lifesteal quest
-# (FancyNpcs "lifesteal_quest"); change its name and skin in FancyNpcs. Planting a crop and harvesting it once
-# it's fully grown counts (fully-grown crops aren't checked for being placed).
+# Kyle the guide: a first questline for new players. Dig, chop, farm a little, and find a village.
+# Tier 1, open to everyone, first in the book. Planting a crop and harvesting it once it's fully grown counts
+# (fully-grown crops aren't checked for being placed).
 
 name: "<#38bdf8>⚑ First Steps"
 icon: GRASS_BLOCK
 order: 9
 description:
-  - "Settle in with Rowan's help."
+  - "Settle in with Kyle's help."
 
 npc:
-  name: "Rowan"
-  fancynpcs: lifesteal_quest
+  name: "Kyle"
+  # A FancyNpcs NPC named "kyle" (/npc create kyle), or /femquests npc spawn starter.
+  fancynpcs: kyle
 
 dialogue:
   finished: "Look at you, all settled in! Jack, Farmer Joe and Old Finn have work for you now. Go say hello."
