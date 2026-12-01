@@ -74,10 +74,13 @@ quests:
       accepted: "The skeletons only drop their skulls now and then, so keep hunting. A Looting sword helps. And whatever you do, don't put them on soul sand."
       progress: "How many skulls so far?"
       missing-items: "Not yet. Here's what I still need."
-      complete: "Three skulls, sealed for good. The Wither will never rise from these. Take this beacon, it's worth more lit than any star."
+      complete: "Three skulls, sealed for good. The Wither will never rise from these. Take this book: Looting III, for the next time you hunt them."
     objectives:
       skeletons: { type: kill, entities: [WITHER_SKELETON], amount: 20, label: "Wither Skeletons" }
       skulls: { type: deliver, items: [WITHER_SKELETON_SKULL], amount: 3, label: "Wither Skeleton Skulls (bring)" }
     rewards:
-      items: ["BEACON 1", "GOLDEN_APPLE 2", "EMERALD 5"]
+      items:
+        - { material: ENCHANTED_BOOK, enchantments: { looting: 3 } }
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 5"
       xp-levels: 12

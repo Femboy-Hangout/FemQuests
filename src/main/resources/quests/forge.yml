@@ -74,7 +74,7 @@ quests:
       accept: "Let's finish this."
       accepted: "Ancient debris hides at the bottom of the Nether. Smelt it into scrap. Bring a fire resistance potion."
       progress: "The final work is the hardest. Keep going!"
-      complete: "Magnificent! You've earned the title of Master Smith. Take my secret designs, and make your armor your own."
+      complete: "Magnificent! You've earned the title of Master Smith. Take my own anvil, a book to toughen that armor, and one of my secret designs."
     objectives:
       helmet: { type: craft, items: [DIAMOND_HELMET], amount: 1, label: "Diamond Helmet crafted" }
       chestplate: { type: craft, items: [DIAMOND_CHESTPLATE], amount: 1, label: "Diamond Chestplate crafted" }
@@ -82,5 +82,9 @@ quests:
       boots: { type: craft, items: [DIAMOND_BOOTS], amount: 1, label: "Diamond Boots crafted" }
       scrap: { type: smelt, items: [NETHERITE_SCRAP], amount: 4, label: "Netherite Scrap smelted" }
     rewards:
-      items: ["RIB_ARMOR_TRIM_SMITHING_TEMPLATE 1", "SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE 1", "EMERALD 5"]
+      items:
+        - "ANVIL 1"
+        - { material: ENCHANTED_BOOK, enchantments: { protection: 3 } }
+        - "RIB_ARMOR_TRIM_SMITHING_TEMPLATE 1"
+        - "EMERALD 5"
       xp-levels: 10
