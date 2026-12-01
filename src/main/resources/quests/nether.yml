@@ -74,11 +74,16 @@ quests:
       accept: "To the bastions."
       accepted: "Piglin brutes don't care about your gold armor. Bring good gear and plenty of food."
       progress: "The bastions don't give up their gold easily!"
-      complete: "You raided a bastion and lived! You're a true Nether trader now. Take this trophy, and a record the piglins guard with their lives."
+      complete: "You raided a bastion and lived! You're a true Nether trader now. Take this trophy, a record the piglins guard with their lives, and a book that makes soul sand feel like stone."
     objectives:
       brutes: { type: kill, entities: [PIGLIN_BRUTE], amount: 2, label: "Piglin Brutes" }
       gold_blocks: { type: deliver, items: [GOLD_BLOCK], amount: 4, label: "Gold Blocks (bring)" }
       gilded: { type: deliver, items: [GILDED_BLACKSTONE], amount: 1, label: "Gilded Blackstone (bring)" }
     rewards:
-      items: ["MUSIC_DISC_PIGSTEP 1", "PIGLIN_HEAD 1", "EMERALD 5"]
+      items:
+        - { material: ENCHANTED_BOOK, enchantments: { soul_speed: 3 } }
+        - "MUSIC_DISC_PIGSTEP 1"
+        - "PIGLIN_HEAD 1"
+        - "GOLDEN_APPLE 2"
+        - "EMERALD 5"
       xp-levels: 10

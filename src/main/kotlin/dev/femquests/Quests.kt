@@ -12,6 +12,7 @@ import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.EntityType
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.EnchantmentStorageMeta
 import org.bukkit.inventory.meta.PotionMeta
 import org.bukkit.potion.PotionType
 import java.io.File
@@ -93,7 +94,10 @@ class ItemReward(
         if (name != null || lore.isNotEmpty() || enchantments.isNotEmpty() || potion != null) item.editMeta { meta ->
             name?.let { meta.displayName(Text.item(it)) }
             if (lore.isNotEmpty()) meta.lore(lore.map { Text.item(it) })
-            enchantments.forEach { (enchantment, level) -> meta.addEnchant(enchantment, level, true) }
+            // An enchanted book stores its enchantments (usable in an anvil); anything else wears them.
+            enchantments.forEach { (enchantment, level) ->
+                if (meta is EnchantmentStorageMeta) meta.addStoredEnchant(enchantment, level, true) else meta.addEnchant(enchantment, level, true)
+            }
             if (potion != null && meta is PotionMeta) meta.basePotionType = potion
         }
     }
@@ -103,9 +107,14 @@ class ItemReward(
         val what = name?.let(Text::plain)
             ?: potion?.let { "${Text.pretty(it.key.key.removePrefix("long_").removePrefix("strong_"))} ${Text.pretty(material.name)}" }
             ?: Text.pretty(material.name)
-        return "${amount}× $what"
+        // Enchanted books say what they hold: "1× Enchanted Book (Looting III)".
+        val held = if (name == null && material == Material.ENCHANTED_BOOK && enchantments.isNotEmpty())
+            " (" + enchantments.entries.joinToString(", ") { (e, l) -> "${Text.pretty(e.key.key)} ${roman(l)}" } + ")" else ""
+        return "${amount}× $what$held"
     }
 }
+
+private fun roman(n: Int) = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X").getOrElse(n - 1) { n.toString() }
 
 class Rewards(
     val items: List<ItemReward>,

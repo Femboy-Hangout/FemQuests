@@ -69,14 +69,14 @@ quests:
     description: ["Find an End City and take a little of its treasure."]
     icon: SHULKER_SHELL
     dialogue:
-      offer: "The last thing I want to see: the End Cities, the purple towers on the outer islands. Bring me a piece of one, and a couple of shulker shells."
+      offer: "The last thing I want to see: the End Cities, the purple towers on the outer islands. Bring me a piece of one, and collect a couple of shulker shells for yourself."
       accept: "To the End City."
       accepted: "Shulkers make you float when they hit you. Bring milk to clear it, or slow falling."
       progress: "The towers are tall. Keep climbing!"
       complete: "You found an End City! That's everything I ever dreamed of seeing. Take this shulker box, and my thanks."
     objectives:
       shulkers: { type: kill, entities: [SHULKER], amount: 4, label: "Shulkers" }
-      shells: { type: deliver, items: [SHULKER_SHELL], amount: 2, label: "Shulker Shells (bring)" }
+      shells: { type: pickup, items: [SHULKER_SHELL], amount: 2, label: "Shulker Shells (keep them)" }
       purpur: { type: break, blocks: [PURPUR_BLOCK, PURPUR_PILLAR], amount: 16, label: "End City Purpur" }
     rewards:
       items: ["SHULKER_BOX 1", "ENCHANTED_GOLDEN_APPLE 1", "EMERALD 5"]

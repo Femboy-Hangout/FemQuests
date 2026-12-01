@@ -35,8 +35,8 @@ quests:
       complete: "You found them! Take these potions: down there, it pays to see in the dark."
     objectives:
       lush: { type: biome, biomes: [lush_caves], label: "Find a lush cave" }
-      berries: { type: pickup, items: [GLOW_BERRIES], amount: 16, label: "Glow Berries" }
-      moss: { type: break, blocks: [MOSS_BLOCK], amount: 24, label: "Moss Blocks" }
+      berries: { type: pickup, items: [GLOW_BERRIES], amount: 32, label: "Glow Berries" }
+      moss: { type: break, blocks: [MOSS_BLOCK], amount: 64, label: "Moss Blocks" }
     rewards:
       items:
         - { material: POTION, potion: long_night_vision, amount: 3 }
@@ -55,9 +55,9 @@ quests:
       progress: "Still diving in the dark?"
       complete: "Look at them shine! Take this pickaxe, it'll find you more from every ore."
     objectives:
-      squid: { type: kill, entities: [GLOW_SQUID], amount: 4, label: "Glow Squid" }
-      ink: { type: pickup, items: [GLOW_INK_SAC], amount: 4, label: "Glow Ink Sacs" }
-      frames: { type: craft, items: [GLOW_ITEM_FRAME], amount: 4, label: "Glow Item Frames crafted" }
+      squid: { type: kill, entities: [GLOW_SQUID], amount: 8, label: "Glow Squid" }
+      ink: { type: pickup, items: [GLOW_INK_SAC], amount: 8, label: "Glow Ink Sacs" }
+      frames: { type: craft, items: [GLOW_ITEM_FRAME], amount: 8, label: "Glow Item Frames crafted" }
     rewards:
       items:
         - { material: DIAMOND_PICKAXE, enchantments: { fortune: 1 } }
@@ -70,15 +70,16 @@ quests:
     description: ["Raise axolotls and help the caves spread."]
     icon: AXOLOTL_BUCKET
     dialogue:
-      offer: "Last thing, and my favourite: the axolotls. Raise a few for me. Then bring back a spore blossom, and plant flowering azaleas so the caves keep growing."
+      offer: "Last thing, and my favourite: the axolotls. Raise a few for me. Then bring back spore blossoms, plant flowering azaleas so the caves keep growing, and break open an amethyst geode for me."
       accept: "I'll look after the axolotls."
-      accepted: "Axolotls breed when you feed them a bucket of tropical fish. Spore blossoms hang from lush cave ceilings, and bone meal on moss grows flowering azaleas."
+      accepted: "Axolotls breed when you feed them a bucket of tropical fish. Spore blossoms hang from lush cave ceilings, and bone meal on moss grows flowering azaleas. Geodes are the purple-lined hollows deep underground; break the grown clusters."
       progress: "How are the little ones?"
       complete: "Look at them all! You're a true keeper of the caves now. Take this design, it comes from the oldest jungle temples."
     objectives:
-      axolotls: { type: breed, entities: [AXOLOTL], amount: 3, label: "Axolotls bred" }
-      blossom: { type: pickup, items: [SPORE_BLOSSOM], amount: 1, label: "Spore Blossom" }
-      azaleas: { type: place, blocks: [FLOWERING_AZALEA], amount: 4, label: "Flowering Azaleas planted" }
+      axolotls: { type: breed, entities: [AXOLOTL], amount: 6, label: "Axolotls bred" }
+      blossom: { type: pickup, items: [SPORE_BLOSSOM], amount: 2, label: "Spore Blossoms" }
+      azaleas: { type: place, blocks: [FLOWERING_AZALEA], amount: 8, label: "Flowering Azaleas planted" }
+      amethyst: { type: break, blocks: [AMETHYST_CLUSTER], amount: 8, label: "Amethyst Clusters (geodes)" }
     rewards:
       items:
         - "WILD_ARMOR_TRIM_SMITHING_TEMPLATE 1"
