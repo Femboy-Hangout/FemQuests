@@ -84,7 +84,7 @@ quests:
     rewards:
       items:
         - "ANVIL 1"
-        - { material: ENCHANTED_BOOK, enchantments: { protection: 3 } }
+        - { material: ENCHANTED_BOOK, enchantments: { protection: 2 } }
         - "RIB_ARMOR_TRIM_SMITHING_TEMPLATE 1"
         - "EMERALD 5"
       xp-levels: 10
