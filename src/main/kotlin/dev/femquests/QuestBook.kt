@@ -3,11 +3,16 @@ package dev.femquests
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.SkullMeta
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 /**
  * `/quests`: the quest book. The main page is a framed 6-row menu with a header (the player's head and totals),
@@ -20,15 +25,33 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
     private val messages get() = plugin.messages
     private val registry get() = plugin.registry
 
+    // ------------------------------------------------------------------ whose book
+
+    /**
+     * Whose quests a book shows and who looks at it. A player's own book is interactive; a staff member viewing
+     * someone else's (`/femquests view`) gets the same pages read-only: clicking a quest neither tracks nor starts it.
+     * [online] is only set for the viewer's own book, so another player's inventory is never read off their thread.
+     */
+    class View(val viewer: Player, val uuid: UUID, val name: String, val data: PlayerQuests) {
+        val readOnly get() = viewer.uniqueId != uuid
+        val online: Player? get() = viewer.takeIf { !readOnly }
+    }
+
+    private fun own(player: Player) = View(player, player.uniqueId, player.name, plugin.store.get(player.uniqueId))
+
+    fun open(player: Player) = open(own(player))
+    fun openQuestline(player: Player, line: Questline) = openQuestline(own(player), line)
+
     // ------------------------------------------------------------------ main page
 
-    fun open(player: Player) {
-        val data = plugin.store.get(player.uniqueId)
+    fun open(view: View) {
+        val data = view.data
         val lines = registry.questlines.values.filter { it.daily == null }
         val dailies = registry.questlines.values.filter { it.daily != null }
-        val menu = Menu(6, messages.get("book.title"))
+        val title = if (view.readOnly) messages.get("book.title-other", "player" to view.name) else messages.get("book.title")
+        val menu = Menu(6, title)
         frame(menu, 6)
-        menu.set(4, header(player, data))
+        menu.set(4, header(view))
 
         val byTier = lines.groupBy { tierOf(it) }.toSortedMap()
         val fitsTiers = byTier.size in 1..4 && byTier.values.all { it.size <= 7 }
@@ -42,27 +65,28 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
                 menu.set(r * 9, label); menu.set(r * 9 + 8, label)
                 for ((i, column) in columns(tierLines.size).withIndex()) {
                     val line = tierLines[i]
-                    menu.set(r * 9 + column, questlineButton(player, data, line)) { p, _ -> click(p); openQuestline(p, line) }
+                    menu.set(r * 9 + column, questlineButton(view, line)) { p, _ -> click(p); openQuestline(view, line) }
                 }
             }
         } else {
             // More tiers or questlines than the rows fit: fill the inner area in order.
             val inner = (1..4).flatMap { r -> (1..7).map { r * 9 + it } }
             for ((slot, line) in inner.zip(lines)) {
-                menu.set(slot, questlineButton(player, data, line)) { p, _ -> click(p); openQuestline(p, line) }
+                menu.set(slot, questlineButton(view, line)) { p, _ -> click(p); openQuestline(view, line) }
             }
         }
 
         for ((slot, line) in DAILY_SLOTS.zip(dailies)) {
-            menu.set(slot, dailyButton(player, data, line)) { p, _ -> click(p); openQuestline(p, line) }
+            menu.set(slot, dailyButton(view, line)) { p, _ -> click(p); openQuestline(view, line) }
         }
-        trackedButton(player, data)?.let { (stack, line) -> menu.set(48, stack) { p, _ -> click(p); openQuestline(p, line) } }
+        trackedButton(view)?.let { (stack, line) -> menu.set(48, stack) { p, _ -> click(p); openQuestline(view, line) } }
         menu.set(49, item(Material.BARRIER, messages.get("book.close"), emptyList())) { p, _ -> click(p); p.closeInventory() }
         menu.set(50, item(Material.KNOWLEDGE_BOOK, messages.get("book.help"), messages.list("book.help-lore")))
-        menu.open(player)
+        menu.open(view.viewer)
     }
 
-    private fun header(player: Player, data: PlayerQuests): ItemStack {
+    private fun header(view: View): ItemStack {
+        val data = view.data
         // Daily questlines are left out of the totals: they never finish for good.
         val lines = registry.questlines.values.filter { it.daily == null }
         val all = lines.flatMap { it.quests }
@@ -74,20 +98,21 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
             )
         }
         val tracked = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] }
-        val lore = listOf(
+        val lore = mutableListOf(
             messages.get("book.header-quests", "done" to questsDone, "total" to all.size, "bar" to bar(questsDone, all.size)),
             messages.get("book.header-lines", "done" to linesDone, "total" to lines.size),
             messages.get("book.header-active", "count" to active),
             if (tracked != null) messages.get("book.header-tracked", "quest" to Text.parsed(tracked.name)) else messages.get("book.header-tracked-none"),
             Component.empty(),
-            messages.get("book.header-hint"),
         )
-        return item(Material.PLAYER_HEAD, messages.get("book.header", "player" to player.name), lore).also { stack ->
-            stack.editMeta(SkullMeta::class.java) { it.owningPlayer = player }
+        lore += if (view.readOnly) messages.get("book.header-read-only") else messages.get("book.header-hint")
+        return item(Material.PLAYER_HEAD, messages.get("book.header", "player" to view.name), lore).also { stack ->
+            stack.editMeta(SkullMeta::class.java) { it.owningPlayer = Bukkit.getOfflinePlayer(view.uuid) }
         }
     }
 
-    private fun questlineButton(player: Player, data: PlayerQuests, line: Questline): ItemStack {
+    private fun questlineButton(view: View, line: Questline): ItemStack {
+        val data = view.data
         val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
         val finished = done == line.quests.size
         val current = quests.current(data, line)
@@ -100,8 +125,8 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         } else if (current != null) {
             lore += Component.empty()
             lore += Text.parsed(current.name)
-            lore += status(player, data, current)
-            if (data.isActive(current.id)) lore += objectiveLines(player, data, current)
+            lore += status(view, current)
+            if (data.isActive(current.id)) lore += objectiveLines(view, current)
         }
         lore += Component.empty()
         lore += npcLine(line)
@@ -111,7 +136,8 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
     }
 
     /** A daily questline's button: today's progress, the time to the reset, and the quest it would start next. */
-    private fun dailyButton(player: Player, data: PlayerQuests, line: Questline): ItemStack {
+    private fun dailyButton(view: View, line: Questline): ItemStack {
+        val data = view.data
         val spec = line.daily!!
         val total = line.todays().size
         val done = quests.doneToday(data, line)
@@ -124,8 +150,8 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         else if (current != null) {
             lore += Component.empty()
             lore += Text.parsed(current.name)
-            lore += status(player, data, current)
-            if (data.isActive(current.id)) lore += objectiveLines(player, data, current)
+            lore += status(view, current)
+            if (data.isActive(current.id)) lore += objectiveLines(view, current)
         }
         lore += Component.empty()
         lore += messages.get("book.daily-reset", "time" to Text.duration(spec.secondsToReset()))
@@ -134,10 +160,11 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         return item(line.icon, Text.parsed(line.name), lore, glow)
     }
 
-    private fun trackedButton(player: Player, data: PlayerQuests): Pair<ItemStack, Questline>? {
+    private fun trackedButton(view: View): Pair<ItemStack, Questline>? {
+        val data = view.data
         val quest = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] } ?: return null
         val lore = mutableListOf<Component>()
-        lore += objectiveLines(player, data, quest)
+        lore += objectiveLines(view, quest)
         lore += Component.empty()
         lore += messages.get("book.click-open")
         return item(Material.COMPASS, messages.get("book.tracked", "quest" to Text.parsed(quest.name)), lore, glow = true) to registry.questline(quest)
@@ -145,9 +172,10 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
 
     // ------------------------------------------------------------------ questline page
 
-    fun openQuestline(player: Player, line: Questline) {
-        val data = plugin.store.get(player.uniqueId)
-        val menu = Menu(5, messages.get("book.questline-title", "questline" to Text.parsed(line.name)))
+    fun openQuestline(view: View, line: Questline) {
+        val data = view.data
+        val title = messages.get("book.questline-title", "questline" to Text.parsed(line.name))
+        val menu = Menu(5, if (view.readOnly) messages.get("book.questline-title-other", "player" to view.name, "questline" to Text.parsed(line.name)) else title)
         frame(menu, 5)
         val daily = line.daily
         val headerLore = mutableListOf<Component>()
@@ -157,9 +185,11 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
             val done = quests.doneToday(data, line)
             headerLore += messages.get("book.daily-progress", "done" to done, "total" to total, "bar" to bar(done, total))
             headerLore += messages.get("book.daily-reset", "time" to Text.duration(daily.secondsToReset()))
-            headerLore += Component.empty()
-            headerLore += messages.get("book.daily-hint")
-            headerLore += messages.get("book.daily-hint-2")
+            if (!view.readOnly) {
+                headerLore += Component.empty()
+                headerLore += messages.get("book.daily-hint")
+                headerLore += messages.get("book.daily-hint-2")
+            }
         } else {
             val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
             headerLore += messages.get("book.questline-progress", "done" to done, "total" to line.quests.size, "bar" to bar(done, line.quests.size))
@@ -172,7 +202,7 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
             val cols = columns(path.size)
             for ((i, quest) in path.withIndex()) {
                 val slot = 18 + cols[i]
-                menu.set(slot, questButton(player, data, quest)) { p, _ -> clickQuest(p, data, line, quest) }
+                menu.set(slot, questButton(view, quest)) { _, _ -> clickQuest(view, line, quest) }
                 // Connectors between spaced quests: green once the quest before is done. Daily quests are no path.
                 if (i > 0 && daily == null) for (gap in (18 + cols[i - 1] + 1) until slot) {
                     menu.set(gap, pane(if (data.isDone(path[i - 1].id)) Material.LIME_STAINED_GLASS_PANE else Material.GRAY_STAINED_GLASS_PANE))
@@ -180,22 +210,23 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
             }
         } else {
             val inner = (1..3).flatMap { r -> (1..7).map { r * 9 + it } }
-            for ((slot, quest) in inner.zip(path)) menu.set(slot, questButton(player, data, quest)) { p, _ -> clickQuest(p, data, line, quest) }
+            for ((slot, quest) in inner.zip(path)) menu.set(slot, questButton(view, quest)) { _, _ -> clickQuest(view, line, quest) }
         }
-        menu.set(39, item(Material.ARROW, messages.get("book.back"), emptyList())) { p, _ -> click(p); open(p) }
+        menu.set(39, item(Material.ARROW, messages.get("book.back"), emptyList())) { p, _ -> click(p); open(view) }
         menu.set(41, item(Material.BARRIER, messages.get("book.close"), emptyList())) { p, _ -> click(p); p.closeInventory() }
-        menu.open(player)
+        menu.open(view.viewer)
     }
 
-    /** Starts an available daily quest, or tracks/untracks an active quest. */
-    private fun clickQuest(player: Player, data: PlayerQuests, line: Questline, quest: Quest) {
-        if (line.daily != null && quests.state(player, data, quest) == QuestState.Available) {
+    /** Starts an available daily quest, or tracks/untracks an active quest. Nothing in a read-only book. */
+    private fun clickQuest(view: View, line: Questline, quest: Quest) {
+        val player = view.online ?: return
+        if (line.daily != null && quests.state(player, view.data, quest) == QuestState.Available) {
             click(player)
             quests.start(player, quest)
-            openQuestline(player, line)
+            openQuestline(own(player), line)
             return
         }
-        toggleTrack(player, data, line, quest)
+        toggleTrack(player, view.data, line, quest)
     }
 
     private fun toggleTrack(player: Player, data: PlayerQuests, line: Questline, quest: Quest) {
@@ -204,18 +235,19 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         val tracked = synchronized(data) { data.tracked } == quest.id
         quests.track(player, if (tracked) null else quest)
         player.sendMessage(messages.get(if (tracked) "tracking.stopped" else "tracking.started", "quest" to Text.parsed(quest.name)))
-        openQuestline(player, line)
+        openQuestline(own(player), line)
     }
 
-    private fun questButton(player: Player, data: PlayerQuests, quest: Quest): ItemStack {
-        val state = quests.state(player, data, quest)
+    private fun questButton(view: View, quest: Quest): ItemStack {
+        val data = view.data
+        val state = quests.state(view.online, data, quest)
         val locked = state is QuestState.Locked
-        val lore = mutableListOf(status(player, data, quest))
-        if (!locked) {
+        val lore = mutableListOf(status(view, quest))
+        if (!locked || view.readOnly) {
             quest.description.forEach { lore += Text.item("<#a1a1aa>$it") }
             lore += Component.empty()
             lore += messages.get("book.objectives")
-            lore += objectiveLines(player, data, quest)
+            lore += objectiveLines(view, quest)
             val rewards = quest.rewards.describe()
             if (rewards.isNotEmpty()) {
                 lore += Component.empty()
@@ -223,13 +255,20 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
                 rewards.forEach { lore += messages.get("book.reward-line", "reward" to Text.parsed(it)) }
             }
         }
+        val record = synchronized(data) { data.records[quest.id]?.copy() }
+        if (view.readOnly && record != null && record.completions > 0 && record.lastCompleted > 0) {
+            lore += Component.empty()
+            lore += messages.get("book.finished-at", "date" to DATE.format(Instant.ofEpochMilli(record.lastCompleted)))
+        }
         val tracked = data.isActive(quest.id) && synchronized(data) { data.tracked } == quest.id
-        if (data.isActive(quest.id)) {
-            lore += Component.empty()
-            lore += messages.get(if (tracked) "book.click-untrack" else "book.click-track")
-        } else if (state == QuestState.Available && registry.questline(quest).daily != null) {
-            lore += Component.empty()
-            lore += messages.get("book.click-start")
+        if (!view.readOnly) {
+            if (data.isActive(quest.id)) {
+                lore += Component.empty()
+                lore += messages.get(if (tracked) "book.click-untrack" else "book.click-track")
+            } else if (state == QuestState.Available && registry.questline(quest).daily != null) {
+                lore += Component.empty()
+                lore += messages.get("book.click-start")
+            }
         }
         val icon = if (locked) Material.GRAY_DYE else quest.icon
         val name = if (locked) Text.parsed(Text.plain(quest.name)).color(TextColor.color(0x71717a)) else Text.parsed(quest.name)
@@ -238,7 +277,7 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
 
     // ------------------------------------------------------------------ pieces
 
-    private fun status(player: Player, data: PlayerQuests, quest: Quest): Component = when (val state = quests.state(player, data, quest)) {
+    private fun status(view: View, quest: Quest): Component = when (val state = quests.state(view.online, view.data, quest)) {
         QuestState.Active -> messages.get("book.status-active")
         QuestState.Ready -> messages.get("book.status-ready")
         QuestState.Available -> messages.get("book.status-available")
@@ -246,15 +285,22 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         is QuestState.Cooldown -> messages.get(if (registry.questline(quest).daily != null) "book.status-daily-done" else "book.status-cooldown",
             "time" to Text.duration(state.secondsLeft))
         QuestState.Done -> {
-            val count = synchronized(data) { data.records[quest.id]?.completions ?: 1 }
+            val count = synchronized(view.data) { view.data.records[quest.id]?.completions ?: 1 }
             if (quest.repeatable) messages.get("book.status-done-repeatable", "count" to count) else messages.get("book.status-done")
         }
     }
 
-    private fun objectiveLines(player: Player, data: PlayerQuests, quest: Quest): List<Component> {
+    private fun objectiveLines(view: View, quest: Quest): List<Component> {
+        val data = view.data
         val active = data.isActive(quest.id)
+        val player = view.online
         return quest.objectives.map { o ->
-            val progress = if (active) quests.shownProgress(player, data, quest, o) else if (data.isDone(quest.id)) o.amount else 0
+            val progress = when {
+                active && player != null -> quests.shownProgress(player, data, quest, o)
+                active -> synchronized(data) { data.progress(quest.id, o.id) }.coerceAtMost(o.amount)
+                data.isDone(quest.id) -> o.amount
+                else -> 0
+            }
             messages.get(if (progress >= o.amount) "book.objective-done" else "book.objective",
                 "objective" to Text.parsed(o.label), "progress" to progress, "amount" to o.amount, "bar" to bar(progress, o.amount))
         }
@@ -330,6 +376,7 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
     private companion object {
         /** Bottom row of the main page, left and right of the tracked/close/help buttons. */
         val DAILY_SLOTS = listOf(46, 52)
+        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(ZoneId.systemDefault())
         val TIERS = listOf(
             Material.LIME_STAINED_GLASS_PANE to TextColor.color(0x7ee8a2),
             Material.YELLOW_STAINED_GLASS_PANE to TextColor.color(0xfde047),

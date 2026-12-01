@@ -79,6 +79,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             placeholders = FemQuestsExpansion(this).register()
         }
         registerPermission(ADMIN, PermissionDefault.FALSE)
+        registerPermission(INFO, PermissionDefault.FALSE)
         registerPermission(USE, PermissionDefault.TRUE)
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
             event.registrar().register(adminCommand(), "FemQuests admin commands")
@@ -175,6 +176,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     private fun CommandContext<CommandSourceStack>.arg(name: String): String = StringArgumentType.getString(this, name)
 
     private fun isAdmin(sender: CommandSender) = sender is ConsoleCommandSender || sender.hasPermission(ADMIN)
+    /** Staff who may look up players' quests (info, view): femquests.info, or anyone with femquests.admin. */
+    private fun isStaff(sender: CommandSender) = isAdmin(sender) || sender.hasPermission(INFO)
 
     private val questlineSuggestions = SuggestionProvider<CommandSourceStack> { _, b ->
         registry.questlines.keys.filter { it.startsWith(b.remainingLowerCase) }.forEach(b::suggest); b.buildFuture()
@@ -204,30 +207,37 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         return Command.SINGLE_SUCCESS
     }
 
+    /** Subcommands that change things need femquests.admin; info and view only need femquests.info. */
+    private fun admin(builder: LiteralArgumentBuilder<CommandSourceStack>) = builder.requires { isAdmin(it.sender) }
+
     private fun playerArg() =
         Commands.argument("player", StringArgumentType.word()).suggests(playerSuggestions)
 
     private fun adminCommand() = Commands.literal("femquests")
-        .requires { isAdmin(it.sender) }
+        .requires { isStaff(it.sender) }
         .executes { ctx -> sendHelp(ctx.sender) }
         .then(Commands.literal("help").executes { ctx -> sendHelp(ctx.sender) })
-        .then(Commands.literal("reload").executes { ctx -> reload(ctx.sender) })
-        .then(Commands.literal("list").executes { ctx -> list(ctx.sender) })
         .then(Commands.literal("info").then(playerArg().executes { ctx -> info(ctx.sender, ctx.arg("player")) }))
-        .then(Commands.literal("start").then(playerArg()
+        .then(Commands.literal("view").then(playerArg()
+            .executes { ctx -> view(ctx.sender, ctx.arg("player"), null) }
+            .then(Commands.argument("questline", StringArgumentType.word()).suggests(questlineSuggestions)
+                .executes { ctx -> view(ctx.sender, ctx.arg("player"), ctx.arg("questline") ) })))
+        .then(admin(Commands.literal("reload").executes { ctx -> reload(ctx.sender) }))
+        .then(admin(Commands.literal("list").executes { ctx -> list(ctx.sender) }))
+        .then(admin(Commands.literal("start")).then(playerArg()
             .then(Commands.argument("quest", StringArgumentType.word()).suggests(questSuggestions)
                 .executes { ctx -> start(ctx.sender, ctx.arg("player"), ctx.arg("quest")) })))
-        .then(Commands.literal("complete").then(playerArg()
+        .then(admin(Commands.literal("complete")).then(playerArg()
             .then(Commands.argument("quest", StringArgumentType.word()).suggests(questSuggestions)
                 .executes { ctx -> complete(ctx.sender, ctx.arg("player"), ctx.arg("quest")) })))
-        .then(Commands.literal("reset").then(playerArg()
+        .then(admin(Commands.literal("reset")).then(playerArg()
             .then(Commands.argument("what", StringArgumentType.word()).suggests(resetSuggestions)
                 .executes { ctx -> reset(ctx.sender, ctx.arg("player"), ctx.arg("what")) })))
-        .then(Commands.literal("talk").then(playerArg()
+        .then(admin(Commands.literal("talk")).then(playerArg()
             .then(Commands.argument("questline", StringArgumentType.word()).suggests(questlineSuggestions)
                 .executes { ctx -> talk(ctx.sender, ctx.arg("player"), ctx.arg("questline")) })))
-        .then(npcCommand())
-        .then(Commands.literal("import").then(Commands.literal("betonquest")
+        .then(admin(npcCommand()))
+        .then(admin(Commands.literal("import")).then(Commands.literal("betonquest")
             .executes { ctx -> import(ctx.sender, "") }
             .then(Commands.literal("dry-run").executes { ctx -> import(ctx.sender, "dry-run") })
             .then(Commands.literal("overwrite").executes { ctx -> import(ctx.sender, "overwrite") })))
@@ -248,6 +258,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             "/quests" to "the quest book (every player)",
             "/femquests list" to "questlines, their NPCs and file problems",
             "/femquests info <player>" to "a player's active and finished quests",
+            "/femquests view <player> [questline]" to "open a player's quest book (read-only)",
             "/femquests start <player> <quest>" to "start a quest for a player",
             "/femquests complete <player> <quest>" to "mark a quest finished (no rewards)",
             "/femquests reset <player> <quest|questline|all>" to "forget a player's progress",
@@ -255,7 +266,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             "/femquests npc list" to "where each questline's NPC stands (FemMobs NPCs with quest: <questline>)",
             "/femquests import betonquest [dry-run|overwrite]" to "copy progress from BetonQuest",
             "/femquests reload" to "reload config.yml, messages.yml and quests/",
-        ).forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }
+        ).filter { (command, _) -> isAdmin(sender) || command.startsWith("/quests") || command.startsWith("/femquests info") || command.startsWith("/femquests view") }
+            .forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }
         return Command.SINGLE_SUCCESS
     }
 
@@ -300,18 +312,47 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
         Bukkit.getAsyncScheduler().runNow(this) {
             val data = store.peek(target.uniqueId)
-            val (active, done) = synchronized(data) {
-                data.records.filter { it.value.active }.map { it.key to it.value.copy() } to
-                    data.records.filter { it.value.completions > 0 }.map { it.key to it.value.completions }
-            }
-            val lines = mutableListOf(Msg.line("${target.name ?: name}: ${active.size} active, ${done.size} finished", Msg.Tone.INFO))
+            val records = synchronized(data) { data.records.mapValues { it.value.copy() } }
+            val active = records.filter { it.value.active }
+            val finished = records.filter { it.value.completions > 0 }
+            val lines = mutableListOf(Msg.line("${target.name ?: name}: ${active.size} active, ${finished.size} finished " +
+                "(/femquests view ${target.name ?: name} opens their quest book)", Msg.Tone.INFO))
             for ((id, record) in active) {
                 val quest = registry.quests[id]
                 val progress = quest?.objectives?.joinToString(", ") { "${Text.plain(it.label)} ${record.progress[it.id] ?: 0}/${it.amount}" } ?: "quest no longer exists"
-                lines += Msg.detail("Active ${quest?.let { Text.plain(it.name) } ?: id} ($id): $progress")
+                val where = quest?.let { " · ${Text.plain(registry.questline(it).name)}" } ?: ""
+                lines += Msg.detail("Active: ${quest?.let { Text.plain(it.name) } ?: id}$where: $progress")
             }
-            if (done.isNotEmpty()) lines += Msg.detail("Finished: " + done.joinToString(", ") { (id, n) -> if (n > 1) "$id ×$n" else id })
+            // Finished quests by questline, in book order: "Timber (Jack) 2/3: Apprentice Lumberjack, Forester".
+            for (line in registry.questlines.values) {
+                val done = line.quests.filter { (finished[it.id]?.completions ?: 0) > 0 }
+                if (done.isEmpty()) continue
+                val names = done.joinToString(", ") { q ->
+                    val n = finished.getValue(q.id).completions
+                    Text.plain(q.name) + if (n > 1) " ×$n" else ""
+                }
+                val count = if (line.daily != null) "" else " ${done.size}/${line.quests.size}"
+                lines += Msg.detail("${Text.plain(line.name)} (${Text.plain(line.npc.name)})$count: $names")
+            }
+            val gone = finished.keys.filter { it !in registry.quests }
+            if (gone.isNotEmpty()) lines += Msg.detail("No longer in the quest files: " + gone.joinToString(", "))
+            if (finished.isEmpty()) lines += Msg.detail("No quests finished yet.")
             if (sender is Player) sender.scheduler.run(this, { lines.forEach(sender::sendMessage) }, null) else lines.forEach(sender::sendMessage)
+        }
+        return Command.SINGLE_SUCCESS
+    }
+
+    /** Opens [name]'s quest book for a staff member, read-only. */
+    private fun view(sender: CommandSender, name: String, questline: String?): Int {
+        if (sender !is Player) { sender.say("Only players can open a quest book (use /femquests info $name)."); return 0 }
+        val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
+        val line = questline?.let { registry.questlines[it.lowercase()] ?: run { sender.say("Unknown questline '$it'."); return 0 } }
+        Bukkit.getAsyncScheduler().runNow(this) {
+            val data = store.peek(target.uniqueId)
+            sender.scheduler.run(this, {
+                val view = QuestBook.View(sender, target.uniqueId, target.name ?: name, data)
+                if (line != null) book.openQuestline(view, line) else book.open(view)
+            }, null)
         }
         return Command.SINGLE_SUCCESS
     }
@@ -425,6 +466,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     companion object {
         const val ADMIN = "femquests.admin"
         const val USE = "femquests.use"
+        const val INFO = "femquests.info"
         /** Quest files copied to plugins/FemQuests/quests/ on first start. */
         val BUNDLED_QUESTS = listOf("starter", "daily", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
     }
