@@ -81,7 +81,7 @@ quests:
       gilded: { type: deliver, items: [GILDED_BLACKSTONE], amount: 1, label: "Gilded Blackstone (bring)" }
     rewards:
       items:
-        - { material: ENCHANTED_BOOK, enchantments: { soul_speed: 3 } }
+        - { material: ENCHANTED_BOOK, enchantments: { soul_speed: 2 } }
         - "MUSIC_DISC_PIGSTEP 1"
         - "PIGLIN_HEAD 1"
         - "GOLDEN_APPLE 2"
