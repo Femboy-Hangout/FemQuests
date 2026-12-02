@@ -41,6 +41,7 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
 
 | 1.6.0 | `test-server` | (see git log) | Daily quests (`daily:` questlines, `daily.yml`); NPC creation commands removed (NPCs are FemMobs NPCs). |
+| 1.6.1 | `main` | (see git log) | A player whose database rows can't be read is never saved over them (was: an empty copy replaced their progress). |
 
 **1.6.0** (daily quests; NPCs are FemMobs NPCs)
 - FemQuests no longer creates NPCs: `/femquests npc bind`, `unbind`, `spawn` and `spawn all` are gone, and so is `npcs.yml` (the spots they saved; an old file is ignored). Quest NPCs are FemMobs NPCs: FemMobs' bundled `npcs.yml` has one per questline with `quest: <questline>` (jack, farmer_joe, old_finn, kyle, jade, hilda, brom, silas, experius, arcane_brewer, zuri, thorne, seraph, willow, marlowe, ostrava, morwen), not placed. The link lives in that config, so it holds before an NPC is placed: at launch, `/femmobs npc import quests` places the 7 with a quest-file `npc.location` (jack, farmer_joe, old_finn, jade, hilda, experius, arcane_brewer), and `/femmobs npc movehere <id>` places the rest (kyle and the nine newer ones). Since 2026-12-01 the nine newer NPCs have their own skins (FemMobs `skins/<id>.png`). `/femquests talk <player> <questline>`, entities tagged `femquests.npc.<questline>` and FancyNpcs NPCs named in `npc.fancynpcs` still work too. The newer questlines no longer name a FancyNpcs NPC; the ported ones keep the live FancyNpcs UUIDs, which `/femmobs npc import quests` copies spots and looks from. `npc list` says which FemMobs NPCs aren't placed yet. The FancyNpcs-missing warning only shows when FemMobs isn't installed either.
@@ -175,7 +176,7 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 
 ## Files
 
-- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.6.0.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
+- `build.gradle.kts`, `build-plugin.bat` (output `build/libs/FemQuests-1.6.1.jar`), `.github/workflows/build.yml`, `.run/Clean Build Plugin.run.xml`.
 - `Quests.kt`: the model (`Questline`, `Quest`, `Objective`, `Rewards`, `QuestRegistry`, `DailySpec` and `Questline.todays()` for daily questlines) and `QuestLoader`, which reads `quests/*.yml`. A broken file is skipped with its errors listed; duplicate quest ids and unknown `requires` are reported.
 - `QuestService.kt`: quest states (active, ready, done, available, locked, cooldown), start/abandon/complete, hand-ins, rewards, progress counting with feedback, and the progress boss bar (a few seconds after an objective moves, for that objective; and a lasting green "complete, return to <npc>" bar only for the tracked quest once its objectives are done).
 - `Objectives.kt`: one listener per objective type, plus `PlacedBlocks` (player-placed blocks stored as packed ints in the chunk's PDC, max 4096 per chunk) so placed blocks never count for `break`.

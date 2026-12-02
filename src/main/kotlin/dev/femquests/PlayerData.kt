@@ -27,6 +27,11 @@ class PlayerQuests(val uuid: UUID) {
     /** The quest the player tracks (placeholders, quest book), or null. */
     var tracked: String? = null
     @Volatile var dirty = false
+    /**
+     * Set when the database couldn't be read for this player. Saving would replace their real rows with this
+     * empty copy, so [PlayerStore] never writes it; they play without saving until the next join.
+     */
+    @Volatile var unreadable = false
 
     fun record(id: String): QuestRecord = records.getOrPut(id) { QuestRecord() }
     fun isActive(id: String) = records[id]?.active == true
