@@ -109,13 +109,19 @@ class PlayerStore(dataFolder: File, private val logger: Logger) : AutoCloseable 
                 }
             }
         } catch (e: Exception) {
-            logger.warning("Couldn't read quest data for $uuid, starting that player fresh: ${e.message}")
+            data.records.clear()
+            data.tracked = null
+            data.unreadable = true
+            logger.warning("Couldn't read quest data for $uuid: ${e.message}. Their saved progress is left untouched; " +
+                "nothing is saved for them until they rejoin and it can be read.")
         }
         data
     }
 
     /** Writes one player (blocking): snapshot under the data lock, then replace their rows in one transaction. */
     fun write(data: PlayerQuests) {
+        // Never overwrite rows that couldn't be read with an empty copy.
+        if (data.unreadable) { data.dirty = false; return }
         val (tracked, records) = synchronized(data) {
             data.dirty = false
             data.tracked to data.records.filter { it.value.active || it.value.completions > 0 }.mapValues { it.value.copy() }
