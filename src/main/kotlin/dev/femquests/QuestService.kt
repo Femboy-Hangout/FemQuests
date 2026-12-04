@@ -165,7 +165,7 @@ class QuestService(private val plugin: FemQuestsPlugin) {
         if (!canFinish(player, data, quest)) return false
         // Quests of other NPCs that are waiting on this one, to announce the ones it unlocks.
         val waiting = registry.quests.values.filter { quest.id in it.requires && it.questlineId != quest.questlineId && state(player, data, it) is QuestState.Locked }
-        for (objective in quest.objectives.filter { it.type == ObjectiveType.DELIVER }) take(player, objective)
+        for (objective in quest.objectives.filter { it.type == ObjectiveType.DELIVER && !it.keep }) take(player, objective)
         synchronized(data) {
             val record = data.record(quest.id)
             if (!record.active) return false

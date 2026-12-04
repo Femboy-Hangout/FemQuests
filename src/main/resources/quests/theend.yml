@@ -76,7 +76,9 @@ quests:
       complete: "You found an End City! That's everything I ever dreamed of seeing. Take this shulker box, and my thanks."
     objectives:
       shulkers: { type: kill, entities: [SHULKER], amount: 4, label: "Shulkers" }
-      shells: { type: pickup, items: [SHULKER_SHELL], amount: 2, label: "Shulker Shells (keep them)" }
+      # Carried at turn-in and kept (keep: true), so shells collected before the quest count too: End City
+      # shulkers don't respawn in vanilla, and "pickup" only counted shells picked up after accepting.
+      shells: { type: deliver, items: [SHULKER_SHELL], amount: 2, keep: true, label: "Shulker Shells (you keep them)" }
       purpur: { type: break, blocks: [PURPUR_BLOCK, PURPUR_PILLAR], amount: 16, label: "End City Purpur" }
     rewards:
       items: ["SHULKER_BOX 1", "ENCHANTED_GOLDEN_APPLE 1", "EMERALD 5"]
