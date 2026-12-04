@@ -120,7 +120,7 @@ Dialogue keys (quest, then questline, then `messages.yml`): `offer`, `accept`, `
 | `enchant` | Items enchanted at a table | `items`, `enchantments` (any of; empty = any) |
 | `pickup` | Items picked up (not player-dropped) | `items` |
 | `consume` | Items eaten or drunk | `items` |
-| `deliver` | Items handed to the NPC on turn-in | `items` (plain items only, see `deliver.plain-items-only`) |
+| `deliver` | Items handed to the NPC on turn-in | `items` (plain items only, see `deliver.plain-items-only`); `keep: true` only checks the player carries them and lets them keep the items |
 | `interact` | Clicking a block at a spot | `location: { world, x, y, z }`, `radius` (1.5), `click` (right/left/any), `blocks` |
 | `visit` | Walking to a spot | `location`, `radius` (5) |
 | `talk` | Talking to an NPC | `npc` (questline id, or FancyNpcs id/name) |

@@ -72,6 +72,8 @@ class Objective(
     val professions: Set<String> = emptySet(),
     /** Biome: biome keys (`minecraft:cherry_grove`), any of which counts. */
     val biomes: Set<String> = emptySet(),
+    /** Deliver: the items only have to be carried at turn-in; the player keeps them (`keep: true`). */
+    val keep: Boolean = false,
 ) {
     fun matchesMaterial(material: Material) = materials.isEmpty() || material in materials
     fun matchesEntity(type: EntityType, scoreboardTags: Set<String>): Boolean {
@@ -418,6 +420,7 @@ object QuestLoader {
             message = s.getString("message"),
             professions = professions,
             biomes = biomes,
+            keep = type == ObjectiveType.DELIVER && s.getBoolean("keep", false),
         )
     }
 
