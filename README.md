@@ -73,7 +73,7 @@ quests:
       display: ["<light_purple>Timber enchanted book"]   # shown for command rewards
 ```
 
-"Return to Jack (x, y, z)" messages, the boss bar and the book use where the NPC actually stands: the placed FemMobs NPC with `quest: <questline>`, else the FancyNpcs NPC, else `npc.location`. Questline option `order:` sorts the quest book (lower first).
+"Return to Jack (x, y, z)" messages, the boss bar and the book use where the NPC actually stands: the placed FemMobs NPC with `quest: <questline>`, else the FancyNpcs NPC, else `npc.location`. Questline option `order:` sorts the quest book (lower first). With FemMobs 2.1.7 or newer, the NPC of a quest that's ready to turn in glows for that player, so it's easy to find again.
 
 Every offer lists the quest's objectives and rewards under the NPC's line, so offer text doesn't need to repeat the numbers.
 

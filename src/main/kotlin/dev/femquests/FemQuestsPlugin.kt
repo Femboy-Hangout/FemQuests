@@ -436,6 +436,18 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     /** Questline ids, for FemMobs' tab completion. */
     fun femMobsQuestlines(): List<String> = registry.questlines.keys.sorted()
 
+    /**
+     * Questlines where [player] has a quest ready to turn in (every objective done; deliveries are brought along),
+     * so FemMobs can make those NPCs glow for them. Daily questlines finish by themselves and are left out.
+     * Any thread; never blocks (empty until the player's data has loaded).
+     */
+    fun femMobsReadyQuestlines(player: Player): Set<String> {
+        val data = store.cached(player.uniqueId) ?: return emptySet()
+        return registry.questlines.values.filter { line ->
+            line.daily == null && line.quests.any { quest -> synchronized(data) { data.isActive(quest.id) } && quests.objectivesDone(data, quest) }
+        }.mapTo(HashSet()) { it.id }
+    }
+
     private fun talk(sender: CommandSender, name: String, questline: String): Int {
         val target = Bukkit.getPlayerExact(name) ?: run { sender.say("Player '$name' isn't online."); return 0 }
         val line = registry.questlines[questline.lowercase()] ?: run { sender.say("Unknown questline '$questline'."); return 0 }
