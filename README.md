@@ -2,12 +2,28 @@
 
 FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectives, come back for the reward. It replaces BetonQuest for this server's quests with one small YAML file per NPC instead of seven files of tags and actions, and adds a quest book, progress bars, anti-farming, PlaceholderAPI placeholders, and an import of everyone's BetonQuest progress. It is a Kotlin plugin for Paper and Folia 26.3 on Java 25.
 
+## Contents
+
+- [Install](#install)
+- [Quick start: your first quest](#quick-start-your-first-quest)
+- [For players](#for-players)
+- [Commands](#commands)
+- [Permissions](#permissions)
+- [How quests play](#how-quests-play)
+- [Quest files](#quest-files): [daily quests](#daily-quests), [objective types](#objective-types)
+- [Settings](#settings-configyml), [messages](#messages-messagesyml), [placeholders](#placeholders-placeholderapi)
+- [Data](#data)
+- [Troubleshooting](#troubleshooting)
+- [Build](#build)
+
 ## Install
 
-1. Copy `build/libs/FemQuests-1.5.0.jar` into the server's `plugins` folder and restart (PlugManX can't reliably reload Paper plugins).
+1. Download `FemQuests-<version>.jar` from the [latest release](../../releases/latest) (or [build it](#build)), put it in the `plugins` folder of a Paper or Folia 26.3 server on Java 25, and restart. PlugManX can't reliably reload Paper plugins.
 2. The first start creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml`, and `quests/`, which holds the seventeen questlines, the daily quests (`daily.yml`) plus a disabled `examples.yml` reference.
-3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Every player has `femquests.use` (the quest book) by default.
-4. NPCs are FemMobs NPCs. Each quest giver is in FemMobs' `npcs.yml` with `quest: <questline>` (FemMobs ships one for every questline: jack, farmer_joe, old_finn, kyle, jade, hilda, brom, silas, experius, arcane_brewer, zuri, thorne, seraph, willow, marlowe, ostrava, morwen), not placed yet. The link lives in that config, so it already holds: stand where an NPC should be and run `/femmobs npc movehere <id>`, and right-clicking it opens its questline, counts for `talk` objectives, and "Return to" messages use where it stands. `/femquests npc list` shows which are placed. Also possible: a FancyNpcs NPC named in a quest file's `npc.fancynpcs` (the ported files still carry the live server's FancyNpcs ids, for `/femmobs npc import quests`), `/femquests talk <player> <questline>` (command blocks), or an entity tagged `femquests.npc.<questline>`. Daily quests need no NPC.
+3. Grant admins `femquests.admin` (`/lp group admins permission set femquests.admin true`); it defaults to false. Helpers who only need to look players up can get `femquests.info`. Every player has `femquests.use` (the quest book) by default. See [Permissions](#permissions).
+4. NPCs are [FemMobs](https://github.com/Femboy-Hangout/FemMobs) NPCs. Each quest giver is in FemMobs' `npcs.yml` with `quest: <questline>` (FemMobs ships one for every questline: jack, farmer_joe, old_finn, kyle, jade, hilda, brom, silas, experius, arcane_brewer, zuri, thorne, seraph, willow, marlowe, ostrava, morwen), not placed yet. The link lives in that config, so it already holds: stand where an NPC should be and run `/femmobs npc movehere <id>`, and right-clicking it opens its questline, counts for `talk` objectives, and "Return to" messages use where it stands. `/femquests npc list` shows which are placed. Also possible: a FancyNpcs NPC named in a quest file's `npc.fancynpcs` (the ported files still carry the live server's FancyNpcs ids, for `/femmobs npc import quests`), `/femquests talk <player> <questline>` (command blocks), or an entity tagged `femquests.npc.<questline>`. Daily quests need no NPC.
+
+**Updating.** Replace the jar and restart. Player progress is kept and your files are never overwritten. The bundled quest files are only copied on the very first start (when `quests/` doesn't exist yet), so a questline added in a newer version has to be copied from the jar's `quests/` folder by hand.
 
 ### Moving over from BetonQuest
 
@@ -16,14 +32,53 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 3. Run `/femquests import betonquest`. Finished quests and active quests (with their objective progress) are copied for every player. Players who already have FemQuests data are skipped unless you add `overwrite`. On the current database: 37 of 196 players, 20 finished quests, 62 active.
 4. Remove BetonQuest and restart.
 
+## Quick start: your first quest
+
+1. Create `plugins/FemQuests/quests/miner.yml`:
+
+   ```yaml
+   name: "<gray>⛏ Mining"
+   icon: IRON_PICKAXE
+   npc:
+     name: "Bob"
+   quests:
+     miner1:
+       name: "<gray>⛏ First Dig"
+       dialogue:
+         offer: "Could you bring me some iron?"
+         accept: "Sure."
+         complete: "Perfect, thanks!"
+       objectives:
+         ore: { type: break, blocks: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 16, label: "Iron Ore" }
+       rewards:
+         items: ["EMERALD 5"]
+         xp-levels: 3
+   ```
+
+2. Run `/femquests reload`. `/femquests list` should show `miner` with no errors.
+3. Give it an NPC (needs FemMobs): `/npc create bob <gray>Bob`, then `/npc set bob quest miner`.
+4. Right-click Bob, accept, mine 16 iron ore, and come back. Add `miner2` under `quests:` for the next step; quests in a file are offered in order.
+
+Every option, with comments, is in the bundled `quests/examples.yml`.
+
+## For players
+
+- **Get quests** by right-clicking a quest NPC and clicking the `[ answers ]` in chat.
+- **`/quests`** opens your quest book: every questline with a progress bar, its current quest and where its NPC stands. Click an active quest to track it.
+- **Progress** pops up as a boss bar whenever an objective moves. When the tracked quest is done, a bar tells you which NPC to return to and where. That NPC glows for you.
+- **Daily quests**: click the clock at the bottom left of `/quests`. Three new ones every day; they finish by themselves.
+- **Abandon** a quest by talking to its NPC and choosing to cancel it. Its progress is lost.
+- Blocks you placed yourself, items you dropped yourself and anything done in creative don't count.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/quests` | The quest book: a framed page with your totals at the top and one row per difficulty tier, each questline showing a progress bar, its current quest and where the NPC is; then a page per questline with its quests as a path. Clicking an active quest tracks it (the `%femquests_tracked...%` placeholders and the "return to the NPC" bar). `/quests <questline>` opens one page directly. |
-| `/femquests` | Help, version, counts, FancyNpcs status, any quest file problems. |
+| `/femquests` | Help, version, counts, FancyNpcs status, any quest file problems. Needs `femquests.info` or `femquests.admin`. |
 | `/femquests list` | Every questline, its quests and how its NPC is linked; file problems in red. |
-| `/femquests info <player>` | A player's active quests (with progress) and finished ones. Works for offline players. |
+| `/femquests info <player>` | A player's active quests (with progress) and finished ones. Works for offline players. Needs `femquests.info`. |
+| `/femquests view <player> [questline]` | Opens that player's quest book for you, read only. Needs `femquests.info`. |
 | `/femquests start <player> <quest>` | Starts a quest for an online player. |
 | `/femquests complete <player> <quest>` | Marks a quest finished without rewards (for fixing stuck players). |
 | `/femquests reset <player> <quest\|questline\|all>` | Forgets progress, so the quest(s) can be done again. |
@@ -31,6 +86,17 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 | `/femquests npc list` | Where each questline's NPC stands (the placed FemMobs NPC with `quest: <questline>`), or that it isn't placed yet. |
 | `/femquests import betonquest [dry-run\|overwrite]` | Copies progress from BetonQuest; see above. |
 | `/femquests reload` | Reloads `config.yml`, `messages.yml` and every quest file. Player progress is kept. |
+
+Every other `/femquests` command needs `femquests.admin`. The console can run all of them.
+
+## Permissions
+
+| Permission | Default | Allows |
+| --- | --- | --- |
+| `femquests.use` | everyone | `/quests` (the quest book) |
+| `femquests.info` | nobody | `/femquests`, `info` and `view`: looking players' quests up |
+| `femquests.admin` | nobody | Every `/femquests` command |
+| quest `permission:` | | Only players with it are offered that quest (set per quest) |
 
 ## How quests play
 
@@ -103,9 +169,13 @@ quests:
 - Daily questlines don't get a tier row and don't count towards the book's "quests finished" totals. Up to two show on the main page.
 - The bundled `daily.yml` has 11 quests (wood, stone, crops, monsters, endermen, skeletons, fishing, breeding, ores, trades, smelting) with small, ore-free rewards about the size of one FemCore `/rewards` daily each (8 bread, 16 torches, 4 bottles o' enchanting, 2 ender pearls, ...) plus 1 XP level, and needs Kyle's Getting Started.
 
+### Quest options
+
 Quest options: `name`, `description`, `icon`, `objectives`, `rewards`, `dialogue`, `turn-in` (default true; false finishes the moment the objectives are done), `repeatable` + `cooldown-seconds`, `requires` (quest ids from any file), `permission`, `broadcast`.
 
 Dialogue keys (quest, then questline, then `messages.yml`): `offer`, `accept`, `decline`, `accepted`, `declined`, `progress`, `missing-items`, `keep-going`, `keep-going-reply`, `abandon`, `abandon-confirm`, `abandon-yes`, `abandon-no`, `abandoned`, `complete`, `finished`, `locked`, `cooldown`. Placeholders: `<quest>`, `<npc>`, `<player>`, plus `<requirement>` and `<time>`.
+
+### Objective types
 
 | Objective type | Counts | Options |
 | --- | --- | --- |
@@ -180,8 +250,20 @@ Example scoreboard line: `%femquests_tracked% &7%femquests_tracked_objective_pla
 
 Player progress is stored in an embedded H2 database, `plugins/FemQuests/database.mv.db` (H2 is bundled; nothing to set up): active quests with objective progress, completion counts and times, and the tracked quest. A player's rows are read when they log in and written in the background (every `autosave-seconds`, on quit and on shutdown). Back the file up while the server is stopped. Version 1.0.0's `playerdata/*.yml` files are moved into the database automatically on the first start, and the folder is renamed to `playerdata-old`. Quests removed from the quest files keep their old rows, so renaming a quest id resets it for everyone.
 
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| A questline is missing or red in `/femquests list` | A mistake in its file. `/femquests list` and the console name it; fix it and `/femquests reload`. |
+| Right-clicking the NPC does nothing | Check the FemMobs NPC has `quest: <questline>` (the file name without `.yml`), and `/femquests npc list` shows it placed. |
+| A player is stuck on a quest | `/femquests info <player>` shows their progress. `/femquests complete <player> <quest>` finishes it without rewards, `/femquests reset <player> <quest>` lets them redo it. |
+| Broken blocks don't count | Blocks the player placed never count for `break`, and creative mode doesn't progress. |
+| Hand-in items aren't taken | With `deliver.plain-items-only: true`, renamed or custom items aren't accepted. |
+
 ## Build
 
 - IntelliJ IDEA: the shared **Clean Build Plugin** Gradle configuration.
 - Windows: `build-plugin.bat` (Gradle wrapper with the local Java 25 JDK, `clean build` including unit tests).
+- Anywhere: `./gradlew clean build` with Java 25. The jar is `build/libs/FemQuests-<version>.jar`.
+- Every push builds the jar on GitHub; bumping `version` in `build.gradle.kts` and pushing to `main` publishes a release.
 - The jar bundles Kotlin's runtime and H2. FancyNpcs and PlaceholderAPI are compile-only dependencies; FemQuests runs without them.
