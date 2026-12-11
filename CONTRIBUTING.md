@@ -20,7 +20,7 @@ Start here if you're new to the code. Read these next:
 
 - **Unit tests:** `./gradlew test` (`FemQuestsTest.kt`). Keep rules and parsing testable without a server.
 - **In game:** the team's test server runs FemQuests with FemMobs, FancyNpcs and PlaceholderAPI, plus a copy of the old BetonQuest database for import tests. See [local testing](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md#local-testing). Give yourself `femquests.admin`, then `/femquests reload` after editing quest files, `/femquests reset <you> all` to start over, `/papi parse me %femquests_tracked%` for placeholders.
-- **Restart the test server** after a jar change: PlugManX can't reliably reload FemQuests.
+- **After a jar change,** restart the test server or reload FemQuests with PlugManX.
 
 ## Rules that matter most
 
