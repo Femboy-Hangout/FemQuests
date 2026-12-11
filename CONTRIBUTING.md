@@ -28,8 +28,34 @@ Start here if you're new to the code. Read these next:
 - **Never lose progress.** Database work stays off the main threads and under `PlayerStore`'s lock. Don't rename quest ids in shipped quest files (it resets everyone's progress).
 - **Don't break FemMobs.** The `femMobs*` methods on `FemQuestsPlugin` are called by reflection; keep their names and parameters.
 - **Bump the version** in `build.gradle.kts` on every change.
-- **Docs.** New commands go in the README; new options in [docs/quests.md](docs/quests.md) or [docs/configuration.md](docs/configuration.md), and in `quests/examples.yml`.
+- **Docs.** Every change updates the docs in the same commit. See [Keeping the docs up to date](#keeping-the-docs-up-to-date).
 - **Privacy.** No player names or UUIDs in commits, docs, release notes or test data.
+
+## Keeping the docs up to date
+
+**Every change that players or admins can notice updates the docs in the same commit.** A feature isn't done until it's documented, and a pull request or commit that adds or changes a command, permission, setting, message, file or behaviour without touching the docs is incomplete. CI adds a warning to the run when code changed and no documentation did.
+
+| You changed | Update |
+| --- | --- |
+| A command or subcommand | README: Commands |
+| A permission | README: Permissions and Commands |
+| A quest file option, objective type, reward or daily quest option | [docs/quests.md](docs/quests.md) and `quests/examples.yml` |
+| A `config.yml` setting, `messages.yml` key or player data | [docs/configuration.md](docs/configuration.md) |
+| A placeholder | [docs/placeholders.md](docs/placeholders.md) |
+| The BetonQuest import | [docs/betonquest-import.md](docs/betonquest-import.md) |
+| Something players see or do | README: For players |
+| A new file or folder in `plugins/FemQuests/` | README: Files |
+| A common mistake or confusing error | README: Troubleshooting |
+| Build or code structure | [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md) |
+| The methods FemMobs calls | [docs/architecture.md](docs/architecture.md) and FemItems' [plugin-ecosystem.md](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md) |
+
+Also:
+
+- Fix every place that mentions the old behaviour; search the docs for the command or setting name.
+- Keep examples working: copy them from a real, loaded config where possible.
+- Developer-facing changes (new classes, hooks between plugins, build or release steps) go in `docs/architecture.md`, this file, or [How the Fem plugins fit together](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md).
+- The player changelog in the release notes comes from the commit messages, so say what changed for players there too.
+- No player names or UUIDs anywhere in the docs.
 
 ## Workflow
 
