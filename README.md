@@ -15,6 +15,7 @@ FemQuests gives NPCs questlines: talk to an NPC, accept a quest, do the objectiv
 - [Data](#data)
 - [Troubleshooting](#troubleshooting)
 - [Build](#build)
+- For developers: [Contributing](CONTRIBUTING.md), [Architecture](docs/architecture.md), [How the Fem plugins fit together](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md)
 
 ## Install
 
