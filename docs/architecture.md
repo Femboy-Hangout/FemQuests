@@ -52,6 +52,6 @@ FancyNpcs and PlaceholderAPI are `compileOnly` and only touched when the plugin 
 
 ## Typical changes
 
-- **A new objective type:** add it to `ObjectiveType` and its options to `Objective` in `Quests.kt`, parse and validate it in `QuestLoader`, add a listener in `Objectives.kt` that calls `QuestService` progress, add a verb in `messages.yml`, and document it in the README's objective table and `examples.yml`.
+- **A new objective type:** add it to `ObjectiveType` and its options to `Objective` in `Quests.kt`, parse and validate it in `QuestLoader`, add a listener in `Objectives.kt` that calls `QuestService` progress, add a verb in `messages.yml`, and document it in [Objective types](quests.md#objective-types) and `examples.yml`.
 - **A new questline for the server:** add `src/main/resources/quests/<id>.yml`, add the id to `BUNDLED_QUESTS` in `FemQuestsPlugin`, and give it an NPC in FemMobs' bundled `npcs.yml` and `dialogs/quests.yml`. Existing servers don't get new bundled files automatically; copy it to `plugins/FemQuests/quests/` there.
-- **A new setting:** read it in `Settings.load`, add it with a comment to `config.yml`, document it in the README's settings table.
+- **A new setting:** read it in `Settings.load`, add it with a comment to `config.yml`, document it in [Settings](configuration.md).

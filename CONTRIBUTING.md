@@ -28,7 +28,7 @@ Start here if you're new to the code. Read these next:
 - **Never lose progress.** Database work stays off the main threads and under `PlayerStore`'s lock. Don't rename quest ids in shipped quest files (it resets everyone's progress).
 - **Don't break FemMobs.** The `femMobs*` methods on `FemQuestsPlugin` are called by reflection; keep their names and parameters.
 - **Bump the version** in `build.gradle.kts` on every change.
-- **Docs.** New options go in the README and in `quests/examples.yml`.
+- **Docs.** New commands go in the README; new options in [docs/quests.md](docs/quests.md) or [docs/configuration.md](docs/configuration.md), and in `quests/examples.yml`.
 - **Privacy.** No player names or UUIDs in commits, docs, release notes or test data.
 
 ## Workflow
