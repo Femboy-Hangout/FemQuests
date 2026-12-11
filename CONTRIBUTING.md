@@ -37,4 +37,4 @@ Start here if you're new to the code. Read these next:
 2. `./gradlew clean build`, then try it on the test server.
 3. Commit to `main` with a message like `FemQuests 1.6.2: ready-quest NPC glow for FemMobs`.
 4. Push. CI builds the jar, and a new version publishes a GitHub Release.
-5. Deploy as described in [Releasing and deploying](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md#releasing-and-deploying), except that FemQuests needs a server restart to load a new jar. Restarts are planned with the team, never done on your own.
+5. Deploy as described in [Releasing and deploying](https://github.com/Femboy-Hangout/FemItems/blob/main/docs/plugin-ecosystem.md#releasing-and-deploying): `plm reload FemQuests` loads the new jar without a restart.
