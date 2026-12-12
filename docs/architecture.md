@@ -26,6 +26,7 @@ config.yml   ──▶ Settings        messages.yml ──▶ Messages
 | `QuestService.kt` | The rules: a quest's state (`QuestState`: active, ready, done, available, locked, cooldown), starting, progress, turning in, rewards, abandoning, daily quests, and the progress boss bar |
 | `Objectives.kt` | One listener per objective type, each turning a Bukkit event into progress; `PlacedBlocks` remembers player-placed blocks in chunk data so they never count for `break` |
 | `Conversations.kt` | NPC conversations as "pages" (NPC line, details, answer buttons), in chat or as a dialog window. Only the newest page's buttons work |
+| `BedrockForms.kt` | The same pages as Bedrock forms for Floodgate players (Floodgate is optional; its classes are only touched once it's known to be running) |
 | `QuestBook.kt`, `Menu.kt` | The `/quests` book and its chest menus |
 | `Npcs.kt`, `FancyNpcsHook.kt` | Finding a questline's NPC: a FemMobs NPC, a FancyNpcs NPC, `/femquests talk`, or an entity tagged `femquests.npc.<questline>`; where it stands, for "return to" messages |
 | `PlayerData.kt`, `PlayerStore.kt` | One player's quests (`PlayerQuests`, `QuestRecord`), and the H2 database (`database.mv.db`) |

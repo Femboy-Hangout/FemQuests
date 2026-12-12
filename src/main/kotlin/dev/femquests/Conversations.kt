@@ -136,9 +136,11 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         val session = counter.incrementAndGet()
         sessions[player.uniqueId] = session
         lastShown[player.uniqueId] = session
-        when (plugin.settings.style) {
-            ConversationStyle.CHAT -> showChat(player, page, session)
-            ConversationStyle.DIALOG -> showDialog(player, page, session)
+        when {
+            // Bedrock players can't click chat answers or use dialog windows: a page with answers is a Bedrock form.
+            page.buttons.isNotEmpty() && Bedrock.isBedrock(player) -> showBedrock(player, page, session)
+            plugin.settings.style == ConversationStyle.CHAT -> showChat(player, page, session)
+            else -> showDialog(player, page, session)
         }
     }
 
@@ -184,6 +186,12 @@ class Conversations(private val plugin: FemQuestsPlugin) {
             row = row.append(label)
         }
         player.sendMessage(row)
+    }
+
+    /** The page as a Bedrock form (see [BedrockForms]): the NPC's lines and details as its text, one button per answer. */
+    private fun showBedrock(player: Player, page: Page, session: Long) {
+        BedrockForms.show(player, messages.get("conversation.dialog-title", "npc" to Text.parsed(page.npc)), page.lines + page.details,
+            page.buttons.map { Text.parsed(it.label) }) { index -> page.buttons.getOrNull(index)?.let { click(player, session, it) } }
     }
 
     private fun showDialog(player: Player, page: Page, session: Long) {

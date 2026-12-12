@@ -8,6 +8,7 @@ FemQuests is a Paper and Folia 26.3 plugin (Kotlin, Java 25) for NPC quests. It 
 - **Daily quests** that change every day and finish by themselves.
 - **Progress bars and anti-farming**: placed blocks, dropped items and creative mode never count.
 - **PlaceholderAPI placeholders** for scoreboards and tab lists.
+- **Bedrock players** (Geyser + Floodgate) get conversations as Bedrock forms.
 - **BetonQuest import**: copies everyone's progress from BetonQuest.
 
 NPCs come from [FemMobs](https://github.com/Femboy-Hangout/FemMobs). FemQuests works without it through FancyNpcs, command blocks or tagged entities.
