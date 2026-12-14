@@ -188,9 +188,9 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         player.sendMessage(row)
     }
 
-    /** The page as a Bedrock form (see [BedrockForms]): the NPC's lines and details as its text, one button per answer. */
+    /** The page as a Bedrock form (see [Bedrock]): the NPC's lines and details as its text, one button per answer. */
     private fun showBedrock(player: Player, page: Page, session: Long) {
-        BedrockForms.show(player, messages.get("conversation.dialog-title", "npc" to Text.parsed(page.npc)), page.lines + page.details,
+        Bedrock.show(player, messages.get("conversation.dialog-title", "npc" to Text.parsed(page.npc)), page.lines + page.details,
             page.buttons.map { Text.parsed(it.label) }) { index -> page.buttons.getOrNull(index)?.let { click(player, session, it) } }
     }
 

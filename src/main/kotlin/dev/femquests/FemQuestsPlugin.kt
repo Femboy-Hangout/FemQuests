@@ -59,6 +59,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         store = PlayerStore(dataFolder, logger)
         quests = QuestService(this)
         conversations = Conversations(this)
+        Bedrock.init(this)
+        // After start-up (Floodgate enables around the same time): say whether Bedrock players get forms.
+        Bukkit.getGlobalRegionScheduler().runDelayed(this, { logger.info(Bedrock.status()) }, 20L)
         npcs = Npcs(this)
         book = QuestBook(this)
         loadAll()?.let { logger.warning(it) }
