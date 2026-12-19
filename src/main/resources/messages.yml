@@ -193,6 +193,15 @@ book:
   empty: "<#a1a1aa>No quests yet. Look for NPCs to talk to!"
   back: "<yellow>← Back"
   close: "<#ff6b81>✖ Close"
+  # Bedrock players get the book as forms (quest-book.bedrock-forms in config.yml). These are the extra lines the
+  # forms need; everything else comes from the keys above. Bedrock shows hex colours as the nearest named one.
+  # A questline's second line before it has a current quest. <done>, <total>.
+  form-progress: "<dark_gray><done>/<total> done"
+  # The first button on the main form while a quest is tracked. <quest>.
+  form-tracked: "<dark_purple>✦ Tracking:</dark_purple> <quest>"
+  form-track: "<dark_purple>✦ Track this quest"
+  form-untrack: "<dark_purple>✦ Stop tracking"
+  form-start: "<dark_green>✦ Start this quest"
 
 # Daily questlines.
 daily:

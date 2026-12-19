@@ -8,7 +8,7 @@ FemQuests is a Paper and Folia 26.3 plugin (Kotlin, Java 25) for NPC quests. It 
 - **Daily quests** that change every day and finish by themselves.
 - **Progress bars and anti-farming**: placed blocks, dropped items and creative mode never count.
 - **PlaceholderAPI placeholders** for scoreboards and tab lists.
-- **Bedrock players** (Geyser + Floodgate) get conversations as Bedrock forms.
+- **Bedrock players** (Geyser + Floodgate) get conversations and the quest book as Bedrock forms.
 - **BetonQuest import**: copies everyone's progress from BetonQuest.
 
 NPCs come from [FemMobs](https://github.com/Femboy-Hangout/FemMobs). FemQuests works without it through FancyNpcs, command blocks or tagged entities.
@@ -89,7 +89,7 @@ Every option, with comments, is in the bundled `quests/examples.yml`, and explai
 | What | How |
 | --- | --- |
 | Get a quest | Right-click a quest NPC and click the `[ answers ]` in chat. |
-| Quest book | `/quests`: every questline with a progress bar, its current quest and where its NPC stands. Click an active quest to track it. |
+| Quest book | `/quests`: every questline with a progress bar, its current quest and where its NPC stands. Click an active quest to track it. On Bedrock (with Floodgate) the book is a set of forms: tap a questline, then a quest to see its objectives and rewards and to track or start it. |
 | Progress | A boss bar pops up whenever an objective moves. When the tracked quest is done, a bar tells you which NPC to return to and where, and that NPC glows for you. |
 | Daily quests | Click the clock at the bottom left of `/quests`. Three new ones every day; they finish by themselves. |
 | Abandon a quest | Talk to its NPC and choose to cancel it. Its progress is lost. |

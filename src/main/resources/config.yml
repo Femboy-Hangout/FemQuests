@@ -42,6 +42,9 @@ quest-book:
   # Extra names for /quests, e.g. [journal, questbook]. Changes need a restart. BetonQuest also uses /journal,
   # so leave "journal" out while both are installed.
   aliases: []
+  # Bedrock players (Geyser + Floodgate) get the book as Bedrock forms: a list of questlines, then their quests,
+  # then one quest with its objectives and rewards. false = the chest menu, like Java players.
+  bedrock-forms: true
 
 # Save changed player data every this many seconds (it is also saved when a player leaves and on shutdown).
 autosave-seconds: 120

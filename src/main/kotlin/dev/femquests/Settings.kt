@@ -22,6 +22,7 @@ class Settings(
     val autoTrack: Boolean,
     val plainDeliveries: Boolean,
     val bookAliases: List<String>,
+    val bookForms: Boolean,
     val autosaveSeconds: Long,
     private val sounds: Map<String, Sound?>,
 ) {
@@ -61,6 +62,7 @@ class Settings(
                 autoTrack = config.getBoolean("tracking.auto-track", true),
                 plainDeliveries = config.getBoolean("deliver.plain-items-only", true),
                 bookAliases = config.getStringList("quest-book.aliases").map { it.lowercase().trim() }.filter { it.isNotEmpty() },
+                bookForms = config.getBoolean("quest-book.bedrock-forms", true),
                 autosaveSeconds = config.getLong("autosave-seconds", 120).coerceIn(10, 3600),
                 sounds = sounds,
             )

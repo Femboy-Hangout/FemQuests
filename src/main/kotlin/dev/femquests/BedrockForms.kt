@@ -94,6 +94,24 @@ object Bedrock {
     }
 
     /**
+     * A form with no chest fallback, for the quest book (which has its own chest menu). [picked] runs on the player's
+     * own thread with the index of the button pressed; closing the form picks nothing. False if no form was sent.
+     */
+    fun menu(player: Player, title: Component, text: List<Component>, buttons: List<Component>, picked: (Int) -> Unit): Boolean {
+        val plugin = plugin ?: return false
+        val api = floodgate() ?: return false
+        return try {
+            api.simple(legacy.serialize(title), text.joinToString("\n") { legacy.serialize(it) }, buttons.map { legacy.serialize(it) },
+                player.uniqueId) { i -> player.scheduler.run(plugin, { picked(i) }, null) }.also {
+                if (!it) warn("refused-book", "Floodgate didn't send a Bedrock form to ${player.name}; they get the chest menu instead", null)
+            }
+        } catch (e: Throwable) {
+            warn("send-book", "Couldn't send a Bedrock form to ${player.name}; they get the chest menu instead", e)
+            false
+        }
+    }
+
+    /**
      * When no form can be sent: a chest menu, which Bedrock players can tap. The NPC's lines are on a book in the
      * middle of the top row (tap it to read them), and each answer is a slot below.
      */

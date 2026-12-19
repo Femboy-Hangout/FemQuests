@@ -16,12 +16,13 @@
 | `tracking.auto-track` | `true` | Track a quest when it's accepted (placeholders, book highlight, the "return to the NPC" bar). Set false so only quests chosen in `/quests` are tracked. |
 | `deliver.plain-items-only` | `true` | Only items without a custom name/model/plugin data are handed in. |
 | `quest-book.aliases` | `[]` | Extra names for `/quests`, e.g. `[journal, questbook]` (restart to change). |
+| `quest-book.bedrock-forms` | `true` | Bedrock players (Floodgate) get `/quests` as Bedrock forms: the questlines, then a questline's quests, then one quest with its objectives, rewards and Track / Start buttons. `false` = the chest menu, like Java players. If a form can't be sent, the chest menu opens. |
 | `autosave-seconds` | `120` | How often changed player data is written. |
 | `sounds.*` | | Sound keys for accept, objective done, ready, complete and abandon. |
 
 ## Messages (messages.yml)
 
-Everything players see: the `[FemQuests]` prefix, the conversation layout (NPC line, objective lines, buttons, dialog title), default NPC lines, notifications (started, objective done, ready, complete, abandoned, broadcast), the action bar and boss bar, objective verbs, and the quest book. MiniMessage or `&` codes. Anything removed falls back to the built-in text.
+Everything players see: the `[FemQuests]` prefix, the conversation layout (NPC line, objective lines, buttons, dialog title), default NPC lines, notifications (started, objective done, ready, complete, abandoned, broadcast), the action bar and boss bar, objective verbs, and the quest book (`book.*`; the Bedrock forms reuse those and add `book.form-*` for the few extra lines they need). MiniMessage or `&` codes. Anything removed falls back to the built-in text.
 
 ## Player data
 

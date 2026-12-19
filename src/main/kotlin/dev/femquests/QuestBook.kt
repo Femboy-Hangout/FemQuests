@@ -45,6 +45,7 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
     // ------------------------------------------------------------------ main page
 
     fun open(view: View) {
+        if (useForms(view) && formMain(view)) return
         val data = view.data
         val lines = registry.questlines.values.filter { it.daily == null }
         val dailies = registry.questlines.values.filter { it.daily != null }
@@ -172,7 +173,8 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
 
     // ------------------------------------------------------------------ questline page
 
-    fun openQuestline(view: View, line: Questline) {
+    fun openQuestline(view: View, line: Questline, forms: Boolean = true) {
+        if (forms && useForms(view) && formQuestline(view, line)) return
         val data = view.data
         val title = messages.get("book.questline-title", "questline" to Text.parsed(line.name))
         val menu = Menu(5, if (view.readOnly) messages.get("book.questline-title-other", "player" to view.name, "questline" to Text.parsed(line.name)) else title)
@@ -274,6 +276,140 @@ class QuestBook(private val plugin: FemQuestsPlugin) {
         val name = if (locked) Text.parsed(Text.plain(quest.name)).color(TextColor.color(0x71717a)) else Text.parsed(quest.name)
         return item(icon, name, lore, glow = state == QuestState.Ready || tracked)
     }
+
+    // ------------------------------------------------------------------ Bedrock forms
+
+    /**
+     * Bedrock players (Floodgate) can't hover to read item lore, so with `quest-book.bedrock-forms` the book opens as
+     * forms instead: questlines → one questline's quests → one quest (objectives, rewards, Track / Start). Each form
+     * returns false if it couldn't be sent, and the caller opens the chest page instead.
+     */
+    private fun useForms(view: View) = plugin.settings.bookForms && Bedrock.isBedrock(view.viewer)
+
+    private fun formMain(view: View): Boolean {
+        val data = view.data
+        val lines = registry.questlines.values.filter { it.daily == null }.sortedBy { tierOf(it) }
+        val dailies = registry.questlines.values.filter { it.daily != null }
+        val all = lines.flatMap { it.quests }
+        val (questsDone, linesDone, active) = synchronized(data) {
+            Triple(all.count { data.isDone(it.id) }, lines.count { l -> l.quests.all { data.isDone(it.id) } },
+                data.records.count { it.value.active && it.key in registry.quests })
+        }
+        val tracked = synchronized(data) { data.tracked?.takeIf { data.isActive(it) } }?.let { registry.quests[it] }
+        val text = mutableListOf(
+            messages.get("book.header-quests", "done" to questsDone, "total" to all.size, "bar" to bar(questsDone, all.size)),
+            messages.get("book.header-lines", "done" to linesDone, "total" to lines.size),
+            messages.get("book.header-active", "count" to active),
+            if (tracked != null) messages.get("book.header-tracked", "quest" to Text.parsed(tracked.name)) else messages.get("book.header-tracked-none"),
+        )
+        if (lines.isEmpty() && dailies.isEmpty()) text += listOf(Component.empty(), messages.get("book.empty"))
+        if (view.readOnly) text += listOf(Component.empty(), messages.get("book.header-read-only"))
+
+        val buttons = mutableListOf<Component>()
+        val actions = mutableListOf<() -> Unit>()
+        if (tracked != null) {
+            buttons += messages.get("book.form-tracked", "quest" to Text.parsed(tracked.name))
+            actions += { openQuest(view, registry.questline(tracked), tracked) }
+        }
+        for (line in lines + dailies) {
+            buttons += Text.parsed(line.name).append(Component.newline()).append(lineSummary(view, line))
+            actions += { openQuestline(view, line) }
+        }
+        buttons += messages.get("book.close"); actions += {}
+        val title = if (view.readOnly) messages.get("book.title-other", "player" to view.name) else messages.get("book.title")
+        return Bedrock.menu(view.viewer, title, text, buttons) { i -> actions.getOrNull(i)?.invoke() }
+    }
+
+    /** The second line of a questline's button: what's going on in it. */
+    private fun lineSummary(view: View, line: Questline): Component {
+        val data = view.data
+        if (line.daily != null) {
+            val total = line.todays().size
+            val done = quests.doneToday(data, line)
+            return if (done >= total) messages.get("book.daily-finished") else messages.get("book.form-progress", "done" to done, "total" to total)
+        }
+        val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
+        if (done == line.quests.size) return messages.get("book.questline-finished")
+        val current = quests.current(data, line) ?: return messages.get("book.form-progress", "done" to done, "total" to line.quests.size)
+        return status(view, current)
+    }
+
+    private fun formQuestline(view: View, line: Questline): Boolean {
+        val data = view.data
+        val daily = line.daily
+        val text = mutableListOf<Component>()
+        line.description.forEach { text += Text.item("<#a1a1aa>$it") }
+        if (daily != null) {
+            val total = line.todays().size
+            val done = quests.doneToday(data, line)
+            text += messages.get("book.daily-progress", "done" to done, "total" to total, "bar" to bar(done, total))
+            text += messages.get("book.daily-reset", "time" to Text.duration(daily.secondsToReset()))
+            if (!view.readOnly) text += listOf(Component.empty(), messages.get("book.daily-hint"), messages.get("book.daily-hint-2"))
+        } else {
+            val done = synchronized(data) { line.quests.count { data.isDone(it.id) } }
+            text += messages.get("book.questline-progress", "done" to done, "total" to line.quests.size, "bar" to bar(done, line.quests.size))
+            text += npcLine(line)
+        }
+        val path = quests.shown(data, line)
+        val buttons = mutableListOf<Component>()
+        val actions = mutableListOf<() -> Unit>()
+        for (quest in path) {
+            val locked = quests.state(view.online, data, quest) is QuestState.Locked
+            val name = if (locked) Text.parsed(Text.plain(quest.name)).color(TextColor.color(0x71717a)) else Text.parsed(quest.name)
+            buttons += name.append(Component.newline()).append(status(view, quest))
+            actions += { openQuest(view, line, quest) }
+        }
+        buttons += messages.get("book.back"); actions += { open(view) }
+        buttons += messages.get("book.close"); actions += {}
+        val title = if (view.readOnly) messages.get("book.questline-title-other", "player" to view.name, "questline" to Text.parsed(line.name))
+        else messages.get("book.questline-title", "questline" to Text.parsed(line.name))
+        return Bedrock.menu(view.viewer, title, text, buttons) { i -> actions.getOrNull(i)?.invoke() }
+    }
+
+    /** One quest: what the chest page shows on hover, plus buttons for what clicking it does there. */
+    private fun openQuest(view: View, line: Questline, quest: Quest) {
+        val data = view.data
+        val state = quests.state(view.online, data, quest)
+        val locked = state is QuestState.Locked
+        val text = mutableListOf(status(view, quest))
+        if (!locked || view.readOnly) {
+            if (quest.description.isNotEmpty()) text += Component.empty()
+            quest.description.forEach { text += Text.item("<#a1a1aa>$it") }
+            text += Component.empty()
+            text += messages.get("book.objectives")
+            text += objectiveLines(view, quest)
+            val rewards = quest.rewards.describe()
+            if (rewards.isNotEmpty()) {
+                text += Component.empty()
+                text += messages.get("book.rewards")
+                rewards.forEach { text += messages.get("book.reward-line", "reward" to Text.parsed(it)) }
+            }
+        }
+        val record = synchronized(data) { data.records[quest.id]?.copy() }
+        if (view.readOnly && record != null && record.completions > 0 && record.lastCompleted > 0) {
+            text += Component.empty()
+            text += messages.get("book.finished-at", "date" to DATE.format(Instant.ofEpochMilli(record.lastCompleted)))
+        }
+        val buttons = mutableListOf<Component>()
+        val actions = mutableListOf<() -> Unit>()
+        if (!view.readOnly) {
+            if (data.isActive(quest.id)) {
+                val tracked = synchronized(data) { data.tracked } == quest.id
+                buttons += messages.get(if (tracked) "book.form-untrack" else "book.form-track")
+                actions += { clickQuest(view, line, quest) }
+            } else if (state == QuestState.Available && line.daily != null) {
+                buttons += messages.get("book.form-start")
+                actions += { clickQuest(view, line, quest) }
+            }
+        }
+        buttons += messages.get("book.back"); actions += { openQuestline(view, line) }
+        buttons += messages.get("book.close"); actions += {}
+        val name = if (locked) Text.parsed(Text.plain(quest.name)) else Text.parsed(quest.name)
+        // Reached only from a form, so the Floodgate hook works; if this one still isn't sent, show the chest page.
+        if (!Bedrock.menu(view.viewer, name, text, buttons) { i -> actions.getOrNull(i)?.invoke() }) openQuestlineChest(view, line)
+    }
+
+    private fun openQuestlineChest(view: View, line: Questline) = openQuestline(view, line, forms = false)
 
     // ------------------------------------------------------------------ pieces
 

@@ -14,7 +14,7 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
-    # Optional: Bedrock players (Geyser) get conversations as Bedrock forms (BedrockForms.kt, which reaches Floodgate by reflection).
+    # Optional: Bedrock players (Geyser) get conversations and the quest book as Bedrock forms (BedrockForms.kt, which reaches Floodgate by reflection).
     floodgate:
       load: BEFORE
       required: false
