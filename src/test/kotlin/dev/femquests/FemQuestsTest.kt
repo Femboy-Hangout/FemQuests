@@ -86,6 +86,8 @@ class TextTest {
 
     @Test
     fun `durations and names`() {
+        val bundled = YamlConfiguration().apply { load(java.io.File("src/main/resources/messages.yml")) }
+        Msg.messages = Messages(bundled, bundled)
         assertEquals("45s", Text.duration(45))
         assertEquals("2m 5s", Text.duration(125))
         assertEquals("1h 2m", Text.duration(3725))

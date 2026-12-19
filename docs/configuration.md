@@ -22,7 +22,11 @@
 
 ## Messages (messages.yml)
 
-Everything players see: the `[FemQuests]` prefix, the conversation layout (NPC line, objective lines, buttons, dialog title), default NPC lines, notifications (started, objective done, ready, complete, abandoned, broadcast), the action bar and boss bar, objective verbs, and the quest book (`book.*`; the Bedrock forms reuse those and add `book.form-*` for the few extra lines they need). MiniMessage or `&` codes. Anything removed falls back to the built-in text.
+Everything players see: the `[FemQuests]` prefix, the conversation layout (NPC line, objective lines, buttons, dialog title), default NPC lines, notifications (started, objective done, ready, complete, abandoned, broadcast), the action bar and boss bar, objective verbs, and the quest book (`book.*`; the Bedrock forms reuse those and add `book.form-*` for the few extra lines they need). MiniMessage or `&` codes. Anything removed falls back to the built-in text, and updates never write new texts into your file (copy a line from the bundled messages.yml to change one you don't have yet).
+
+Also in messages.yml: how times are written (`units:`, for example `2m 5s` in cooldowns and daily resets), and, under `admin:` at the bottom, every reply to `/femquests` for staff. Write those as plain words: FemQuests adds the prefix and the colour (green when something worked, red for a problem, gray for details) itself, and the colour follows the jar's wording, so a reworded or translated line keeps it. Command syntax stays in the plugin. Values (player and quest names) are never read as formatting.
+
+`main-world` in config.yml is the world a quest location (`npc.location`, `visit` objectives) is in when it doesn't name one; `""` = the server's first world.
 
 ## Player data
 

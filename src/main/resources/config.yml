@@ -46,6 +46,10 @@ quest-book:
   # then one quest with its objectives and rewards. false = the chest menu, like Java players.
   bedrock-forms: true
 
+# The world a quest location (npc.location, visit objectives) is in when it doesn't name one.
+# "" = the server's first world.
+main-world: ""
+
 # Save changed player data every this many seconds (it is also saved when a player leaves and on shutdown).
 autosave-seconds: 120
 

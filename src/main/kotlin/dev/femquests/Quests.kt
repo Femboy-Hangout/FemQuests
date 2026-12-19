@@ -233,11 +233,15 @@ class QuestRegistry(val questlines: Map<String, Questline>) {
  * with its errors listed; the others still load.
  */
 object QuestLoader {
+    /** World for a location without one (`main-world`, else the server's first world); set by [load]. */
+    @Volatile private var defaultWorld = "world"
+
     class Result(val registry: QuestRegistry, val errors: List<String>)
 
     private val ID = Regex("[a-z0-9_\\-]+")
 
-    fun load(folder: File, verbs: Map<String, String>): Result {
+    fun load(folder: File, verbs: Map<String, String>, defaultWorld: String = "world"): Result {
+        this.defaultWorld = defaultWorld
         val errors = mutableListOf<String>()
         val lines = linkedMapOf<String, Questline>()
         val files = folder.walkTopDown().filter { it.isFile && it.extension in setOf("yml", "yaml") }.sortedBy { it.path }.toList()
@@ -366,7 +370,7 @@ object QuestLoader {
             EntityType.entries.firstOrNull { it.name == clean }.also { if (it == null) errors += "$where: unknown entity '$name'" }
         }.toSet()
         val location = s.getConfigurationSection("location")?.let { loc ->
-            QuestLocation(loc.getString("world") ?: "world", loc.getDouble("x"), loc.getDouble("y"), loc.getDouble("z"))
+            QuestLocation(loc.getString("world")?.takeIf { it.isNotBlank() } ?: defaultWorld, loc.getDouble("x"), loc.getDouble("y"), loc.getDouble("z"))
         }
         val npc = s.getString("npc")
         val professions = stringList(s, "professions").mapNotNull { name ->

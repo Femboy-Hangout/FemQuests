@@ -71,7 +71,7 @@ class Menu(rows: Int, title: Component) : InventoryHolder {
         fun tag(text: String, color: TextColor): Component = Component.text(text, color).decorate(TextDecoration.BOLD)
 
         fun back(label: String): ItemStack = icon(Material.ARROW, label, NamedTextColor.YELLOW)
-        fun previous(): ItemStack = icon(Material.SPECTRAL_ARROW, "Previous page", NamedTextColor.YELLOW)
-        fun next(): ItemStack = icon(Material.SPECTRAL_ARROW, "Next page", NamedTextColor.YELLOW)
+        fun previous(): ItemStack = icon(Material.SPECTRAL_ARROW, Msg.plain("book.previous-page"), NamedTextColor.YELLOW)
+        fun next(): ItemStack = icon(Material.SPECTRAL_ARROW, Msg.plain("book.next-page"), NamedTextColor.YELLOW)
     }
 }

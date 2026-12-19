@@ -34,14 +34,14 @@ class BetonQuestImport(private val plugin: FemQuestsPlugin) {
         if (!mappingFile.exists()) plugin.saveResource("betonquest-import.yml", false)
         val yaml = YamlConfiguration.loadConfiguration(mappingFile)
         val database = File(plugin.dataFolder.parentFile.parentFile, yaml.getString("database") ?: "plugins/BetonQuest/database.db")
-        if (!database.exists()) { plugin.tell(sender, "Import failed: ${database.path} not found (set database: in betonquest-import.yml)."); return }
+        if (!database.exists()) { plugin.tellText(sender, "admin.import.no-database", "path" to database.path); return }
         val prefix = yaml.getString("table-prefix") ?: "betonquest_"
         val mappings = parseMappings(yaml.getConfigurationSection("quests"))
         val unknown = mappings.keys.filter { it !in plugin.registry.quests }
-        if (unknown.isNotEmpty()) plugin.tell(sender, "Import note: no loaded quest for ${unknown.joinToString(", ")}; those are skipped.")
+        if (unknown.isNotEmpty()) plugin.tellText(sender, "admin.import.unknown-quests", "quests" to unknown.joinToString(", "))
 
         val sources = try { readDatabase(database, prefix) } catch (e: Exception) {
-            plugin.tell(sender, "Import failed reading ${database.name}: ${e.message}"); return
+            plugin.tellText(sender, "admin.import.read-failed", "file" to database.name, "error" to e.message); return
         }
         val report = Report()
         for ((uuid, source) in sources) {
@@ -62,9 +62,9 @@ class BetonQuestImport(private val plugin: FemQuestsPlugin) {
         }
         val verb = if (dryRun) "Import dry run (nothing saved)" else "Import finished"
         val wouldBe = if (dryRun) "would get" else "got"
-        plugin.tell(sender, "$verb: ${report.imported} of ${report.players} BetonQuest players $wouldBe progress " +
-            "(${report.finished} finished quests, ${report.active} active).")
-        if (report.skipped > 0) plugin.tell(sender, "${report.skipped} players already had FemQuests progress and were left alone (use 'overwrite' to replace it).")
+        plugin.tellText(sender, if (dryRun) "admin.import.dry-run-done" else "admin.import.done", "imported" to report.imported, "players" to report.players,
+            "finished" to report.finished, "active" to report.active)
+        if (report.skipped > 0) plugin.tellText(sender, "admin.import.skipped", "count" to report.skipped)
         plugin.logger.info("$verb from ${database.path}: ${report.imported}/${report.players} players, ${report.finished} finished, ${report.active} active, ${report.skipped} skipped")
     }
 

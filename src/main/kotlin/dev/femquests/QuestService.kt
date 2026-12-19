@@ -70,7 +70,7 @@ class QuestService(private val plugin: FemQuestsPlugin) {
             return messages.get("conversation.requirement", "quest" to Text.parsed(other.name),
                 "npc" to Text.parsed(registry.questline(other).npc.name))
         }
-        if (quest.permission != null && player != null && !player.hasPermission(quest.permission)) return Component.text("unlocking it")
+        if (quest.permission != null && player != null && !player.hasPermission(quest.permission)) return messages.get("conversation.requirement-permission")
         return null
     }
 

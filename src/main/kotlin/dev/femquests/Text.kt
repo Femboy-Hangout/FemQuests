@@ -73,10 +73,10 @@ object Text {
         val s = totalSeconds.coerceAtLeast(0)
         val days = s / 86400; val hours = s % 86400 / 3600; val minutes = s % 3600 / 60; val seconds = s % 60
         return when {
-            days > 0 -> "${days}d ${hours}h"
-            hours > 0 -> "${hours}h ${minutes}m"
-            minutes > 0 -> "${minutes}m ${seconds}s"
-            else -> "${seconds}s"
+            days > 0 -> Msg.plain("units.days-hours", "d" to days, "h" to hours)
+            hours > 0 -> Msg.plain("units.hours-minutes", "h" to hours, "m" to minutes)
+            minutes > 0 -> Msg.plain("units.minutes-seconds", "m" to minutes, "s" to seconds)
+            else -> Msg.plain("units.seconds", "s" to seconds)
         }
     }
 }

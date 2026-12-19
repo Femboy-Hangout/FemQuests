@@ -1,5 +1,6 @@
 package dev.femquests
 
+import net.kyori.adventure.text.Component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
@@ -127,9 +128,11 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         settings = Settings.load(config)
         val bundled = getResource("messages.yml")!!.use { YamlConfiguration.loadConfiguration(InputStreamReader(it, Charsets.UTF_8)) }
         messages = Messages.load(File(dataFolder, "messages.yml"), bundled)
+        Msg.messages = messages
         Msg.prefix = messages.raw("prefix")
         questFolder.mkdirs()
-        val result = QuestLoader.load(questFolder, messages.verbs)
+        val defaultWorld = settings.mainWorld.ifEmpty { Bukkit.getWorlds().firstOrNull()?.name ?: "world" }
+        val result = QuestLoader.load(questFolder, messages.verbs, defaultWorld)
         registry = result.registry
         loadErrors = result.errors
         result.errors.forEach { logger.warning("Quest file problem: $it") }
@@ -204,7 +207,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         .build()
 
     private fun openBook(sender: CommandSender, questline: String?): Int {
-        if (sender !is Player) { sender.say("Only players have a quest book."); return 0 }
+        if (sender !is Player) { sender.reply("admin.book-only-players"); return 0 }
         val line = questline?.let { registry.questlines[it.lowercase()] }
         sender.scheduler.run(this, { if (line != null) book.openQuestline(sender, line) else book.open(sender) }, null)
         return Command.SINGLE_SUCCESS
@@ -253,24 +256,25 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
 
     private fun sendHelp(sender: CommandSender): Int {
         val platform = if (isFolia()) "Folia" else "Paper"
-        sender.sendMessage(Msg.line("v${pluginMeta.version} on $platform", Msg.Tone.INFO))
-        sender.sendMessage(Msg.detail("${registry.questlines.size} questlines · ${registry.quests.size} quests · " +
-            "FancyNpcs ${if (fancyNpcs) "hooked" else "not installed"} · PlaceholderAPI ${if (placeholders) "hooked" else "not installed"} · conversations: ${settings.style.name.lowercase()}" +
-            if (loadErrors.isEmpty()) "" else " · ${loadErrors.size} file problem(s)"))
+        sender.sendMessage(Msg.text("admin.help.title", "version" to pluginMeta.version, "platform" to platform, tone = Msg.Tone.INFO))
+        fun hooked(on: Boolean) = Msg.plain(if (on) "admin.help.hooked" else "admin.help.not-installed")
+        sender.sendMessage(Msg.detailText("admin.help.summary", "questlines" to registry.questlines.size, "quests" to registry.quests.size,
+            "fancynpcs" to hooked(fancyNpcs), "placeholderapi" to hooked(placeholders), "style" to settings.style.name.lowercase(),
+            "problems" to if (loadErrors.isEmpty()) Component.empty() else Msg.get("admin.help.problems", "count" to loadErrors.size)))
         listOf(
-            "/quests" to "the quest book (every player)",
-            "/femquests list" to "questlines, their NPCs and file problems",
-            "/femquests info <player>" to "a player's active and finished quests",
-            "/femquests view <player> [questline]" to "open a player's quest book (read-only)",
-            "/femquests start <player> <quest>" to "start a quest for a player",
-            "/femquests complete <player> <quest>" to "mark a quest finished (no rewards)",
-            "/femquests reset <player> <quest|questline|all>" to "forget a player's progress",
-            "/femquests talk <player> <questline>" to "open an NPC conversation (command blocks)",
-            "/femquests npc list" to "where each questline's NPC stands (FemMobs NPCs with quest: <questline>)",
-            "/femquests import betonquest [dry-run|overwrite]" to "copy progress from BetonQuest",
-            "/femquests reload" to "reload config.yml, messages.yml and quests/",
+            "/quests" to "admin.help.quests",
+            "/femquests list" to "admin.help.list",
+            "/femquests info <player>" to "admin.help.info",
+            "/femquests view <player> [questline]" to "admin.help.view",
+            "/femquests start <player> <quest>" to "admin.help.start",
+            "/femquests complete <player> <quest>" to "admin.help.complete",
+            "/femquests reset <player> <quest|questline|all>" to "admin.help.reset",
+            "/femquests talk <player> <questline>" to "admin.help.talk",
+            "/femquests npc list" to "admin.help.npc-list",
+            "/femquests import betonquest [dry-run|overwrite]" to "admin.help.import",
+            "/femquests reload" to "admin.help.reload",
         ).filter { (command, _) -> isAdmin(sender) || command.startsWith("/quests") || command.startsWith("/femquests info") || command.startsWith("/femquests view") }
-            .forEach { (command, description) -> sender.sendMessage(Msg.command(command, description)) }
+            .forEach { (command, key) -> sender.sendMessage(Msg.commandText(command, key)) }
         return Command.SINGLE_SUCCESS
     }
 
@@ -279,29 +283,30 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
             try {
                 val warning = loadAll()
                 startAutosave()
-                tell(sender, "FemQuests reloaded: ${registry.questlines.size} questlines, ${registry.quests.size} quests, messages.yml.")
+                tellText(sender, "admin.reload.done", "questlines" to registry.questlines.size, "quests" to registry.quests.size)
                 if (warning != null) {
-                    tell(sender, warning)
+                    tellText(sender, "admin.reload.problems", "count" to loadErrors.size)
                     loadErrors.take(8).forEach { e -> if (sender is Player) sender.scheduler.run(this, { sender.sendMessage(Msg.detail(e)) }, null) else sender.sendMessage(Msg.detail(e)) }
                 }
                 Bukkit.getOnlinePlayers().forEach { p -> p.scheduler.run(this, { quests.refreshBar(p) }, null) }
             } catch (e: Exception) {
                 logger.warning("Reload failed: ${e.message}")
-                tell(sender, "Reload failed: ${e.message}")
+                tellText(sender, "admin.reload.failed", "error" to e.message)
             }
         }
         return Command.SINGLE_SUCCESS
     }
 
     private fun list(sender: CommandSender): Int {
-        sender.sendMessage(Msg.line("Questlines", Msg.Tone.INFO))
-        if (registry.questlines.isEmpty()) sender.sendMessage(Msg.detail("No quests loaded. Add files to plugins/FemQuests/quests/."))
+        sender.sendMessage(Msg.text("admin.list.title", tone = Msg.Tone.INFO))
+        if (registry.questlines.isEmpty()) sender.sendMessage(Msg.detailText("admin.list.none"))
         for (line in registry.questlines.values) {
             val npc = when {
-                line.npc.fancyNpcs != null -> "FancyNpcs ${line.npc.fancyNpcs}" + if (fancyNpcs) "" else " (FancyNpcs missing!)"
-                else -> "entity tag ${Npcs.TAG_PREFIX}${line.id}"
+                line.npc.fancyNpcs != null -> Msg.plain(if (fancyNpcs) "admin.list.fancynpcs" else "admin.list.fancynpcs-missing", "id" to line.npc.fancyNpcs)
+                else -> Msg.plain("admin.list.entity-tag", "tag" to "${Npcs.TAG_PREFIX}${line.id}")
             }
-            sender.sendMessage(Msg.detail("${line.id}: ${Text.plain(line.name)} · ${line.quests.size} quests · ${Text.plain(line.npc.name)} · $npc"))
+            sender.sendMessage(Msg.detailText("admin.list.entry", "id" to line.id, "name" to Text.plain(line.name), "quests" to line.quests.size,
+                "npc-name" to Text.plain(line.npc.name), "npc" to npc))
         }
         loadErrors.forEach { sender.sendMessage(Msg.line(it, Msg.Tone.ERROR)) }
         return Command.SINGLE_SUCCESS
@@ -312,19 +317,19 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         Bukkit.getPlayerExact(name) ?: Bukkit.getOfflinePlayerIfCached(name)?.takeIf { it.hasPlayedBefore() }
 
     private fun info(sender: CommandSender, name: String): Int {
-        val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
+        val target = findPlayer(name) ?: run { sender.reply("admin.unknown-player", "player" to name); return 0 }
         Bukkit.getAsyncScheduler().runNow(this) {
             val data = store.peek(target.uniqueId)
             val records = synchronized(data) { data.records.mapValues { it.value.copy() } }
             val active = records.filter { it.value.active }
             val finished = records.filter { it.value.completions > 0 }
-            val lines = mutableListOf(Msg.line("${target.name ?: name}: ${active.size} active, ${finished.size} finished " +
-                "(/femquests view ${target.name ?: name} opens their quest book)", Msg.Tone.INFO))
+            val lines = mutableListOf(Msg.text("admin.info.title", "player" to (target.name ?: name), "active" to active.size, "finished" to finished.size,
+                "command" to "/femquests view ${target.name ?: name}", tone = Msg.Tone.INFO))
             for ((id, record) in active) {
                 val quest = registry.quests[id]
-                val progress = quest?.objectives?.joinToString(", ") { "${Text.plain(it.label)} ${record.progress[it.id] ?: 0}/${it.amount}" } ?: "quest no longer exists"
+                val progress = quest?.objectives?.joinToString(", ") { "${Text.plain(it.label)} ${record.progress[it.id] ?: 0}/${it.amount}" } ?: Msg.plain("admin.info.quest-gone")
                 val where = quest?.let { " · ${Text.plain(registry.questline(it).name)}" } ?: ""
-                lines += Msg.detail("Active: ${quest?.let { Text.plain(it.name) } ?: id}$where: $progress")
+                lines += Msg.detailText("admin.info.active", "quest" to (quest?.let { Text.plain(it.name) } ?: id), "where" to where, "progress" to progress)
             }
             // Finished quests by questline, in book order: "Timber (Jack) 2/3: Apprentice Lumberjack, Forester".
             for (line in registry.questlines.values) {
@@ -338,8 +343,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
                 lines += Msg.detail("${Text.plain(line.name)} (${Text.plain(line.npc.name)})$count: $names")
             }
             val gone = finished.keys.filter { it !in registry.quests }
-            if (gone.isNotEmpty()) lines += Msg.detail("No longer in the quest files: " + gone.joinToString(", "))
-            if (finished.isEmpty()) lines += Msg.detail("No quests finished yet.")
+            if (gone.isNotEmpty()) lines += Msg.detailText("admin.info.gone", "quests" to gone.joinToString(", "))
+            if (finished.isEmpty()) lines += Msg.detailText("admin.info.none-finished")
             if (sender is Player) sender.scheduler.run(this, { lines.forEach(sender::sendMessage) }, null) else lines.forEach(sender::sendMessage)
         }
         return Command.SINGLE_SUCCESS
@@ -347,9 +352,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
 
     /** Opens [name]'s quest book for a staff member, read-only. */
     private fun view(sender: CommandSender, name: String, questline: String?): Int {
-        if (sender !is Player) { sender.say("Only players can open a quest book (use /femquests info $name)."); return 0 }
-        val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
-        val line = questline?.let { registry.questlines[it.lowercase()] ?: run { sender.say("Unknown questline '$it'."); return 0 } }
+        if (sender !is Player) { sender.reply("admin.view-only-players", "command" to "/femquests info $name"); return 0 }
+        val target = findPlayer(name) ?: run { sender.reply("admin.unknown-player", "player" to name); return 0 }
+        val line = questline?.let { registry.questlines[it.lowercase()] ?: run { sender.reply("admin.unknown-questline", "questline" to it); return 0 } }
         Bukkit.getAsyncScheduler().runNow(this) {
             val data = store.peek(target.uniqueId)
             sender.scheduler.run(this, {
@@ -361,32 +366,32 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     }
 
     private fun start(sender: CommandSender, name: String, questId: String): Int {
-        val target = Bukkit.getPlayerExact(name) ?: run { sender.say("Player '$name' isn't online."); return 0 }
-        val quest = registry.quests[questId.lowercase()] ?: run { sender.say("Unknown quest '$questId'."); return 0 }
+        val target = Bukkit.getPlayerExact(name) ?: run { sender.reply("admin.player-offline", "player" to name); return 0 }
+        val quest = registry.quests[questId.lowercase()] ?: run { sender.reply("admin.unknown-quest", "quest" to questId); return 0 }
         target.scheduler.run(this, {
-            if (store.get(target.uniqueId).isActive(quest.id)) tell(sender, "${target.name} already has ${quest.id} active.")
-            else { quests.start(target, quest); tell(sender, "Started ${quest.id} for ${target.name}.") }
+            if (store.get(target.uniqueId).isActive(quest.id)) tellText(sender, "admin.start.already", "player" to target.name, "quest" to quest.id)
+            else { quests.start(target, quest); tellText(sender, "admin.start.done", "quest" to quest.id, "player" to target.name) }
         }, null)
         return Command.SINGLE_SUCCESS
     }
 
     private fun complete(sender: CommandSender, name: String, questId: String): Int {
-        val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
-        val quest = registry.quests[questId.lowercase()] ?: run { sender.say("Unknown quest '$questId'."); return 0 }
+        val target = findPlayer(name) ?: run { sender.reply("admin.unknown-player", "player" to name); return 0 }
+        val quest = registry.quests[questId.lowercase()] ?: run { sender.reply("admin.unknown-quest", "quest" to questId); return 0 }
         Bukkit.getAsyncScheduler().runNow(this) {
             store.edit(target.uniqueId) { data ->
                 val record = data.record(quest.id)
                 record.active = false; record.progress.clear(); record.completions++; record.lastCompleted = System.currentTimeMillis()
                 if (data.tracked == quest.id) data.tracked = null
             }
-            tell(sender, "Completed ${quest.id} for ${target.name ?: name} (no rewards given).")
+            tellText(sender, "admin.complete.done", "quest" to quest.id, "player" to (target.name ?: name))
             target.player?.let { p -> p.scheduler.run(this, { quests.refreshBar(p) }, null) }
         }
         return Command.SINGLE_SUCCESS
     }
 
     private fun reset(sender: CommandSender, name: String, what: String): Int {
-        val target = findPlayer(name) ?: run { sender.say("Unknown player '$name'."); return 0 }
+        val target = findPlayer(name) ?: run { sender.reply("admin.unknown-player", "player" to name); return 0 }
         val key = what.lowercase()
         val ids: Set<String>? = when {
             key == "all" -> null
@@ -400,7 +405,8 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
                 if (data.tracked !in data.records) data.tracked = null
                 before - data.records.size
             }
-            tell(sender, if (removed == 0) "Nothing to reset for ${target.name ?: name} ($what)." else "Reset $removed quest(s) for ${target.name ?: name}.")
+            if (removed == 0) tellText(sender, "admin.reset.nothing", "player" to (target.name ?: name), "what" to what)
+            else tellText(sender, "admin.reset.done", "count" to removed, "player" to (target.name ?: name))
             target.player?.let { p -> p.scheduler.run(this, { quests.refreshBar(p) }, null) }
         }
         return Command.SINGLE_SUCCESS
@@ -452,20 +458,20 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     }
 
     private fun talk(sender: CommandSender, name: String, questline: String): Int {
-        val target = Bukkit.getPlayerExact(name) ?: run { sender.say("Player '$name' isn't online."); return 0 }
-        val line = registry.questlines[questline.lowercase()] ?: run { sender.say("Unknown questline '$questline'."); return 0 }
+        val target = Bukkit.getPlayerExact(name) ?: run { sender.reply("admin.player-offline", "player" to name); return 0 }
+        val line = registry.questlines[questline.lowercase()] ?: run { sender.reply("admin.unknown-questline", "questline" to questline); return 0 }
         npcs.interact(target, line, setOf(line.id))
         return Command.SINGLE_SUCCESS
     }
 
     private fun npcList(sender: CommandSender): Int {
-        sender.sendMessage(Msg.line("Quest NPCs", Msg.Tone.INFO))
+        sender.sendMessage(Msg.text("admin.npcs.title", tone = Msg.Tone.INFO))
         registry.questlines.values.forEach { line -> sender.sendMessage(Msg.detail("${line.id} (${Text.plain(line.npc.name)}): ${npcs.describe(line)}")) }
         return Command.SINGLE_SUCCESS
     }
 
     private fun import(sender: CommandSender, mode: String): Int {
-        tell(sender, "Importing BetonQuest progress${if (mode.isEmpty()) "" else " ($mode)"}...")
+        tellText(sender, "admin.import.starting", "mode" to if (mode.isEmpty()) "" else " ($mode)")
         Bukkit.getAsyncScheduler().runNow(this) { BetonQuestImport(this).run(sender, mode) }
         return Command.SINGLE_SUCCESS
     }
@@ -474,6 +480,13 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     fun tell(sender: CommandSender, message: String) {
         if (sender is Player) sender.scheduler.run(this, { sender.say(message) }, null)
         else sender.say(message)
+    }
+
+    /** [tell] for a messages.yml text (see [Msg.text]); nothing when the server set it to "". */
+    fun tellText(sender: CommandSender, key: String, vararg placeholders: Pair<String, Any?>, tone: Msg.Tone? = null) {
+        if (messages.raw(key).isEmpty()) return
+        val line = Msg.text(key, *placeholders, tone = tone)
+        if (sender is Player) sender.scheduler.run(this, { sender.sendMessage(line) }, null) else sender.sendMessage(line)
     }
 
     private fun isFolia(): Boolean = runCatching { Class.forName("io.papermc.paper.threadedregions.RegionizedServer") }.isSuccess

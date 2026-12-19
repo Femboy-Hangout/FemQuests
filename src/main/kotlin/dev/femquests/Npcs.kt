@@ -42,12 +42,12 @@ class Npcs(private val plugin: FemQuestsPlugin) : Listener {
     fun describe(line: Questline): String {
         val femMobs = femMobsNpc(line)
         val fancy = if (femMobs == null) line.npc.fancyNpcs?.let { id -> plugin.fancyNpcsHook?.locate(id) } else null
-        val missing = "no placed FemMobs NPC with quest: ${line.id} (/femmobs npc list; place it with /femmobs npc movehere <id>)"
+        val missing = Msg.plain("admin.npcs.missing", "questline" to line.id, "list" to "/femmobs npc list", "movehere" to "/femmobs npc movehere <id>")
         return when {
-            line.daily != null -> "none needed (daily quests start from /quests)"
-            femMobs != null -> "FemMobs NPC at ${femMobs.blockX}, ${femMobs.blockY}, ${femMobs.blockZ} (${femMobs.world?.name})"
-            fancy != null -> "FancyNpcs NPC at ${fancy.blockX}, ${fancy.blockY}, ${fancy.blockZ} (${fancy.world?.name})"
-            line.npc.location != null -> "$missing; messages use the file's location ${line.npc.location}"
+            line.daily != null -> Msg.plain("admin.npcs.daily")
+            femMobs != null -> Msg.plain("admin.npcs.femmobs-at", "x" to femMobs.blockX, "y" to femMobs.blockY, "z" to femMobs.blockZ, "world" to femMobs.world?.name)
+            fancy != null -> Msg.plain("admin.npcs.fancynpcs-at", "x" to fancy.blockX, "y" to fancy.blockY, "z" to fancy.blockZ, "world" to fancy.world?.name)
+            line.npc.location != null -> Msg.plain("admin.npcs.file-location", "missing" to missing, "location" to line.npc.location)
             else -> missing
         }
     }

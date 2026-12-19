@@ -25,6 +25,8 @@ class Settings(
     val bookForms: Boolean,
     val autosaveSeconds: Long,
     private val sounds: Map<String, Sound?>,
+    /** `main-world`: the world a quest location without one is in; "" = the server's first world. */
+    val mainWorld: String = "",
 ) {
     fun sound(name: String): Sound? = sounds[name]
 
@@ -65,6 +67,7 @@ class Settings(
                 bookForms = config.getBoolean("quest-book.bedrock-forms", true),
                 autosaveSeconds = config.getLong("autosave-seconds", 120).coerceIn(10, 3600),
                 sounds = sounds,
+                mainWorld = config.getString("main-world", "")!!.trim(),
             )
         }
     }
@@ -76,6 +79,9 @@ class Settings(
  */
 class Messages(private val yaml: YamlConfiguration, private val bundled: YamlConfiguration) {
     fun raw(path: String): String = yaml.getString(path) ?: bundled.getString(path) ?: path
+
+    /** The jar's text for [path] (for the colour of a reply, which mustn't change when a server rewords it). */
+    fun bundledRaw(path: String): String? = bundled.getString(path)
 
     /** A message with placeholders; see [Text.render] for how values are inserted. */
     fun get(path: String, vararg placeholders: Pair<String, Any?>): Component = Text.render(raw(path), *placeholders)

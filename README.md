@@ -128,7 +128,7 @@ The console can run every command. `femquests.admin` also allows everything `fem
 | Path | What's in it |
 | --- | --- |
 | `config.yml` | Conversation style, progress display, tracking, hand-in rules, autosave. See [Settings](docs/configuration.md). |
-| `messages.yml` | Every player-facing text, in MiniMessage. A deleted message falls back to the default. |
+| `messages.yml` | Every text players and staff see, in MiniMessage (staff replies under `admin:`). A deleted message falls back to the default. |
 | `quests/*.yml` | One questline per file; the file name is its id. `examples.yml` documents every option. |
 | `betonquest-import.yml` | How BetonQuest tags and objectives map to these quests, for the import |
 | `database.mv.db` | Player progress (H2). Back it up only while the server is stopped. |

@@ -34,6 +34,8 @@ conversation:
   # How a quest from another NPC is named when it's needed first (the <requirement> in dialogue.locked and
   # book.status-locked). <quest>, <npc>.
   requirement: "<quest> <#a1a1aa>for</#a1a1aa> <white><npc></white>"
+  # The same, when what's needed is a permission (a rank or a perk).
+  requirement-permission: "unlocking it"
   # Clicking an old answer after the conversation moved on.
   expired: "<#ff7eb6>✦</#ff7eb6> <#a1a1aa>That conversation is over. Talk to the NPC again.</#a1a1aa>"
 
@@ -123,6 +125,9 @@ book:
   questline-title: "<dark_purple>✦</dark_purple> <questline>"
   # Staff viewing someone else's book (/femquests view <player>). <player>, <questline>.
   title-other: "<dark_purple>✦ <player>'s Quests"
+  # The page arrows.
+  previous-page: "Previous page"
+  next-page: "Next page"
   questline-title-other: "<dark_purple>✦</dark_purple> <player> <dark_gray>·</dark_gray> <questline>"
   # The header at the top: the player's head. <player>; <done>, <total>, <bar>; <count>; <quest>.
   header: "<#ff7eb6><player>'s Quests"
@@ -212,3 +217,81 @@ daily:
 tracking:
   started: "<#ff7eb6>✦</#ff7eb6> <#c084fc>Tracking</#c084fc> <dark_gray>»</dark_gray> <quest>"
   stopped: "<#ff7eb6>✦</#ff7eb6> <#c084fc>Stopped tracking</#c084fc> <dark_gray>»</dark_gray> <quest>"
+
+# How times are written inside other texts (cooldowns, daily resets): <d> days, <h> hours, <m> minutes, <s> seconds.
+units:
+  days-hours: "<d>d <h>h"
+  hours-minutes: "<h>h <m>m"
+  minutes-seconds: "<m>m <s>s"
+  seconds: "<s>s"
+
+# ------------------------------------------------------------------ staff
+# Replies to /femquests. Plain words: FemQuests adds the [FemQuests] prefix and the colour (green when something
+# worked, red for a problem, gray for details) itself. Command syntax stays in the plugin. Most servers never
+# change these.
+admin:
+  click-to-fill: "Click to fill in <command>"
+  unknown-player: "Unknown player '<player>'."
+  player-offline: "Player '<player>' isn't online."
+  unknown-quest: "Unknown quest '<quest>'."
+  unknown-questline: "Unknown questline '<questline>'."
+  book-only-players: "Only players have a quest book."
+  view-only-players: "Only players can open a quest book (use <command>)."
+  help:
+    title: "v<version> on <platform>"
+    # <problems> is problems below when quest files have problems.
+    summary: "<questlines> questlines · <quests> quests · FancyNpcs <fancynpcs> · PlaceholderAPI <placeholderapi> · conversations: <style><problems>"
+    problems: " · <count> file problem(s)"
+    hooked: "hooked"
+    not-installed: "not installed"
+    quests: "the quest book (every player)"
+    list: "questlines, their NPCs and file problems"
+    info: "a player's active and finished quests"
+    view: "open a player's quest book (read-only)"
+    start: "start a quest for a player"
+    complete: "mark a quest finished (no rewards)"
+    reset: "forget a player's progress"
+    talk: "open an NPC conversation (command blocks)"
+    npc-list: "where each questline's NPC stands (FemMobs NPCs with quest: <questline>)"
+    import: "copy progress from BetonQuest"
+    reload: "reload config.yml, messages.yml and quests/"
+  reload:
+    done: "FemQuests reloaded: <questlines> questlines, <quests> quests, messages.yml."
+    problems: "<count> problem(s) in quest files; see above."
+    failed: "Reload failed: <error>"
+  list:
+    title: "Questlines"
+    none: "No quests loaded. Add files to plugins/FemQuests/quests/."
+    entry: "<id>: <name> · <quests> quests · <npc-name> · <npc>"
+    fancynpcs: "FancyNpcs <id>"
+    fancynpcs-missing: "FancyNpcs <id> (FancyNpcs missing!)"
+    entity-tag: "entity tag <tag>"
+  info:
+    title: "<player>: <active> active, <finished> finished (<command> opens their quest book)"
+    active: "Active: <quest><where>: <progress>"
+    quest-gone: "quest no longer exists"
+    gone: "No longer in the quest files: <quests>"
+    none-finished: "No quests finished yet."
+  start:
+    already: "<player> already has <quest> active."
+    done: "Started <quest> for <player>."
+  complete:
+    done: "Completed <quest> for <player> (no rewards given)."
+  reset:
+    nothing: "Nothing to reset for <player> (<what>)."
+    done: "Reset <count> quest(s) for <player>."
+  npcs:
+    title: "Quest NPCs"
+    missing: "no placed FemMobs NPC with quest: <questline> (<list>; place it with <movehere>)"
+    daily: "none needed (daily quests start from /quests)"
+    femmobs-at: "FemMobs NPC at <x>, <y>, <z> (<world>)"
+    fancynpcs-at: "FancyNpcs NPC at <x>, <y>, <z> (<world>)"
+    file-location: "<missing>; messages use the file's location <location>"
+  import:
+    starting: "Importing BetonQuest progress<mode>..."
+    no-database: "Import failed: <path> not found (set database: in betonquest-import.yml)."
+    unknown-quests: "Import note: no loaded quest for <quests>; those are skipped."
+    read-failed: "Import failed reading <file>: <error>"
+    done: "Import finished: <imported> of <players> BetonQuest players got progress (<finished> finished quests, <active> active)."
+    dry-run-done: "Import dry run (nothing saved): <imported> of <players> BetonQuest players would get progress (<finished> finished quests, <active> active)."
+    skipped: "<count> players already had FemQuests progress and were left alone (use 'overwrite' to replace it)."

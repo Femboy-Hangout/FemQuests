@@ -26,6 +26,8 @@ object Msg {
     val MUTED_COLOR: TextColor = TextColor.fromHexString(MUTED)!!
 
     private val mm = MiniMessage.miniMessage()
+    /** messages.yml, set on every (re)load; the key-based helpers below read it. */
+    @Volatile var messages: Messages? = null
     /** From messages.yml (`prefix`); this is the built-in default. */
     @Volatile var prefix = "<dark_gray>[</dark_gray><gradient:$PINK:$LAVENDER>FemQuests</gradient><dark_gray>]</dark_gray> "
 
@@ -48,7 +50,7 @@ object Msg {
         "saved", "tracking", "stopped tracking",
     )
 
-    private fun toneOf(text: String): Tone {
+    internal fun toneOf(text: String): Tone {
         val lower = text.lowercase()
         return when {
             mutedWords.any { it in lower } -> Tone.MUTED
@@ -58,20 +60,50 @@ object Msg {
         }
     }
 
+    /** [key] in messages.yml with [placeholders] (values never parsed); the key itself when nothing is loaded. */
+    fun get(key: String, vararg placeholders: Pair<String, Any?>): Component =
+        messages?.get(key, *placeholders) ?: Component.text(key)
+
+    /** Plain words of [key], for menus and forms that colour them in code. */
+    fun plain(key: String, vararg placeholders: Pair<String, Any?>): String = Text.plain(get(key, *placeholders))
+
+    /**
+     * A prefixed line from messages.yml. [tone] defaults to the one the jar's wording of [key] gives, so a reworded
+     * or translated line keeps its colour.
+     */
+    fun text(key: String, vararg placeholders: Pair<String, Any?>, tone: Tone? = null): Component =
+        mm.deserialize("$prefix<color:${(tone ?: toneOf(messages?.bundledRaw(key) ?: "")).color}><text></color>", Placeholder.component("text", get(key, *placeholders)))
+
+    /** A detail line from messages.yml. */
+    fun detailText(key: String, vararg placeholders: Pair<String, Any?>): Component = detail(get(key, *placeholders))
+
+    /** A help line whose description is [key] in messages.yml; the syntax stays in code. */
+    fun commandText(command: String, key: String, fill: String = command.substringBefore(" <").substringBefore(" [")): Component =
+        command(command, get(key), fill)
+
     /** `  ✦ text` detail line under a header (no prefix), in the FemItems layout. */
-    fun detail(text: String): Component =
-        mm.deserialize("<color:$PINK>  ✦</color> <color:$MUTED><text></color>", Placeholder.unparsed("text", text))
+    fun detail(text: String): Component = detail(Component.text(text))
+    fun detail(text: Component): Component =
+        mm.deserialize("<color:$PINK>  ✦</color> <color:$MUTED><text></color>", Placeholder.component("text", text))
 
     /** A clickable `  ▸ /command — description` line that fills the command into chat. */
     fun command(command: String, description: String, fill: String = command.substringBefore(" <").substringBefore(" [")): Component =
+        command(command, Component.text(description), fill)
+    fun command(command: String, description: Component, fill: String = command.substringBefore(" <").substringBefore(" [")): Component =
         mm.deserialize(
             "<color:$PINK>  ▸</color> <color:$LAVENDER><command></color> <color:$MUTED>— <description></color>",
             Placeholder.unparsed("command", command),
-            Placeholder.unparsed("description", description),
+            Placeholder.component("description", description),
         )
             .clickEvent(ClickEvent.suggestCommand("$fill "))
-            .hoverEvent(HoverEvent.showText(Component.text("Click to fill in $fill")))
+            .hoverEvent(HoverEvent.showText(get("admin.click-to-fill", "command" to fill)))
 }
 
 /** Sends a styled `[FemQuests]` line; the tone (success, error, info) is picked from the wording. */
 fun CommandSender.say(text: String) = sendMessage(Msg.auto(text))
+
+/** Sends [key] from messages.yml as a `[FemQuests]` line; nothing when the server set it to "". */
+fun CommandSender.reply(key: String, vararg placeholders: Pair<String, Any?>, tone: Msg.Tone? = null) {
+    if (Msg.messages?.raw(key)?.isEmpty() == true) return
+    sendMessage(Msg.text(key, *placeholders, tone = tone))
+}
