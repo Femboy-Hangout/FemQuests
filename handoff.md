@@ -239,3 +239,9 @@ Not given anywhere: diamonds, netherite (template, ingot or scrap), enchanted ar
 ## Keeping this file current
 
 This file is the project's running notes for developers. Update it in the same commit as every change: the version table, the changelog, and any section the change makes wrong. No player names, UUIDs, IPs or secrets.
+
+## Season wipe (2026-12-21, 1.6.7, `/femquests wipedata`)
+Owner-only `wipedata` with two confirm menus (Leeroy's UUID only); at the next start `database.mv.db` is moved to
+`wipe-backups/` right before `PlayerStore` opens it. `wipe/DataWipe.java` (+ test) in `src/main/java`, the same file as in
+FemCore; details in FemCore's handoff ("Season wipe"). Built on top of 1.6.6 (9e489ef). Live since 14:30; wiped at the 19:27 start.
+Full day log (wipes, new worlds, other plugins, LuckPerms): FemSkills' docs/HANDOFF.md, "Session log (2026-12-21: season reset day ...)".
