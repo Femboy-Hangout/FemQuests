@@ -1,5 +1,6 @@
 package dev.femquests
 
+import dev.femquests.wipe.DataWipe
 import net.kyori.adventure.text.Component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -38,6 +39,7 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     @Volatile private var loadErrors: List<String> = emptyList()
 
     lateinit var store: PlayerStore; private set
+    private lateinit var dataWipe: DataWipe
     lateinit var quests: QuestService; private set
     lateinit var conversations: Conversations; private set
     lateinit var npcs: Npcs; private set
@@ -57,6 +59,11 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         if (!File(dataFolder, "betonquest-import.yml").exists()) saveResource("betonquest-import.yml", false)
         if (!questFolder.exists()) BUNDLED_QUESTS.forEach { saveResource("quests/$it.yml", false) }
 
+        // Season wipe (/femquests wipedata, the owner's account only): when armed, FemQuests' own data (database.mv.db,
+        // quest progress) is wiped here, before the database is opened. Only FemQuests': every Fem plugin wipes itself.
+        dataWipe = DataWipe(this, DataWipe.h2(dataFolder.toPath(), "database"))
+        dataWipe.atStartup()
+        server.pluginManager.registerEvents(dataWipe, this)
         store = PlayerStore(dataFolder, logger)
         quests = QuestService(this)
         conversations = Conversations(this)
@@ -220,9 +227,10 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         Commands.argument("player", StringArgumentType.word()).suggests(playerSuggestions)
 
     private fun adminCommand() = Commands.literal("femquests")
-        .requires { isStaff(it.sender) }
+        .requires { isStaff(it.sender) || DataWipe.isOwner(it.sender) }
         .executes { ctx -> sendHelp(ctx.sender) }
         .then(Commands.literal("help").executes { ctx -> sendHelp(ctx.sender) })
+        .then(dataWipe.brigadier())
         .then(Commands.literal("info").then(playerArg().executes { ctx -> info(ctx.sender, ctx.arg("player")) }))
         .then(Commands.literal("view").then(playerArg()
             .executes { ctx -> view(ctx.sender, ctx.arg("player"), null) }
