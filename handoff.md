@@ -253,3 +253,4 @@ Full day log (wipes, new worlds, other plugins, LuckPerms): FemSkills' docs/HAND
 
 ## Paper 26.4 / 26.4.1 (2026-12-21)
 Paper 26.4 / 26.4.1 test (2026-12-21): builds and passes its tests against both, its jar uses nothing missing there, and it enabled without errors on real Paper 26.4 (build 71) and 26.4.1 (build 81) servers. Full results: FemSkills' docs/HANDOFF.md, "Session log (2026-12-21, late: Paper 26.4 / 26.4.1 support ...)".
+- Live (2026-12-22): FemQuests-1.6.8.jar (1.6.7 kept as `FemQuests-1.6.7.jar.old`), one `plm reload FemQuests`: 18 questlines, 62 quests, no errors.
