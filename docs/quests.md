@@ -17,12 +17,12 @@ How quests behave in game, and how to write quest files.
 - **Progress**: whenever an objective moves (one more ore, one more kill), a boss bar shows it for a few seconds, e.g. *⚒ A Miner's Beginning · Iron Ore 9/48*, filled to match. When the quest you **track** has every objective done, a green bar stays up saying it's complete and to return to the NPC (with its location) until you turn it in or stop tracking it; untracked quests never get it. When everything is done the player is told to return to the NPC, with its location.
 - **Turning in**: the NPC takes the hand-in items (`deliver` objectives), gives the rewards, and the server is told if `broadcast: true`. A full inventory drops the rest at the player's feet.
 - **Abandoning**: when checking in, players can cancel the quest (with a confirmation); progress is lost.
-- **Daily quests**: a questline with a `daily:` section (the bundled `daily.yml`) offers a few quests a day from a pool, the same for everyone, each once per day, all reset at midnight. Players start them from the clock button at the bottom left of `/quests` and they finish by themselves, no NPC needed. See "Daily quests" below.
+- **Daily quests**: a questline with a `daily:` section (the SMP's `daily.yml` in [examples/quests](examples/quests)) offers a few quests a day from a pool, the same for everyone, each once per day, all reset at midnight. Players start them from the clock button at the bottom left of `/quests` and they finish by themselves, no NPC needed. See "Daily quests" below.
 - **Anti-farming**: blocks a player placed never count for `break` objectives (they're remembered in the chunk, so this survives restarts); items a player dropped never count for `pickup`; creative mode doesn't progress block, item or mob objectives.
 
 ## Quest files
 
-`plugins/FemQuests/quests/<questline>.yml`, one per NPC. The file name is the questline id. `examples.yml` documents every option; the short version:
+`plugins/FemQuests/quests/<questline>.yml`, one per NPC. The file name is the questline id. [examples/quests/examples.yml](examples/quests/examples.yml) documents every option; the short version:
 
 ```yaml
 name: "<dark_green>♣ Timber"          # quest book name (MiniMessage or &-codes)
@@ -79,7 +79,7 @@ quests:
 - Each of today's quests can be done once per day; at midnight a new set is picked and everything is available again. A quest started yesterday and not finished stays active until it's done or abandoned.
 - Players open the clock button at the bottom left of `/quests`, click a quest to start it, and it finishes by itself (rewards and all) when its objectives are done. `turn-in` defaults to `false` here; `deliver` objectives need `turn-in: true` and an NPC.
 - Daily questlines don't get a tier row and don't count towards the book's "quests finished" totals. Up to two show on the main page.
-- The bundled `daily.yml` has 11 quests (wood, stone, crops, monsters, endermen, skeletons, fishing, breeding, ores, trades, smelting) with small, ore-free rewards about the size of one FemCore `/rewards` daily each (8 bread, 16 torches, 4 bottles o' enchanting, 2 ender pearls, ...) plus 1 XP level, and needs Kyle's Getting Started.
+- The example `daily.yml` has 11 quests (wood, stone, crops, monsters, endermen, skeletons, fishing, breeding, ores, trades, smelting) with small, ore-free rewards about the size of one FemCore `/rewards` daily each (8 bread, 16 torches, 4 bottles o' enchanting, 2 ender pearls, ...) plus 1 XP level, and needs Kyle's Getting Started.
 
 ## Quest options
 

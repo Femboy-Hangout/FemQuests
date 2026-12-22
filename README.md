@@ -1,6 +1,6 @@
 # FemQuests
 
-FemQuests is a Paper and Folia 26.3 plugin (Kotlin, Java 25) for NPC quests. It covers:
+FemQuests is a Paper and Folia 26.3 and 26.4 plugin (Kotlin, Java 25) for NPC quests. It covers:
 
 - **Questlines**: talk to an NPC, accept a quest, do the objectives, come back for the reward. One small YAML file per NPC.
 - **18 objective types**: breaking, killing, fishing, crafting, brewing, trading, visiting places, delivering items and more.
@@ -36,8 +36,8 @@ NPCs come from [FemMobs](https://github.com/Femboy-Hangout/FemMobs). FemQuests w
 ## Install
 
 1. Get the jar: download `FemQuests-<version>.jar` from the [latest release](../../releases/latest), or build it (see [Development](docs/development.md)).
-2. Put it in the `plugins` folder of a **Paper 26.3** or **Folia 26.3** server running **Java 25**, and restart (or load it with `plm load FemQuests`).
-3. FemQuests creates `plugins/FemQuests/` with `config.yml`, `messages.yml`, `betonquest-import.yml` and `quests/`: the seventeen bundled questlines, the daily quests (`daily.yml`) and a disabled `examples.yml` reference.
+2. Put it in the `plugins` folder of a **Paper** or **Folia** server on **26.3 or 26.4** running **Java 25**, and restart (or load it with `plm load FemQuests`).
+3. FemQuests creates `plugins/FemQuests/` with `config.yml`, `messages.yml` and an empty `quests/` folder. It ships no questlines: write your own, or copy any of the SMP's from [docs/examples/quests](docs/examples/quests) (the seventeen questlines, the daily quests in `daily.yml` and the `examples.yml` reference with every option).
 4. Give staff the admin permission. It's off for everyone, ops included, until you grant it:
 
    ```text
@@ -45,13 +45,13 @@ NPCs come from [FemMobs](https://github.com/Femboy-Hangout/FemMobs). FemQuests w
    ```
 
    Helpers who only look players up can get `femquests.info`. Every player has `femquests.use` (the quest book).
-5. Place the quest NPCs. FemMobs' `npcs.yml` already has one for every bundled questline (jack, farmer_joe, old_finn, kyle, jade, hilda, brom, silas, experius, arcane_brewer, zuri, thorne, seraph, willow, marlowe, ostrava, morwen) with `quest: <questline>`, but no location. Stand where one should be and run `/npc movehere <id>`. `/femquests npc list` shows which are placed. Daily quests need no NPC.
+5. Give each questline an NPC: with FemMobs, `/npc create <id> <name>` then `/npc set <id> quest <questline>`. `/femquests npc list` shows which questlines have one. Daily quests need no NPC.
 
    Other ways to give a questline an NPC: a FancyNpcs NPC named in the quest file's `npc.fancynpcs`, `/femquests talk <player> <questline>` (command blocks), or an entity tagged `femquests.npc.<questline>`.
 
 After editing a quest file or config, run `/femquests reload`. A quest file with a mistake is skipped and listed; the others still load.
 
-**Updating.** Replace the jar, then `plm reload FemQuests` (or restart). Player progress is kept and your files are never overwritten. The bundled quest files are only copied on the very first start (when `quests/` doesn't exist yet), so a questline added in a newer version has to be copied from the jar's `quests/` folder by hand.
+**Updating.** Replace the jar, then `plm reload FemQuests` (or restart). Player progress is kept and your files are never overwritten. New example questlines are added to `docs/examples/quests/` in the repository; copy one in by hand if you want it.
 
 **Coming from BetonQuest?** See [Moving over from BetonQuest](docs/betonquest-import.md).
 
@@ -82,7 +82,7 @@ After editing a quest file or config, run `/femquests reload`. A quest file with
 3. Give it an NPC (needs FemMobs): `/npc create bob <gray>Bob`, then `/npc set bob quest miner`.
 4. Right-click Bob, accept, mine 16 iron ore, and come back. Add `miner2` under `quests:` for the next step; quests in a file are offered in order.
 
-Every option, with comments, is in the bundled `quests/examples.yml`, and explained in [Quests and quest files](docs/quests.md).
+Every option, with comments, is in [docs/examples/quests/examples.yml](docs/examples/quests/examples.yml), and explained in [Quests and quest files](docs/quests.md).
 
 ## For players
 
@@ -129,8 +129,8 @@ The console can run every command. `femquests.admin` also allows everything `fem
 | --- | --- |
 | `config.yml` | Conversation style, progress display, tracking, hand-in rules, autosave. See [Settings](docs/configuration.md). |
 | `messages.yml` | Every text players and staff see, in MiniMessage (staff replies under `admin:`). A deleted message falls back to the default. |
-| `quests/*.yml` | One questline per file; the file name is its id. `examples.yml` documents every option. |
-| `betonquest-import.yml` | How BetonQuest tags and objectives map to these quests, for the import |
+| `quests/*.yml` | One questline per file; the file name is its id. [docs/examples/quests/examples.yml](docs/examples/quests/examples.yml) documents every option. |
+| `betonquest-import.yml` | How BetonQuest tags and objectives map to these quests, for the import (written the first time you run it) |
 | `database.mv.db` | Player progress (H2). Back it up only while the server is stopped. |
 
 ## Troubleshooting

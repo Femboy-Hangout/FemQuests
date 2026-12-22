@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.femquests"
-version = "1.6.7"
+version = "1.6.8"
 
 repositories {
     mavenCentral()
@@ -18,12 +18,14 @@ dependencies {
     implementation(kotlin("stdlib"))
     // Embedded database for player progress (plugins/FemQuests/database.mv.db), bundled in the jar.
     implementation("com.h2database:h2:2.3.232")
-    // Pinned to the server's Paper build, like FemMobs: newer API methods crash on 230 with NoSuchMethodError.
-    compileOnly("io.papermc.paper:paper-api:26.3.build.230-stable")
+    // Built against the oldest supported Paper (26.3), like FemMobs; check a newer one with
+    // -PpaperBuild=26.4.1.build.83-alpha (the jar must keep working on both).
+    val paperBuild = providers.gradleProperty("paperBuild").getOrElse("26.3.build.230-stable")
+    compileOnly("io.papermc.paper:paper-api:$paperBuild")
     compileOnly("de.oliver:FancyNpcs:2.11.0") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:2.11.6") { isTransitive = false }
     testImplementation(kotlin("test"))
-    testImplementation("io.papermc.paper:paper-api:26.3.build.230-stable")
+    testImplementation("io.papermc.paper:paper-api:$paperBuild")
 }
 
 kotlin { jvmToolchain(25) }

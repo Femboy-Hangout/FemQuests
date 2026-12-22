@@ -31,7 +31,7 @@ tracking:
   # Track a quest when it's accepted. The tracked quest is what %femquests_tracked...% placeholders show, glows
   # in the quest book, and gets a boss bar saying "complete, return to <npc>" once its objectives are done.
   # false: only quests players pick in /quests are tracked.
-  auto-track: true
+  auto-track: false
 
 deliver:
   # Deliver objectives only take plain items: no custom name, no custom model, no plugin data. This keeps custom

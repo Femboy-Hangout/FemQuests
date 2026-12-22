@@ -49,6 +49,11 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
 
+**1.6.8** (clean first start, Paper 26.4)
+- A new server gets an empty `quests/` folder: no questlines are bundled (`BUNDLED_QUESTS` is empty). The SMP's 17 questlines, `daily.yml` and the `examples.yml` reference moved to `docs/examples/quests/` to copy by hand. `betonquest-import.yml` is only written when the import runs. Bundled `tracking.auto-track: false` (the code default for a config without the line stays `true`, so live is unchanged).
+- Why: FemQuests is reused on the skyblock, which should start clean; anything from the SMP is copied over by hand.
+- Paper 26.4: built against 26.3 (the oldest supported), the same jar runs on 26.4. `-PpaperBuild=26.4.1.build.83-alpha` compiles, and the Paper method references of both builds are identical. Boot-tested on Paper 26.3 build 277 and 26.4.1 build 83, fresh and with the 18 example questlines (loaded, no errors).
+
 **1.6.6** (skyblock-ready configs)
 - FemItems and FemMobs are also used on a skyblock server, so FemQuests' wording and world had to be configurable too.
 - Every `/femquests` reply is in `messages.yml` under `admin:` (`Msg.text`/`reply`/`tellText`/`Msg.plain`); a reply's colour follows the bundled wording, so rewording keeps the tone.

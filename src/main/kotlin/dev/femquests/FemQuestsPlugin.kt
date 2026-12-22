@@ -56,8 +56,9 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
     override fun onEnable() {
         saveDefaultConfig()
         if (!File(dataFolder, "messages.yml").exists()) saveResource("messages.yml", false)
-        if (!File(dataFolder, "betonquest-import.yml").exists()) saveResource("betonquest-import.yml", false)
-        if (!questFolder.exists()) BUNDLED_QUESTS.forEach { saveResource("quests/$it.yml", false) }
+        // A new server starts with an empty quests/ folder (the SMP's quest lines are in docs/examples/quests/ to copy by
+        // hand); betonquest-import.yml is only written when /femquests import betonquest needs it.
+        if (!questFolder.exists()) { questFolder.mkdirs(); BUNDLED_QUESTS.forEach { saveResource("quests/$it.yml", false) } }
 
         // Season wipe (/femquests wipedata, the owner's account only): when armed, FemQuests' own data (database.mv.db,
         // quest progress) is wiped here, before the database is opened. Only FemQuests': every Fem plugin wipes itself.
@@ -504,6 +505,6 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         const val USE = "femquests.use"
         const val INFO = "femquests.info"
         /** Quest files copied to plugins/FemQuests/quests/ on first start. */
-        val BUNDLED_QUESTS = listOf("starter", "daily", "timber", "autosmelt", "replenish", "fishing", "laststand", "alchemist", "experiencesiphon", "forge", "nether", "merchant", "theend", "pillager", "lushcaves", "ocean", "trials", "wither", "examples")
+        val BUNDLED_QUESTS = emptyList<String>()
     }
 }

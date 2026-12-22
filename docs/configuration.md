@@ -13,7 +13,7 @@
 | `progress.boss-bar-seconds` | `5` | How long the progress boss bar stays after an objective moves (0 = never). |
 | `progress.action-bar` | `false` | Also show progress in the action bar. |
 | `progress.count-player-drops` | `false` | Whether player-dropped items count for `pickup`. |
-| `tracking.auto-track` | `true` | Track a quest when it's accepted (placeholders, book highlight, the "return to the NPC" bar). Set false so only quests chosen in `/quests` are tracked. |
+| `tracking.auto-track` | `false` | Track a quest when it's accepted (placeholders, book highlight, the "return to the NPC" bar). `false` (the bundled value): only quests chosen in `/quests` are tracked. A config without the line tracks them (`true`). |
 | `deliver.plain-items-only` | `true` | Only items without a custom name/model/plugin data are handed in. |
 | `quest-book.aliases` | `[]` | Extra names for `/quests`, e.g. `[journal, questbook]` (restart to change). |
 | `quest-book.bedrock-forms` | `true` | Bedrock players (Floodgate) get `/quests` as Bedrock forms: the questlines, then a questline's quests, then one quest with its objectives, rewards and Track / Start buttons. `false` = the chest menu, like Java players. If a form can't be sent, the chest menu opens. |
