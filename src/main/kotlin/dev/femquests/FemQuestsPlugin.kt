@@ -69,8 +69,12 @@ class FemQuestsPlugin : JavaPlugin(), Listener {
         quests = QuestService(this)
         conversations = Conversations(this)
         Bedrock.init(this)
-        // After start-up (Floodgate enables around the same time): say whether Bedrock players get forms.
-        Bukkit.getGlobalRegionScheduler().runDelayed(this, { logger.info(Bedrock.status()) }, 20L)
+        ViaSupport.init(this)
+        // After start-up (Floodgate/Geyser/ViaVersion enable around the same time): report crossplay status.
+        Bukkit.getGlobalRegionScheduler().runDelayed(this, {
+            logger.info(Bedrock.status())
+            logger.info(ViaSupport.status())
+        }, 20L)
         npcs = Npcs(this)
         book = QuestBook(this)
         loadAll()?.let { logger.warning(it) }

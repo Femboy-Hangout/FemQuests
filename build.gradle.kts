@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.femquests"
-version = "1.6.8"
+version = "1.6.9"
 
 repositories {
     mavenCentral()
@@ -12,6 +12,10 @@ repositories {
     maven("https://repo.fancyinnovations.com/releases")
     // PlaceholderAPI, for the optional %femquests_...% placeholders.
     maven("https://repo.extendedclip.com/releases/")
+    // Geyser, Floodgate, and Cumulus APIs, for Bedrock detection and forms (BedrockForms.kt).
+    maven("https://repo.opencollab.dev/main/")
+    // ViaVersion API, for Java client protocol detection and feature degradation (ViaSupport.kt).
+    maven("https://repo.viaversion.com")
 }
 
 dependencies {
@@ -24,6 +28,10 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperBuild")
     compileOnly("de.oliver:FancyNpcs:2.11.0") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:2.11.6") { isTransitive = false }
+    // Optional at runtime: Bedrock players get forms via Geyser or Floodgate; ViaVersion degrades 1.21.6+ Dialogs for older Java clients.
+    compileOnly("org.geysermc.geyser:api:2.12.2-SNAPSHOT")
+    compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
+    compileOnly("com.viaversion:viaversion-api:5.13.2")
     testImplementation(kotlin("test"))
     testImplementation("io.papermc.paper:paper-api:$paperBuild")
 }
@@ -33,6 +41,7 @@ kotlin { jvmToolchain(25) }
 tasks.test { useJUnitPlatform() }
 
 tasks.processResources {
+    inputs.property("version", project.version)
     filesMatching("paper-plugin.yml") { expand("version" to project.version) }
 }
 

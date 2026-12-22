@@ -16,7 +16,8 @@ import org.bukkit.event.Listener
 class FancyNpcsHook(private val plugin: FemQuestsPlugin) : Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onNpcInteract(event: NpcInteractEvent) {
-        if (event.interactionType == ActionTrigger.LEFT_CLICK) return
+        // Bedrock touch/controller players tapping an NPC often send a left-click/attack packet instead of interact.
+        if (event.interactionType == ActionTrigger.LEFT_CLICK && !Bedrock.isBedrock(event.player)) return
         val data = event.npc.data
         val line = plugin.registry.forFancyNpc(data.id, data.name)
         plugin.npcs.interact(event.player, line, setOfNotNull(data.id, data.name, line?.id))

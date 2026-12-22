@@ -44,10 +44,18 @@ Rewards that are custom enchanted books still come from FemEnchants via console 
 | 1.6.4 | `main` | `08d1f90` | Bedrock forms that actually open (Floodgate reached through its own class loader); chest-menu fallback. |
 | 1.6.5 | `main` | `677b617` | The quest book as Bedrock forms. |
 | 1.6.6 | `main` | `84b89d2` | Staff replies and time words in `messages.yml`, `main-world`. |
+| 1.6.7 | `main` | `8b8bc47` | Season wipe (`/femquests wipedata`, owner-only confirm menus). |
+| 1.6.8 | `main` | `afd128d` | Clean first start (empty `quests/`, examples in `docs/examples/quests/`), Paper 26.4 support. |
+| 1.6.9 | `feat/native-crossplay-support` | (PR) | Native Geyser + Floodgate + Cumulus (`SimpleForm`/`ModalForm`) API bridges + ViaVersion protocol support (`ViaSupport.kt`, Dialog `< 1.21.6` chat fallback, Bedrock FancyNpcs tap support). |
 
 ### Changelog
 
 Reward details in the entries before 1.4.3 are out of date; "Current rewards" below is what the quest files give now.
+
+**1.6.9** (native crossplay: Geyser + Floodgate + Cumulus + ViaVersion)
+- Upgraded `BedrockForms.kt` from reflection-only Floodgate to native `compileOnly` Floodgate (`2.2.5-SNAPSHOT`), Geyser (`2.12.2-SNAPSHOT`), and Cumulus (`SimpleForm` + `ModalForm`) bridges with `Geyser-Spigot`, `floodgate`, and `ViaVersion` optional soft dependencies (`join-classpath: true`) in `paper-plugin.yml`. Supports Floodgate-only, Geyser-only, both, or neither with zero `NoClassDefFoundError`.
+- Added `ViaSupport.kt` (`compileOnly("com.viaversion:viaversion-api:5.13.2")`) so `conversation.style: dialog` gracefully degrades to chat for ViaVersion Java clients older than MC 1.21.6 (protocol `< 771`), and fixed Bedrock no-button pages so `player.showDialog(...)` is never sent to Bedrock players.
+- Added Cumulus `ModalForm` for quest abandon confirmation, Bedrock left-click/tap support in `FancyNpcsHook.kt`, and `CrossplaySupportTest.kt`.
 
 **1.6.8** (clean first start, Paper 26.4)
 - A new server gets an empty `quests/` folder: no questlines are bundled (`BUNDLED_QUESTS` is empty). The SMP's 17 questlines, `daily.yml` and the `examples.yml` reference moved to `docs/examples/quests/` to copy by hand. `betonquest-import.yml` is only written when the import runs. Bundled `tracking.auto-track: false` (the code default for a config without the line stays `true`, so live is unchanged).
