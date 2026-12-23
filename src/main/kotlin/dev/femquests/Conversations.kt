@@ -137,9 +137,11 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         sessions[player.uniqueId] = session
         lastShown[player.uniqueId] = session
         when {
-            // Bedrock players can't click chat answers or use dialog windows: a page with answers is a Bedrock form.
-            page.buttons.isNotEmpty() && Bedrock.isBedrock(player) -> showBedrock(player, page, session)
+            // Bedrock players can't click chat answers or render Java 1.21.6+ Dialog windows.
+            Bedrock.isBedrock(player) -> if (page.buttons.isNotEmpty()) showBedrock(player, page, session) else showChat(player, page, session)
             plugin.settings.style == ConversationStyle.CHAT -> showChat(player, page, session)
+            // Older ViaVersion Java clients (< 1.21.6 / protocol 771) don't support native Dialog screens: degrade to chat.
+            !ViaSupport.supportsDialogs(player) -> showChat(player, page, session)
             else -> showDialog(player, page, session)
         }
     }
@@ -160,10 +162,11 @@ class Conversations(private val plugin: FemQuestsPlugin) {
     private fun clearLater(player: Player) {
         val seconds = plugin.settings.clearAfterSeconds
         if (seconds <= 0 || plugin.settings.style != ConversationStyle.DIALOG) return
+        if (Bedrock.isBedrock(player) || !ViaSupport.supportsDialogs(player)) return
         val page = lastShown[player.uniqueId] ?: return
         player.scheduler.runDelayed(plugin, {
             if (lastShown[player.uniqueId] != page) return@runDelayed
-            player.closeDialog()
+            runCatching { player.closeDialog() }
         }, null, seconds * 20)
     }
 
@@ -188,10 +191,25 @@ class Conversations(private val plugin: FemQuestsPlugin) {
         player.sendMessage(row)
     }
 
-    /** The page as a Bedrock form (see [Bedrock]): the NPC's lines and details as its text, one button per answer. */
+    /** The page as a Bedrock form (see [Bedrock]): uses a ModalForm for 2-choice danger confirmations, else SimpleForm. */
     private fun showBedrock(player: Player, page: Page, session: Long) {
-        Bedrock.show(player, messages.get("conversation.dialog-title", "npc" to Text.parsed(page.npc)), page.lines + page.details,
-            page.buttons.map { Text.parsed(it.label) }) { index -> page.buttons.getOrNull(index)?.let { click(player, session, it) } }
+        val title = messages.get("conversation.dialog-title", "npc" to Text.parsed(page.npc))
+        val body = page.lines + page.details
+        if (page.buttons.size == 2 && page.buttons[0].danger && !page.buttons[1].danger) {
+            Bedrock.confirm(
+                player = player,
+                title = title,
+                text = body,
+                yesLabel = Text.parsed(page.buttons[0].label).colorIfAbsent(Msg.ERROR_COLOR),
+                noLabel = Text.parsed(page.buttons[1].label),
+                onYes = { click(player, session, page.buttons[0]) },
+                onNo = { click(player, session, page.buttons[1]) },
+            )
+            return
+        }
+        Bedrock.show(player, title, body, page.buttons.map { Text.parsed(it.label) }) { index ->
+            page.buttons.getOrNull(index)?.let { click(player, session, it) }
+        }
     }
 
     private fun showDialog(player: Player, page: Page, session: Long) {

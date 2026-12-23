@@ -14,8 +14,17 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
-    # Optional: Bedrock players (Geyser) get conversations and the quest book as Bedrock forms (BedrockForms.kt, which reaches Floodgate by reflection).
+    # Optional: Bedrock players get conversations and the quest book as Cumulus forms via Floodgate or Geyser (BedrockForms.kt).
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
     floodgate:
       load: BEFORE
       required: false
-      join-classpath: false
+      join-classpath: true
+    # Optional: detects older ViaVersion Java clients so 1.21.6+ Dialog conversations degrade to chat (ViaSupport.kt).
+    ViaVersion:
+      load: BEFORE
+      required: false
+      join-classpath: true
