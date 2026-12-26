@@ -27,6 +27,7 @@ Start here if you're new to the code. Read these next:
 - **Folia safety.** No `Bukkit.getScheduler()`. Use the global, region, entity or async scheduler; player things go through `player.scheduler`.
 - **Never lose progress.** Database work stays off the main threads and under `PlayerStore`'s lock. Don't rename quest ids in shipped quest files (it resets everyone's progress).
 - **Don't break FemMobs.** The `femMobs*` methods on `FemQuestsPlugin` are called by reflection; keep their names and parameters.
+- **Scoreboards & tablist (bTAB / TAB only).** Never create custom Bukkit/Paper player sidebar scoreboards (`newScoreboard`, `setScoreboard`, `DisplaySlot`), custom tablist headers/footers (`sendPlayerListHeaderAndFooter`), custom tablist names (`playerListName`), or custom player nametag teams. FemboyMC uses **bTAB** (NEZNAMY's `TAB` + `VelocityScoreboardAPI` on Velocity with `TAB-Bridge` + `PlaceholderAPI` on backend servers) for all player scoreboards and tablist rendering; expose tracked quest/objective data via `%femquests_*%` PlaceholderAPI placeholders (or optional `TabAPI`) so bTAB renders it centrally.
 - **Bump the version** in `build.gradle.kts` on every change.
 - **Docs.** Every change updates the docs in the same commit. See [Keeping the docs up to date](#keeping-the-docs-up-to-date).
 - **Privacy.** No player names or UUIDs in commits, docs, release notes or test data.
